@@ -202,35 +202,56 @@
     });
     select.value = state.selectedModel;
 
+    const brandClass = { gemini: "gemini-brand", groq: "groq-brand", openrouter: "openrouter-brand" };
+    const brandLetter = { gemini: "G", groq: "ϟ", openrouter: "O" };
     grid.replaceChildren();
     modelCatalog.forEach((model) => {
       const card = document.createElement("article");
       card.className = "model-card";
       const brand = document.createElement("div");
-      brand.className = "model-brand " + (model.providerKey === "gemini" ? "gemini-brand" : "groq-brand");
-      brand.textContent = model.providerKey === "gemini" ? "G" : "ϟ";
+      brand.className = "model-brand " + (brandClass[model.providerKey] || "groq-brand");
+      brand.textContent = brandLetter[model.providerKey] || "AI";
+
       const copy = document.createElement("div");
       copy.className = "model-card-copy";
-      const title = document.createElement("h3"); title.textContent = model.name;
-      const description = document.createElement("p"); description.textContent = model.description;
+      const provider = document.createElement("small");
+      provider.className = "model-provider-label";
+      provider.textContent = model.provider;
+
+      const title = document.createElement("h3");
+      title.textContent = model.name;
+      const description = document.createElement("p");
+      description.textContent = model.description;
+
+      const context = document.createElement("small");
+      context.className = "model-context-label";
+      context.textContent = (model.contextLabel || "Contexto no publicado") +
+        (model.priceLabel ? " · " + model.priceLabel : "");
+
+      const useCase = document.createElement("small");
+      useCase.className = "model-use-label";
+      useCase.textContent = "Mejor uso: " + (model.useCase || "General");
+
       const status = document.createElement("span");
       status.className = "model-state";
-      status.textContent = model.status === "verified" ? model.provider + " · ID verificado" : "Pendiente de verificar";
+      status.textContent = model.status === "verified"
+        ? "ID verificado · conexión API pendiente"
+        : "Pendiente de verificar";
       card.append(brand, copy);
-      copy.append(title, description, status);
+      copy.append(provider, title, description, context, useCase, status);
       if (!model.apiModelId) card.classList.add("model-unavailable");
       grid.append(card);
     });
-    const count = $("#model-count");
-    if (count) count.textContent = verifiedModels().length + " MODELOS VERIFICADOS";
-  }
 
+    const count = $("#model-count");
+    if (count) count.textContent = verifiedModels().length + " MODELOS CON ID VERIFICADO";
+  }
   $("#model-select")?.addEventListener("change", (event) => {
     state.selectedModel = event.target.value;
     const model = chosenModel();
     const chip = $(".model-chip");
     if (chip) chip.textContent = model ? model.name : "Sin modelo válido";
-    toast(model ? model.name + " seleccionado." : "Selecciona un modelo verificado.");
+    toast(model ? model.name + " seleccionado. La conexión del proveedor se activará al desplegar ai-gateway y configurar la API key." : "Selecciona un modelo verificado.");
   });
 
   $("#clear-chat")?.addEventListener("click", () => {
