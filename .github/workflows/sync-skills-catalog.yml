@@ -58,8 +58,8 @@ jobs:
           SYNC_SECRET: ${{ secrets.MINDCORE_SKILLS_SYNC_SECRET }}
         run: |
           if [ -z "$SYNC_URL" ] || [ -z "$SYNC_SECRET" ]; then
-            echo "Catalog not sent: configure MINDCORE_SKILLS_SYNC_URL and MINDCORE_SKILLS_SYNC_SECRET in GitHub Actions secrets."
-            exit 0
+            echo "::error::Catalog sync requires MINDCORE_SKILLS_SYNC_URL and MINDCORE_SKILLS_SYNC_SECRET in GitHub Actions secrets."
+            exit 1
           fi
           curl --fail-with-body --silent --show-error \
             --request POST "$SYNC_URL" \
