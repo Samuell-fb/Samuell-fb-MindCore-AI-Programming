@@ -1,44 +1,64 @@
-# Configuración de API keys de MindCore
+# Configuración de claves de MindCore
 
-Las claves secretas de proveedores se guardan en **Supabase → Edge Functions → Secrets**. No las pegues en este chat y no las guardes en GitHub, HTML, CSS o JavaScript del navegador.
+Las claves privadas se guardan en **Supabase → Edge Functions → Secrets**, nunca en GitHub, HTML, CSS, JavaScript del navegador ni en este chat.
 
-## Secretos que necesita el enrutador de IA
-
-Abre el panel de secretos de tu proyecto MindCore:
-
+Abre:
 https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/functions/secrets
 
-Agrega estos tres valores con el nombre exacto que aparece en la primera columna:
+## Una clave por proveedor
 
-| Nombre del secreto | Proveedor | Dónde obtenerlo |
+No necesitas una API key por cada modelo. Una clave de cuenta/proyecto por proveedor sirve para los modelos de ese mismo proveedor:
+
+| Secreto | Proveedor | Modelos que utiliza |
 |---|---|---|
-| `GEMINI_API_KEY` | Google AI Studio / Gemini API | https://aistudio.google.com/apikey |
-| `GROQ_API_KEY` | Groq | https://console.groq.com/keys |
-| `OPENROUTER_API_KEY` | OpenRouter | https://openrouter.ai/settings/keys |
+| `GEMINI_API_KEY` | Google AI Studio | Gemini 4 Hydrogen, Gemini 3.8 Flash y Gemini 3.5 Flash-Lite |
+| `GROQ_API_KEY` | Groq | GPT OSS 20B, Qwen 3.8 27B y GPT OSS 120B |
+| `OPENROUTER_API_KEY` | OpenRouter | GLM 5.3, Nemotron 3 Ultra, Nemotron 3.5 Super VL y DeepSeek V4 Flash |
 
-Cada clave se pega directamente en Supabase como un secreto independiente. Las Edge Functions podrán leerlas mediante `Deno.env.get("GEMINI_API_KEY")`, `Deno.env.get("GROQ_API_KEY")` y `Deno.env.get("OPENROUTER_API_KEY")`.
+Crea las claves desde:
+- Google AI Studio: https://aistudio.google.com/apikey
+- GroqCloud: https://console.groq.com/keys
+- OpenRouter: https://openrouter.ai/settings/keys
 
-## CAPTCHA de Cloudflare Turnstile
+Pega cada valor directamente en Supabase con el nombre exacto de la tabla. No lo guardes en el repositorio.
 
-Turnstile utiliza dos claves distintas:
+## Sincronización de Skills: GitHub Actions
 
-- **Site Key:** pública. Se añade a `assets/js/config.js`, en la propiedad `turnstileSiteKey`.
-- **Secret Key:** privada. Se configura directamente en Supabase, en Authentication → Bot and Abuse Protection → CAPTCHA, eligiendo Cloudflare Turnstile.
+La función `skills-catalog-sync` está desplegada, pero la sincronización real necesita secretos.
+
+En Supabase Edge Functions → Secrets agrega:
+- `MINDCORE_SKILLS_SYNC_SECRET`: una cadena aleatoria larga y exclusiva para esta tarea.
+
+En GitHub entra a **Settings → Secrets and variables → Actions → New repository secret** y agrega:
+- `MINDCORE_SKILLS_SYNC_URL` = `https://bgbbabwgmkkzpepymihe.supabase.co/functions/v1/skills-catalog-sync`
+- `MINDCORE_SKILLS_SYNC_SECRET` = exactamente el mismo valor que agregaste en Supabase.
+
+No reutilices una API key de Gemini, Groq u OpenRouter para esta sincronización. Después, abre Actions → **Sync built-in Skills to Supabase** → Run workflow.
+
+## Cloudflare Turnstile para Auth
+
+Crea un widget Turnstile y autoriza los dominios:
+- `samuell-fb.github.io`
+- `localhost` (solo para pruebas locales)
+
+Obtendrás dos claves distintas:
+- **Site Key:** pública. Va en `assets/js/config.js`, en `turnstileSiteKey`.
+- **Secret Key:** privada. Se configura en Supabase → Authentication → Bot and Abuse Protection → CAPTCHA; selecciona Cloudflare Turnstile y guarda el secreto.
 
 Panel de protección Auth:
-
 https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/auth/protection
 
-El registro de cuentas está bloqueado en la web hasta que se configure Turnstile. La Site Key puede estar en la configuración pública; la Secret Key nunca debe estar en el frontend.
+No pongas la Secret Key en GitHub ni en el navegador. Una vez que guardes la Site Key en el repositorio, GitHub Pages actualizará el sitio.
 
-## Claves públicas y privadas de Supabase
+## Claves de Supabase
 
-La clave `sb_publishable_...` que ya está en `assets/js/config.js` está diseñada para uso público, siempre con RLS habilitado y políticas correctas. Una clave `sb_secret_...` o `service_role` tiene permisos elevados y debe quedarse exclusivamente en el servidor.
+- `sb_publishable_...`: puede estar en el frontend con RLS y políticas correctas.
+- `sb_secret_...` o `service_role`: solo servidor, nunca cliente web.
 
-## Estado real actual
+## Estado real
 
-- La URL de Supabase y su clave publicable ya están configuradas en el frontend.
-- **GEMINI_API_KEY, GROQ_API_KEY y OPENROUTER_API_KEY todavía no se han agregado.**
-- La función `ai-gateway` todavía no está desplegada.
-- Por eso, el selector muestra los modelos, pero el chat todavía no realiza llamadas reales a los proveedores.
-- No compartas ninguna clave secreta conmigo. Colócala directamente en el panel de secretos de Supabase.
+- `ai-gateway`: desplegada y activa. Espera las tres claves de proveedor.
+- `skills-catalog-sync`: desplegada y activa. Espera `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y sus dos secretos correspondientes en GitHub Actions.
+- `login-by-number`: desplegada y activa. Espera que Auth tenga CAPTCHA activo y la Site Key en el cliente.
+- Página publicada: https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
+- Tener una API key no garantiza uso gratuito o ilimitado. Respeta cuotas y límites de cada proveedor.
