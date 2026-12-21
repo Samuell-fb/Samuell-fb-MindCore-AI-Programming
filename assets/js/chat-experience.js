@@ -349,7 +349,7 @@
   $("#composer-form")?.addEventListener("submit",handleSubmit,true);
   $("#upload-zone")?.addEventListener("drop",async event=>{event.preventDefault();event.stopImmediatePropagation();await addFiles(event.dataTransfer.files);},true);
   if(window.supabase&&typeof window.supabase.createClient==="function"&&config.supabaseUrl&&config.supabasePublishableKey){
-    state.supabase=window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey);
+    state.supabase=window.MINDCORE_SUPABASE||window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey);
     state.supabase.auth.getUser().then(({data})=>{state.user=data?.user||null;}).catch(()=>{});
     state.supabase.auth.onAuthStateChange((_event,session)=>{state.user=session?.user||null;});
   }
