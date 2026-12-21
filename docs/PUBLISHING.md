@@ -1,33 +1,26 @@
-# Publicar MindCore
+# Publicación de MindCore
 
-## Qué publica el workflow
+## Estado
 
-El workflow `.github/workflows/pages.yml` publica únicamente:
-- `index.html`
-- `assets/`
+**MindCore AI Programming está publicado y GitHub Pages confirmó un despliegue exitoso.**
 
-No copia al sitio web `docs/`, `skills/`, `supabase/` ni los archivos de GitHub Actions. El repositorio principal permanece privado. El código HTML y JavaScript del frontend será visible para quien visite el sitio, como ocurre con cualquier aplicación web ejecutada en el navegador.
+URL pública:
+https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
 
-## Activar GitHub Pages
+Repositorio:
+https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming
 
-1. Abre el repositorio en GitHub.
-2. Entra en **Settings → Pages**.
-3. En **Build and deployment**, selecciona **GitHub Actions** como fuente.
-4. Guarda el cambio.
-5. Abre **Actions**, selecciona **Publish MindCore frontend to GitHub Pages** y ejecuta **Run workflow** si el primer despliegue no se inicia automáticamente.
-6. Abre la URL que GitHub muestre en **Settings → Pages** o en el resultado de la ejecución.
+El repositorio es público porque GitHub Pages desde un repositorio privado requería un plan de pago superior. Por ello, los archivos fuente, documentación y migraciones son públicamente visibles. Nunca se deben añadir claves de proveedores, claves secretas de Supabase ni credenciales a GitHub.
 
-## Requisito del plan
+## Despliegue automático
 
-GitHub Pages desde un repositorio privado requiere un plan que admita publicación desde repositorios privados (por ejemplo, GitHub Pro para una cuenta personal). En GitHub Free, Pages se ofrece para repositorios públicos. No cambies la visibilidad del repositorio principal para intentar publicar: eso haría público su código y documentación.
+El workflow `.github/workflows/pages.yml` publica la web mediante GitHub Actions. Los cambios al frontend pueden activar una nueva publicación.
 
-Si el plan actual no permite publicar Pages desde el repositorio privado, habrá que elegir otro hosting compatible o autorizar un repositorio separado que contenga solo los archivos del frontend. No se crea ese segundo repositorio sin autorización.
+GitHub Pages sirve la interfaz estática; Supabase aloja Auth, la base de datos, Storage y Edge Functions. Los despliegues del frontend y del backend son independientes.
 
-## Importante
+## Seguridad
 
-La web estática y el backend son despliegues distintos:
-- GitHub Pages sirve la interfaz.
-- Supabase proporciona autenticación, base de datos, almacenamiento y Edge Functions.
-- Publicar la web no despliega automáticamente ninguna Edge Function ni configura las API keys.
-
-El workflow de Pages ya está en el repositorio, pero el sitio no debe considerarse publicado hasta que GitHub confirme una URL de despliegue exitosa.
+- `sb_publishable_...` es una clave para uso público con RLS habilitado.
+- `GEMINI_API_KEY`, `GROQ_API_KEY` y `OPENROUTER_API_KEY` solo se guardan en Supabase Edge Function Secrets.
+- Los secretos de sincronización viven en Supabase y GitHub Actions Secrets.
+- No publiques `sb_secret`, `service_role`, contraseñas ni tokens.
