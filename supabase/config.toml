@@ -1,0 +1,9 @@
+project_id = "bgbbabwgmkkzpepymihe"
+
+[functions.ai-gateway]
+verify_jwt = true
+
+# This endpoint validates its own high-entropy shared secret header from GitHub Actions.
+# Keep MINDCORE_SKILLS_SYNC_SECRET configured in Supabase Edge Function Secrets.
+[functions.skills-catalog-sync]
+verify_jwt = false
