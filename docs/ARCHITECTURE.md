@@ -33,14 +33,14 @@ El gateway actualmente acepta mensajes de texto. Los adjuntos e imágenes/PDFs a
 Las Skills son instrucciones Markdown. El usuario puede importar un `SKILL.md` y guardarlo como registro privado. Las Skills integradas se describen en `skills/catalog.json` y se sincronizan desde GitHub Actions a Supabase. La función está desplegada; faltan los secretos para activar la sincronización.
 
 ## Complementos
-Los complementos son integraciones con permisos, scopes y conectores propios. Se mantienen separados de las Skills y los modelos. La vista y el formulario ya existen. La migración `0003_plugin_catalog.sql` está en GitHub, pero aún no se ha aplicado a Supabase.
+Los complementos son integraciones con permisos, scopes y conectores propios. Se mantienen separados de las Skills y los modelos. La vista y el formulario ya existen. La migración `0003_plugin_catalog.sql` está aplicada en Supabase; `public.plugins` tiene RLS y los permisos anónimos fueron revocados. Los registros personalizados permanecen privados y pendientes.
 
 El catálogo guarda metadatos, nunca API keys ni tokens. Registrar una ficha no ejecuta código. Una integración funcional requiere un adaptador de servidor revisado y autorización explícita.
 
 ## Seguridad pendiente
 - Activar Turnstile en Auth y guardar la Site Key pública en el frontend.
 - Configurar las tres claves de proveedor.
-- Configurar el secreto de sincronización en Supabase y GitHub Actions.
-- Aplicar la migración del catálogo de complementos después de revisarla.
+- Configurar el mismo secreto de sincronización en Supabase y GitHub Actions.
+- Probar el listado y registro de complementos con una cuenta autenticada.
 - Añadir rate limits y revisar las alertas de Security Advisor.
 - Integrar archivos reales, memoria persistente y entrada multimodal.
