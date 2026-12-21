@@ -29,11 +29,10 @@ La función `skills-catalog-sync` está desplegada, pero la sincronización real
 En Supabase Edge Functions → Secrets agrega:
 - `MINDCORE_SKILLS_SYNC_SECRET`: una cadena aleatoria larga y exclusiva para esta tarea.
 
-En GitHub entra a **Settings → Secrets and variables → Actions → New repository secret** y agrega:
-- `MINDCORE_SKILLS_SYNC_URL` = `https://bgbbabwgmkkzpepymihe.supabase.co/functions/v1/skills-catalog-sync`
-- `MINDCORE_SKILLS_SYNC_SECRET` = exactamente el mismo valor que agregaste en Supabase.
+En GitHub entra a **Settings → Secrets and variables → Actions → New repository secret** y agrega solo:
+- `MINDCORE_SKILLS_SYNC_SECRET` = exactamente el mismo valor que guardaste en Supabase.
 
-No reutilices una API key de Gemini, Groq u OpenRouter para esta sincronización. Después, abre Actions → **Sync built-in Skills to Supabase** → Run workflow.
+La URL de la función ya está configurada en el workflow, así que no necesitas crear `MINDCORE_SKILLS_SYNC_URL`. No reutilices una API key de Gemini, Groq u OpenRouter para esta sincronización. Después, abre Actions → **Sync built-in Skills to Supabase** → Run workflow.
 
 ## Cloudflare Turnstile para Auth
 
@@ -64,7 +63,7 @@ No pongas la Secret Key en GitHub ni en el navegador. Una vez que guardes la Sit
 ## Estado real
 
 - `ai-gateway`: desplegada y activa. Espera las tres claves de proveedor.
-- `skills-catalog-sync`: desplegada y activa. Espera `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y sus dos secretos correspondientes en GitHub Actions.
+- `skills-catalog-sync`: desplegada y activa. Espera el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions.
 - `login-by-number`: desplegada y activa. Espera que Auth tenga CAPTCHA activo y la Site Key en el cliente.
 - Página publicada: https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
 - Tener una API key no garantiza uso gratuito o ilimitado. Respeta cuotas y límites de cada proveedor.
