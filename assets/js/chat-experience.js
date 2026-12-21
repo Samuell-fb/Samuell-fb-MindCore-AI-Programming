@@ -54,10 +54,14 @@
     const names = entries.slice(0,70).map(x => x.name).join("\n");
     const snippets = [];
     let size = 0;
+    let unpacked=0;
     for (const entry of entries) {
-      if (snippets.length >= 25 || size >= TEXT_LIMIT) break;
+      if (snippets.length >= 25 || size >= TEXT_LIMIT || unpacked >= 16 * 1024 * 1024) break;
       if (!textExt.has(extOf(entry.name))) continue;
+      const declared=Number(entry._data?.uncompressedSize || 0);
+      if (declared > 4 * 1024 * 1024 || (declared && unpacked + declared > 16 * 1024 * 1024)) continue;
       const text = await entry.async("string");
+      unpacked += declared || text.length;
       const part = text.slice(0, Math.min(6500, TEXT_LIMIT-size));
       snippets.push("FILE: " + entry.name + "\n" + part);
       size += part.length;
@@ -72,10 +76,14 @@
       const candidates=names.filter(name=>name==="word/document.xml"||name==="content.xml"||/^ppt\/slides\/slide\d+\.xml$/.test(name)||/^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/.test(name)).sort();
       const output=[];
       let total=0;
+      let unpacked=0;
       for(const name of candidates){
-        if(total>=TEXT_LIMIT)break;
+        if(total>=TEXT_LIMIT || unpacked>=16*1024*1024)break;
         const fileEntry=zip.file(name);if(!fileEntry)continue;
+        const declared=Number(fileEntry._data?.uncompressedSize || 0);
+        if(declared>6*1024*1024 || (declared && unpacked+declared>16*1024*1024))continue;
         const xml=await fileEntry.async("string");
+        unpacked+=declared || xml.length;
         const doc=new DOMParser().parseFromString(xml,"text/xml");
         const text=(doc.documentElement?.textContent||"").replace(/\s+/g," ").trim();
         const excerpt=text.slice(0,TEXT_LIMIT-total);
@@ -176,7 +184,7 @@
   async function addFiles(fileList) {
     let total=state.files.reduce((n,x)=>n+x.size,0);
     for(const file of Array.from(fileList||[])){
-      if(total+file.size>MAX_TOTAL){toast("Los adjuntos de un mensaje no pueden superar 30 MB en conjunto.");break;}
+      if(total+file.size>MAX_TOTAL){toast("Los adjuntos de un mensaje no pueden superar 24 MB en conjunto.");break;}
       try{const item=await prepare(file);state.files.push(item);total+=item.size;}
       catch(error){toast(error.message||"No se pudo preparar "+file.name);}
     }
@@ -334,7 +342,9 @@
     event.preventDefault();
     const input=$("#prompt-input"),prompt=input.value.trim();
     if(!prompt&&!state.files.length){toast("Escribe un mensaje o adjunta archivos.");input.focus();return;}
-    if(!state.supabase||!state.user){$("#top-auth-button")?.click();toast("Inicia sesión para usar el chat y guardar adjuntos.");return;}
+    if(!state.supabase){$("#top-auth-button")?.click();toast("No se pudo conectar con Supabase.");return;}
+    if(!state.user){const session=await state.supabase.auth.getUser().catch(()=>null);state.user=session?.data?.user||null;}
+    if(!state.user){$("#top-auth-button")?.click();toast("Inicia sesión para usar el chat y guardar adjuntos.");return;}
     const send=$("#composer-form button[type='submit']");if(send)send.disabled=true;
     const waiting=appendMessage("assistant","Preparando adjuntos y contexto…");
     try{
@@ -352,8 +362,9 @@
       state.messages.push({role:"assistant",content:result.text});
       const used=modelForId(result.model)||currentModel()||{name:result.model||"Modelo",logoKey:result.provider==="Google AI Studio"?"gemini":""};
       appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      if(result.fallback && used.key){state.selectedModel=used.key;const select=$("#model-select");if(select)select.value=used.key;}
       updateModelBadge(used,state.selectedModel==="auto");
-      if(result.fallback)toast("Se alcanzó un límite. MindCore continuó con otro modelo conservando el contexto.");
+      if(result.fallback)toast("MindCore cambió a "+used.name+" y continuará desde el contexto actual.");
     }catch(error){
       waiting.remove();
       appendMessage("assistant","No se pudo completar la solicitud: "+(error.message||"error desconocido")+"\n\nLos archivos que ya se subieron permanecen en tu almacenamiento privado. Puedes probar otro modelo.");
