@@ -6,7 +6,7 @@
 window.MINDCORE_CONFIG = Object.freeze({
   supabaseUrl: "https://bgbbabwgmkkzpepymihe.supabase.co",
   supabasePublishableKey: "sb_publishable_zvavls4aGZ8Fy572IDZnTg_jds57UXu",
-  turnstileSiteKey: "",
+  turnstileSiteKey: "0x4AAAAAAG7TuP6jMX4nscbF",
   authEnabled: true,
   aiGatewayEnabled: true
 });
