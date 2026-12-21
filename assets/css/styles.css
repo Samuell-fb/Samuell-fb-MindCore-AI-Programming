@@ -137,3 +137,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .model-brand.openrouter-brand{color:#c0aaff;background:rgba(165,138,255,.12)}
 @media(max-width:980px){.model-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.model-catalog-grid{grid-template-columns:1fr}}
+
+/* Independent integrations and plugins catalogue */
+.plugins-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.plugin-card { min-width: 0; padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, rgba(19,29,48,.95), rgba(15,22,38,.95)); }
+.plugin-card[hidden] { display: none; }
+.plugin-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+.plugin-card-icon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(99,222,244,.2); border-radius: 11px; color: var(--cyan); background: rgba(99,222,244,.08); font-size: 18px; }
+.plugin-state { color: #76d9b0; font-size: 8px; font-weight: 800; letter-spacing: .7px; }
+.plugin-card h3 { margin: 0 0 7px; font-size: 13px; }
+.plugin-card p { min-height: 35px; margin: 0; color: #91a1b9; font-size: 10px; line-height: 1.6; }
+.plugin-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+.plugin-meta span { padding: 4px 7px; border: 1px solid var(--line); border-radius: 5px; color: #91a8c4; font-size: 8px; }
+.plugin-card-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; padding-top: 11px; border-top: 1px solid rgba(151,177,218,.08); }
+.plugin-card-links a { color: #80cfe3; font-size: 9px; text-decoration: none; }
+.plugin-card-links a:hover { color: #bbf5ff; }
+.empty-plugins { display: grid; justify-items: center; grid-column: 1 / -1; padding: 35px 20px; border: 1px solid var(--line); border-radius: 10px; color: #788aa6; background: rgba(255,255,255,.015); text-align: center; }
+.empty-plugins > span { font-size: 26px; }
+.empty-plugins strong { margin-top: 9px; color: #b4c3d8; font-size: 11px; }
+.empty-plugins p { max-width: 620px; margin: 7px 0 0; color: #8799b4; font-size: 9px; line-height: 1.65; }
+@media (max-width: 760px) { .plugins-grid { grid-template-columns: 1fr; } }
