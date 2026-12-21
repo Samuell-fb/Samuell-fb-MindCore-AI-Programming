@@ -179,7 +179,7 @@
   }
 
   function chosenModel() {
-    if (state.selectedModel === "auto") return verifiedModels()[0] || null;
+    if (state.selectedModel === "auto") return modelCatalog.find((model) => model.key === "gemini-3.8-flash" && model.apiModelId) || verifiedModels()[0] || null;
     return modelCatalog.find((model) => model.key === state.selectedModel && model.apiModelId) || null;
   }
 
