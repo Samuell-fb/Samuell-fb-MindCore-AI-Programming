@@ -32,6 +32,15 @@ create table if not exists private.account_directory (
 revoke all on table private.account_directory from public, anon, authenticated;
 grant select on table private.account_directory to service_role;
 
+ALTER TABLE private.account_directory
+  ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "server_can_read_account_directory"
+  ON private.account_directory
+  FOR SELECT
+  TO service_role
+  USING (true);
+
 create or replace function private.handle_new_user()
 returns trigger
 language plpgsql
