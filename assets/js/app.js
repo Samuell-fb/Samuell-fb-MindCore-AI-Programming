@@ -608,7 +608,7 @@
       });
 
       if (error) {
-        if (error.code === "42P01" || /relation .*plugins.* does not exist/i.test(error.message || "")) {
+        if (error.code === "42P01" || error.code === "PGRST205" || /plugins.*schema cache|relation .*plugins.* does not exist/i.test(error.message || "")) {
           throw new Error("La tabla public.plugins todavía no existe. Primero hay que aprobar y aplicar la migración 0003_plugin_catalog.sql.");
         }
         throw new Error(error.message || "No se pudo guardar el complemento.");
