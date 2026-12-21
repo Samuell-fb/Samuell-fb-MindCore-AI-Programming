@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "name": "MindCore Built-in Skills",
+  "description": "Skills maintained in the MindCore AI Programming repository and synchronized to Supabase.",
+  "skills": [
+    {
+      "slug": "frontend-builder",
+      "name": "Frontend Builder",
+      "description": "Planifica y construye interfaces web accesibles y adaptables con HTML5, CSS y JavaScript.",
+      "file": "frontend-builder/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "slug": "code-reviewer",
+      "name": "Code Reviewer",
+      "description": "Revisa código para detectar problemas de calidad, seguridad, accesibilidad y mantenibilidad.",
+      "file": "code-reviewer/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "slug": "database-planner",
+      "name": "Database Planner",
+      "description": "Diseña esquemas PostgreSQL, relaciones, índices y políticas RLS.",
+      "file": "database-planner/SKILL.md",
+      "version": "1.0.0"
+    },
+    {
+      "slug": "programming-tutor",
+      "name": "Programming Tutor",
+      "description": "Enseña programación con ejemplos claros, práctica guiada y dificultad progresiva.",
+      "file": "programming-tutor/SKILL.md",
+      "version": "1.0.0"
+    }
+  ]
+}
