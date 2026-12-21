@@ -48,6 +48,12 @@ Obtendrás dos claves distintas:
 Panel de protección Auth:
 https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/auth/protection
 
+En **Authentication → URL Configuration** configura:
+- **Site URL:** `https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/`
+- **Additional Redirect URLs:** agrega esa misma dirección. Para desarrollo local, agrega la URL de localhost que uses.
+
+Esto permite que el enlace de recuperación regrese a la página publicada, donde el formulario detecta el evento de recuperación y permite establecer la contraseña nueva.
+
 No pongas la Secret Key en GitHub ni en el navegador. Una vez que guardes la Site Key en el repositorio, GitHub Pages actualizará el sitio.
 
 ## Claves de Supabase
