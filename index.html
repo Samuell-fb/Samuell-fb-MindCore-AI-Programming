@@ -22,6 +22,7 @@
       <nav class="main-nav" aria-label="Navegación principal">
         <button class="nav-link active" type="button" data-view="workspace"><span class="nav-icon">⌘</span><span>Espacio de trabajo</span><kbd>1</kbd></button>
         <button class="nav-link" type="button" data-view="skills"><span class="nav-icon">✳</span><span>Skills de IA</span><span class="nav-count">04</span></button>
+        <button class="nav-link" type="button" data-view="plugins"><span class="nav-icon">⌘</span><span>Complementos</span></button>
         <button class="nav-link" type="button" data-view="files"><span class="nav-icon">▤</span><span>Mis archivos</span></button>
         <button class="nav-link" type="button" data-view="memory"><span class="nav-icon">◉</span><span>Memoria</span></button>
         <button class="nav-link" type="button" data-view="models"><span class="nav-icon">◇</span><span>Modelos de IA</span></button>
@@ -136,6 +137,16 @@
             <article class="skill-card"><div class="skill-card-top"><span class="skill-large-icon orange">✧</span><span class="skill-category">APRENDIZAJE</span></div><h3>Programming Tutor</h3><p>Explica conceptos por niveles, con ejemplos y ejercicios guiados.</p><div class="skill-tags"><span>Explicación</span><span>Ejercicios</span><span>Práctica</span></div><div class="skill-card-footer"><span class="built-in-label">● PREDEFINIDA</span><button type="button" class="text-action skill-open" data-skill="Programming Tutor">Detalles ↗</button></div></article>
           </div>
           <div class="secondary-note">Las Skills personalizadas y la importación de paquetes se habilitarán en la fase 4.</div>
+        </section>
+
+        <section class="view-panel" data-view-panel="plugins" hidden>
+          <div class="page-title-row"><div><span class="section-kicker">EXTENSIONES E INTEGRACIONES</span><h1>Complementos</h1><p>Un catálogo independiente de las Skills y de los modelos de IA.</p></div><span class="preview-badge" id="plugins-status">CATÁLOGO PREPARADO</span></div>
+          <div class="info-strip"><span class="info-symbol">⌘</span><div><strong>Complementos no son Skills.</strong><p>Los complementos conectan servicios externos y pueden requerir permisos o autorización. Sus claves y tokens no se guardan en el catálogo.</p></div></div>
+          <div class="skills-toolbar"><label class="search-box"><span>⌕</span><input id="plugins-search" type="search" placeholder="Buscar un complemento..."></label><span class="toolbar-caption" id="plugins-count">CATÁLOGO EN PREPARACIÓN</span></div>
+          <div class="plugins-grid" id="plugins-grid">
+            <div class="empty-plugins"><span>⌘</span><strong>Catálogo independiente listo para conectarse</strong><p>La tabla public.plugins y sus políticas de acceso están preparadas en una migración para revisión. Al aplicarla, aquí aparecerán los complementos aprobados y los que agregues a tu biblioteca.</p></div>
+          </div>
+          <div class="secondary-note">Los complementos personalizados quedan privados y pendientes de revisión. No ejecutamos código importado ni almacenamos credenciales dentro del catálogo.</div>
         </section>
 
         <section class="view-panel" data-view-panel="files" hidden>
