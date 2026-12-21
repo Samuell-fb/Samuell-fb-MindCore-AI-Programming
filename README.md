@@ -1,88 +1,67 @@
 # MindCore AI Programming
 
-Plataforma web de programación asistida por IA, con arquitectura multi-proveedor, Skills reutilizables, memoria por usuario y archivos privados.
+Plataforma web de programación asistida por IA con Skills reutilizables, memoria por usuario, archivos privados y un catálogo separado de complementos.
 
-## Estado actual
+## Página publicada
 
-La interfaz HTML5/CSS/JavaScript está en el repositorio y es responsive. Supabase ya tiene el esquema base, políticas RLS y el bucket privado de archivos.
+**https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/**
 
-**Implementado en el repositorio:**
-- Interfaz web responsive: chat, Skills, archivos, memoria y catálogo de modelos.
-- UI de cuenta por correo y contraseña con Supabase Auth.
-- Importación de archivos `SKILL.md` y guardado de Skills personales en `public.skills`.
-- Catálogo de cuatro Skills integradas en `skills/catalog.json`.
-- Workflow de GitHub Actions que puede enviar las Skills del repositorio a Supabase cuando se configuren la función y sus secretos.
-- Catálogo de modelos de Gemini y Groq con IDs de API documentados.
-- Código fuente de las Edge Functions `ai-gateway` y `skills-catalog-sync`.
-- Workflow de GitHub Pages que prepara únicamente el frontend para publicar.
+El repositorio es público para permitir GitHub Pages en el plan actual. No se deben subir secretos ni credenciales.
 
-**Todavía pendiente de activar o completar:**
-- Desplegar las Edge Functions de Supabase y configurar sus secretos.
-- Añadir la Site Key de Turnstile y activar CAPTCHA en Supabase Auth.
-- Probar registro, inicio de sesión y recuperación de cuenta.
-- Implementar inicio de sesión por número de usuario. Actualmente el número se muestra después de iniciar sesión con correo.
-- Añadir límites de uso y rate limiting al enrutador de IA.
-- Implementar carga y descarga real de archivos y memoria persistente.
-- Activar GitHub Pages y verificar la URL final.
+## Estado
 
-## Modelos configurados en el catálogo
+- Frontend responsive HTML5/CSS/JavaScript publicado con GitHub Pages.
+- Backend Supabase activo con esquema inicial, RLS y bucket privado `user-files`.
+- Tres Edge Functions desplegadas: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
+- Registro por correo y contraseña preparado; login numérico implementado en frontend y función, pendiente de activar Turnstile.
+- Cuatro Skills integradas en GitHub y formulario de importación/guardado privado en Supabase.
+- Catálogo independiente de modelos Gemini, Groq y OpenRouter.
+- Apartado Complementos separado de Skills y modelos; migración de tabla pendiente de revisión/aprobación.
 
-| Modelo | Proveedor | ID enviado a la API |
-| --- | --- | --- |
+## Modelos
+
+| Modelo | Proveedor | ID API |
+|---|---|---|
+| Gemini 4 Hydrogen | Google AI Studio | `gemini-4-hydrogen` |
 | Gemini 3.8 Flash | Google AI Studio | `gemini-3.8-flash` |
 | Gemini 3.5 Flash-Lite | Google AI Studio | `gemini-3.5-flash-lite` |
 | GPT OSS 20B | Groq | `openai/gpt-oss-20b` |
-| GPT OSS 120B | Groq | `openai/gpt-oss-120b` |
 | Qwen 3.8 27B | Groq | `qwen/qwen3.8-27b` |
-| Gemini 4 Hydrogen | Google AI Studio | Pendiente de confirmar el ID oficial |
+| GPT OSS 120B | Groq | `openai/gpt-oss-120b` |
+| GLM 5.3 | OpenRouter | `z-ai/glm-5.3:free` |
+| Nemotron 3 Ultra | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` |
+| Nemotron 3.5 Super VL | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` |
+| DeepSeek V4 Flash | OpenRouter | `deepseek/deepseek-v4-flash:free` |
 
-El selector mantiene desactivados los modelos sin un identificador de API verificado.
+Los modelos gratuitos de OpenRouter están sujetos a cuotas y límites del proveedor. El selector ya muestra los modelos, pero falta configurar las claves para realizar llamadas reales.
 
-## Estructura
+## API keys
 
-```text
-/
-├── index.html
-├── assets/
-│   ├── css/styles.css
-│   └── js/
-│       ├── config.js
-│       ├── models.js
-│       └── app.js
-├── docs/
-│   ├── API_KEYS.md
-│   ├── ARCHITECTURE.md
-│   ├── PUBLISHING.md
-│   └── ROADMAP.md
-├── skills/
-│   ├── catalog.json
-│   ├── README.md
-│   ├── templates/SKILL.md
-│   ├── frontend-builder/SKILL.md
-│   ├── code-reviewer/SKILL.md
-│   ├── database-planner/SKILL.md
-│   └── programming-tutor/SKILL.md
-└── supabase/
-    ├── migrations/
-    └── functions/
-        ├── ai-gateway/index.ts
-        └── skills-catalog-sync/index.ts
-```
+Una clave por proveedor:
+- `GEMINI_API_KEY`
+- `GROQ_API_KEY`
+- `OPENROUTER_API_KEY`
 
-## Skills y catálogo
+Configúralas en Supabase → Edge Functions → Secrets. Guía: [docs/API_KEYS.md](docs/API_KEYS.md).
 
-Consulta [skills/README.md](skills/README.md). Para agregar una Skill al catálogo integrado, crea una carpeta dentro de `skills/`, añade su `SKILL.md` y registra sus metadatos y ruta en `skills/catalog.json`.
+## Skills
 
-El workflow `.github/workflows/sync-skills-catalog.yml` lee el manifiesto y envía el contenido a `skills-catalog-sync`. Cuando la función esté desplegada y los secretos configurados, Supabase lo guardará como Skill integrada pública. Las Skills importadas desde la aplicación son privadas de la cuenta y no se publican automáticamente.
+Consulta [skills/README.md](skills/README.md). Agrega Skills mediante `SKILL.md` y actualiza `skills/catalog.json`. El workflow sincroniza con Supabase una vez añadidos los secretos requeridos en GitHub Actions y Supabase.
 
-Las Skills son instrucciones Markdown, no plugins ejecutables. Los complementos e integraciones externas necesitan permisos y conectores propios.
+## Complementos
 
-## Configurar claves y publicar
+El catálogo independiente está documentado en [plugins/README.md](plugins/README.md). La vista y formulario están preparados. La migración `supabase/migrations/0003_plugin_catalog.sql` se encuentra en GitHub para revisión y todavía no ha sido aplicada en la base de datos.
 
-- Sigue [docs/API_KEYS.md](docs/API_KEYS.md) para configurar Gemini, Groq y Turnstile en los lugares correctos.
-- Sigue [docs/PUBLISHING.md](docs/PUBLISHING.md) para activar GitHub Pages sin cambiar la privacidad del repositorio principal.
-- Nunca pongas claves secretas, `service_role` o `sb_secret` en el frontend ni en Git.
+## Pendientes de configuración
+
+1. Guardar Site Key de Turnstile en `assets/js/config.js`.
+2. Configurar Secret Key de Turnstile en Supabase Authentication → Bot and Abuse Protection.
+3. Agregar las tres API keys de proveedores en Supabase Edge Function Secrets.
+4. Agregar `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y los secretos `MINDCORE_SKILLS_SYNC_URL` y `MINDCORE_SKILLS_SYNC_SECRET` en GitHub Actions.
+5. Revisar y aprobar la migración `0003_plugin_catalog.sql` antes de aplicarla.
+
+El AI gateway recibe actualmente texto. El flujo de carga de archivos e imágenes/PDFs todavía debe conectarse para aprovechar la entrada multimodal de Nemotron Super VL.
 
 ## Seguridad pendiente
 
-El auditor de Supabase sigue señalando la función preexistente `public.rls_auto_enable()` como `SECURITY DEFINER` ejecutable por `anon` y `authenticated`. Debe revisarse por separado antes de considerar el backend listo para producción.
+Security Advisor sigue señalando la función preexistente `public.rls_auto_enable()` como SECURITY DEFINER ejecutable por `anon` y `authenticated`. Debe revisarse antes de dar por cerrado el hardening de producción.
