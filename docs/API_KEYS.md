@@ -37,7 +37,7 @@ La URL de la función ya está configurada en el workflow, así que no necesitas
 ## Cloudflare Turnstile para Auth
 
 Crea un widget Turnstile y autoriza los dominios:
-- `samuell-fb.github.io`
+- `mincoreaistudio.netlify.app`
 - `localhost` (solo para pruebas locales)
 
 Obtendrás dos claves distintas:
@@ -48,12 +48,12 @@ Panel de protección Auth:
 https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/auth/protection
 
 En **Authentication → URL Configuration** configura:
-- **Site URL:** `https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/`
+- **Site URL:** `https://mincoreaistudio.netlify.app/`
 - **Additional Redirect URLs:** agrega esa misma dirección. Para desarrollo local, agrega la URL de localhost que uses.
 
 Esto permite que el enlace de recuperación regrese a la página publicada, donde el formulario detecta el evento de recuperación y permite establecer la contraseña nueva.
 
-No pongas la Secret Key en GitHub ni en el navegador. Una vez que guardes la Site Key en el repositorio, GitHub Pages actualizará el sitio.
+No pongas la Secret Key en GitHub ni en el navegador. Después de guardar la Site Key en `assets/js/config.js`, Netlify debe publicar el nuevo commit. Comprueba que el sitio esté conectado al repositorio GitHub y que la rama de producción sea `main`.
 
 ## Claves de Supabase
 
@@ -65,5 +65,5 @@ No pongas la Secret Key en GitHub ni en el navegador. Una vez que guardes la Sit
 - `ai-gateway`: desplegada y activa. Espera las tres claves de proveedor.
 - `skills-catalog-sync`: desplegada y activa. Espera el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions.
 - `login-by-number`: desplegada y activa. Espera que Auth tenga CAPTCHA activo y la Site Key en el cliente.
-- Página publicada: https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
+- Página oficial indicada: https://mincoreaistudio.netlify.app/
 - Tener una API key no garantiza uso gratuito o ilimitado. Respeta cuotas y límites de cada proveedor.
