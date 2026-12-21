@@ -128,3 +128,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .skills-toolbar-actions { width: 100%; justify-content: space-between; }
   .model-catalog-grid { grid-template-columns: 1fr; }
 }
+
+/* Provider-aware model cards */
+.model-provider-label{display:block;margin:0 0 6px;color:#7e91ad;font-size:7px;letter-spacing:.9px;font-weight:800;text-transform:uppercase}
+.model-context-label,.model-use-label{display:block;margin-top:8px;color:#8ea2bf;font-size:8px;line-height:1.5}
+.model-use-label{color:#b0c1d6}
+.model-card-copy .model-state{margin-top:10px}
+.model-brand.openrouter-brand{color:#c0aaff;background:rgba(165,138,255,.12)}
+@media(max-width:980px){.model-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.model-catalog-grid{grid-template-columns:1fr}}
