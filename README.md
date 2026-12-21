@@ -13,7 +13,7 @@ Netlify es el alojamiento público del frontend. El repositorio de código sigue
 - Frontend responsive HTML5/CSS/JavaScript publicado con Netlify.
 - Backend Supabase activo con esquema inicial, RLS y bucket privado `user-files`.
 - Tres Edge Functions desplegadas: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
-- Registro por correo y contraseña preparado; login numérico implementado en frontend y función, pendiente de activar Turnstile.
+- Registro por correo y contraseña con número de cuenta automático; primer acceso por correo o número y CAPTCHA Turnstile integrado en el frontend.
 - Cuatro Skills integradas en GitHub y formulario de importación/guardado privado en Supabase.
 - Catálogo independiente de modelos Gemini, Groq y OpenRouter.
 - Apartado Complementos separado de Skills y modelos; tabla independiente creada en Supabase con RLS y acceso solo para cuentas autenticadas.
