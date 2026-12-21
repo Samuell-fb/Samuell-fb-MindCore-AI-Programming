@@ -15,8 +15,8 @@
 - [x] Revisar y aplicar la migración `0001_core_schema.sql` en Supabase (21-12-2026).
 - [x] Crear las seis tablas públicas con RLS y políticas de propiedad.
 - [x] Crear el bucket privado `user-files` y cuatro políticas Storage por carpeta de usuario.
-- [ ] Activar RLS en `private.account_directory` y limitar su lectura al rol de servidor.
-- [ ] Revisar la función preexistente `public.rls_auto_enable()` señalada por el auditor de seguridad.
+- [x] Activar RLS en `private.account_directory` y limitar la política SELECT al rol de servidor.
+- [ ] Revisar y restringir `EXECUTE` en la función preexistente `public.rls_auto_enable()` señalada por el auditor de seguridad.
 - [ ] Configurar verificación por correo y contraseñas.
 - [ ] Generar un número único para cada cuenta.
 - [ ] Crear Edge Function de inicio de sesión por número.
