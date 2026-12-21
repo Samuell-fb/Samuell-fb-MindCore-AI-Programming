@@ -1,0 +1,359 @@
+(() => {
+  "use strict";
+  const config = window.MINDCORE_CONFIG || {};
+  const models = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
+  const logos = window.MINDCORE_BRAND_LOGOS || {};
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const state = { supabase:null, user:null, files:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
+  const MAX_FILE = 20 * 1024 * 1024;
+  const MAX_TOTAL = 30 * 1024 * 1024;
+  const TEXT_LIMIT = 28000;
+  const textExt = new Set(["txt","md","markdown","csv","tsv","json","jsonc","yaml","yml","toml","ini","cfg","log","html","htm","css","scss","js","mjs","cjs","jsx","ts","tsx","vue","svelte","py","java","kt","c","h","cpp","hpp","cs","go","rs","rb","php","swift","dart","sql","xml","sh","bash","ps1","bat","r","ipynb","gradle","properties"]);
+  const mimeExt = {pdf:"application/pdf",zip:"application/zip",html:"text/html",htm:"text/html",css:"text/css",js:"text/javascript",ts:"text/typescript",py:"text/x-python",md:"text/markdown",txt:"text/plain",json:"application/json",csv:"text/csv",mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"};
+  const sensitive = /(^|\/)(\.env(?:\..*)?|id_rsa|id_ed25519|[^/]*\.(?:pem|key|p12|pfx|keystore))$/i;
+
+  function toast(message) {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("visible");
+    clearTimeout(el._mindcoreTimer);
+    el._mindcoreTimer = setTimeout(() => el.classList.remove("visible"), 3600);
+  }
+  function id() {
+    return crypto.randomUUID ? crypto.randomUUID() : "mc-" + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+  }
+  function formatSize(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n/1024).toFixed(1) + " KB";
+    return (n/1048576).toFixed(2) + " MB";
+  }
+  function extOf(name) {
+    const m = String(name || "").toLowerCase().match(/\.([a-z0-9]{1,12})$/);
+    return m ? m[1] : "";
+  }
+  function mimeOf(file) {
+    return file.type || mimeExt[extOf(file.name)] || "application/octet-stream";
+  }
+  function kindOf(file) {
+    const mime = mimeOf(file).toLowerCase(), ext = extOf(file.name);
+    if (mime.startsWith("image/")) return "image";
+    if (mime.startsWith("audio/")) return "audio";
+    if (mime.startsWith("video/")) return "video";
+    if (mime === "application/pdf" || ext === "pdf") return "pdf";
+    if (ext === "zip" || mime.includes("zip") || mime.includes("compressed")) return "archive";
+    if (ext === "html" || ext === "htm") return "html";
+    if (textExt.has(ext) || mime.startsWith("text/") || mime.includes("json") || mime.includes("xml")) return "code";
+    return "file";
+  }
+  async function readZip(file) {
+    if (!window.JSZip) return "[ZIP] Archivo comprimido adjunto. No se pudo cargar el lector ZIP en el navegador; se enviará la ficha del archivo.";
+    const zip = await window.JSZip.loadAsync(await file.arrayBuffer(), {checkCRC32:false});
+    const entries = Object.values(zip.files).filter(x => !x.dir);
+    const names = entries.slice(0,70).map(x => x.name).join("\n");
+    const snippets = [];
+    let size = 0;
+    for (const entry of entries) {
+      if (snippets.length >= 25 || size >= TEXT_LIMIT) break;
+      if (!textExt.has(extOf(entry.name))) continue;
+      const text = await entry.async("string");
+      const part = text.slice(0, Math.min(6500, TEXT_LIMIT-size));
+      snippets.push("FILE: " + entry.name + "\n" + part);
+      size += part.length;
+    }
+    return "[ZIP CONTENTS]\n" + names + "\n\n" + (snippets.length ? snippets.join("\n\n---\n\n") : "No text files found inside this archive.");
+  }
+  async function readPdf(file) {
+    if (!window.pdfjsLib) return "";
+    try {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      const pdf = await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+      const pages = [];
+      let count = 0;
+      for (let n=1; n<=Math.min(8,pdf.numPages) && count<TEXT_LIMIT; n++) {
+        const page = await pdf.getPage(n);
+        const content = await page.getTextContent();
+        const text = content.items.map(x => typeof x.str === "string" ? x.str : "").join(" ").slice(0,TEXT_LIMIT-count);
+        pages.push("PAGE " + n + "\n" + text);
+        count += text.length;
+      }
+      return "[PDF TEXT · " + pdf.numPages + " pages · read up to 8]\n" + pages.join("\n\n");
+    } catch (error) {
+      return "[PDF] No se pudo extraer texto de este PDF desde el navegador. El archivo original se enviará a un modelo compatible.";
+    }
+  }
+  async function prepare(file) {
+    if (file.size > MAX_FILE) throw new Error(file.name + " supera el máximo de 20 MB por archivo.");
+    if (sensitive.test(file.name)) throw new Error("No se enviarán archivos de claves o secretos: " + file.name);
+    const kind = kindOf(file);
+    const item = {id:id(),file,name:file.name,size:file.size,mimeType:mimeOf(file),kind,url:URL.createObjectURL(file),text:"",path:"",uploaded:false};
+    if (kind === "archive") item.text = await readZip(file);
+    if (kind === "pdf") item.text = await readPdf(file);
+    if ((kind === "code" || kind === "html") && file.size <= 400000) item.text = (await file.text()).slice(0,TEXT_LIMIT);
+    return item;
+  }
+  function logo(key, fallback, className) {
+    const wrap = document.createElement("span");
+    wrap.className = className || "provider-logo";
+    if (logos[key]) {
+      const img = document.createElement("img");
+      img.src = logos[key]; img.alt = ""; img.loading = "lazy"; img.className = "brand-logo-image";
+      wrap.append(img);
+    } else {
+      wrap.textContent = fallback || (key === "groq" ? "ϟ" : "✦");
+    }
+    return wrap;
+  }
+  function cardFor(item, compact) {
+    const card = document.createElement("article");
+    card.className = "attachment-card attachment-" + item.kind + (compact ? " attachment-compact" : "");
+    const preview = document.createElement("div"); preview.className = "attachment-preview";
+    if (item.kind === "image") {
+      const img = document.createElement("img"); img.src=item.url; img.alt="Vista previa de "+item.name; img.loading="lazy"; preview.append(img);
+    } else if (item.kind === "audio") {
+      const audio=document.createElement("audio");audio.src=item.url;audio.controls=true;audio.preload="metadata";preview.append(audio);
+    } else if (item.kind === "video") {
+      const video=document.createElement("video");video.src=item.url;video.controls=true;video.preload="metadata";video.playsInline=true;preview.append(video);
+    } else {
+      const symbol=document.createElement("span");symbol.className="attachment-file-symbol";
+      symbol.textContent=item.kind==="pdf"?"PDF":item.kind==="archive"?"ZIP":item.kind==="html"?"</>":item.kind==="code"?"{ }":"▤";
+      preview.append(symbol);
+    }
+    const copy=document.createElement("div");copy.className="attachment-copy";
+    const name=document.createElement("strong");name.textContent=item.name;
+    const meta=document.createElement("small");meta.textContent=item.mimeType+" · "+formatSize(item.size)+(item.uploaded?" · Guardado privado":"");
+    copy.append(name,meta);
+    const actions=document.createElement("div");actions.className="attachment-actions";
+    const download=document.createElement("a");download.href=item.url;download.download=item.name;download.className="attachment-download";download.textContent="Descargar";
+    actions.append(download);card.append(preview,copy,actions);
+    if (item.text && ["code","html","archive","pdf"].includes(item.kind)) {
+      const details=document.createElement("details");details.className="attachment-details";
+      const summary=document.createElement("summary");summary.textContent=item.kind==="archive"?"Ver archivos y texto extraído":item.kind==="pdf"?"Ver texto extraído":"Ver contenido del archivo";
+      const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=item.text;pre.append(code);details.append(summary,pre);card.append(details);
+    }
+    if (item.kind==="html") {
+      const details=document.createElement("details");details.className="attachment-html-preview";
+      const summary=document.createElement("summary");summary.textContent="Vista previa aislada (scripts desactivados)";
+      const frame=document.createElement("iframe");frame.src=item.url;frame.title="Vista previa de "+item.name;frame.setAttribute("sandbox","");frame.loading="lazy";
+      details.append(summary,frame);card.append(details);
+    }
+    return card;
+  }
+  function renderTray() {
+    const tray=$("#file-tray");if(!tray)return;
+    tray.replaceChildren();tray.hidden=!state.files.length;
+    state.files.forEach(item=>{
+      const card=cardFor(item,true);
+      const remove=document.createElement("button");remove.type="button";remove.className="attachment-remove";remove.textContent="×";remove.setAttribute("aria-label","Quitar "+item.name);
+      remove.addEventListener("click",()=>{URL.revokeObjectURL(item.url);state.files=state.files.filter(x=>x.id!==item.id);renderTray();});
+      card.append(remove);tray.append(card);
+    });
+  }
+  async function addFiles(fileList) {
+    let total=state.files.reduce((n,x)=>n+x.size,0);
+    for(const file of Array.from(fileList||[])){
+      if(total+file.size>MAX_TOTAL){toast("Los adjuntos de un mensaje no pueden superar 30 MB en conjunto.");break;}
+      try{const item=await prepare(file);state.files.push(item);total+=item.size;}
+      catch(error){toast(error.message||"No se pudo preparar "+file.name);}
+    }
+    renderTray();
+    if(state.files.length)toast("Vista previa de adjuntos lista.");
+  }
+  function renderText(container, text) {
+    const fence=String.fromCharCode(96).repeat(3);
+    const chunks=String(text||"").split(new RegExp(fence+"([a-zA-Z0-9_+#.-]*)\\s*\\n([\\s\\S]*?)"+fence,"g"));
+    for(let i=0;i<chunks.length;i++){
+      if(i%3===1){
+        const pre=document.createElement("pre");pre.className="message-code-block";
+        const label=document.createElement("span");label.className="code-language";label.textContent=chunks[i]||"code";
+        const code=document.createElement("code");code.textContent=chunks[i+1]||"";pre.append(label,code);container.append(pre);i++;
+      } else if(chunks[i]) {
+        const p=document.createElement("p");p.textContent=chunks[i];container.append(p);
+      }
+    }
+  }
+  function appendMessage(role,text,attachments,meta) {
+    const wrap=document.createElement("div");wrap.className="chat-message "+role;
+    const bubble=document.createElement("div");bubble.className="message-bubble";
+    const rich=document.createElement("div");rich.className="message-rich-content";renderText(rich,text);bubble.append(rich);
+    if(attachments&&attachments.length){
+      const grid=document.createElement("div");grid.className="message-attachments";
+      attachments.forEach(item=>grid.append(cardFor(item,true)));
+      wrap.append(bubble,grid);
+    } else wrap.append(bubble);
+    if(role==="assistant"&&meta){
+      const bar=document.createElement("div");bar.className="message-model-meta";bar.append(logo(meta.logoKey,"AI","message-model-logo"));
+      const label=document.createElement("span");label.textContent=(meta.provider||"IA")+" · "+(meta.modelName||"Modelo");bar.append(label);
+      if(meta.fallback){const note=document.createElement("small");note.className="fallback-notice";note.textContent="Cambio automático por límite · contexto conservado";bar.append(note);}
+      wrap.append(bar);
+    }
+    $("#chat-log")?.append(wrap);wrap.scrollIntoView({behavior:"smooth",block:"nearest"});return wrap;
+  }
+
+  function makeTitle(prompt) {
+    const text=String(prompt||"Analizar archivos adjuntos").replace(/\s+/g," ").trim();
+    const first=text.split(/[.!?\n]/)[0]||"Nueva conversación";
+    return first.length>52?first.slice(0,49)+"…":first;
+  }
+  function expandChat(prompt) {
+    state.expanded=true;$(".app-shell")?.classList.add("chat-mode");$("#chat-panel")?.classList.add("chat-expanded");
+    const bar=$("#chat-session-bar"),title=$("#chat-session-title"),cursor=$("#chat-title-cursor");
+    if(bar)bar.hidden=false;
+    if(title){title.textContent="";const final=makeTitle(prompt);let i=0;cursor?.classList.add("typing");clearTimeout(state.titleTimer);
+      const type=()=>{title.textContent=final.slice(0,i++);if(i<=final.length)state.titleTimer=setTimeout(type,28);else cursor?.classList.remove("typing");};type();}
+    const badge=$("#chat-state-badge");if(badge)badge.textContent="CONVERSACIÓN ACTIVA";
+  }
+  function collapseChat() {
+    state.expanded=false;$(".app-shell")?.classList.remove("chat-mode");$("#chat-panel")?.classList.remove("chat-expanded");
+  }
+  $("#chat-back-button")?.addEventListener("click",collapseChat);
+  function startNewChat() {
+    state.messages=[];state.conversationId=id();
+    state.files.forEach(item=>URL.revokeObjectURL(item.url));state.files=[];renderTray();
+    const log=$("#chat-log");if(log)log.replaceChildren();
+    const welcome=document.createElement("div");welcome.className="assistant-welcome";
+    const avatar=document.createElement("div");avatar.className="assistant-avatar";avatar.textContent="✦";
+    const copy=document.createElement("div");const title=document.createElement("strong");title.textContent="Hola, creador.";
+    const p=document.createElement("p");p.textContent="Adjunta imágenes, documentos, audios, vídeos, código o ZIP. MindCore mostrará los archivos y conservará el contexto durante la conversación.";
+    copy.append(title,p);welcome.append(avatar,copy);log?.append(welcome);
+    const prompts=document.createElement("div");prompts.className="prompt-grid";
+    [["Crear una web","Crea una web moderna y responsive con HTML, CSS y JavaScript."],["Depurar código","Ayúdame a analizar los archivos y corregir errores."],["Revisar proyecto","Revisa los adjuntos y propón mejoras."],["Diseñar arquitectura","Ayúdame a planificar la arquitectura de una aplicación."]].forEach(entry=>{
+      const button=document.createElement("button");button.type="button";button.className="prompt-card";
+      const strong=document.createElement("strong");strong.textContent=entry[0];const small=document.createElement("small");small.textContent="Preparar solicitud";
+      button.append(strong,small);button.addEventListener("click",()=>{$("#prompt-input").value=entry[1];$("#prompt-input").focus();});prompts.append(button);
+    });
+    log?.append(prompts);$("#chat-session-bar").hidden=true;$("#chat-panel-title").textContent="Nuevo chat";$("#chat-state-badge").textContent="LISTO";collapseChat();toast("Conversación nueva.");
+  }
+  $("#clear-chat")?.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();startNewChat();},true);
+
+  function modelForId(id) {
+    return models.find(model=>model.apiModelId===id||model.key===id)||null;
+  }
+  function currentModel() {
+    return state.selectedModel==="auto"?null:models.find(model=>model.key===state.selectedModel)||null;
+  }
+  function updateModelBadge(model,automatic) {
+    const logoHost=$("#active-model-logo"),provider=$("#active-model-provider"),name=$("#active-model-name");
+    if(logoHost){logoHost.replaceChildren();if(automatic&&!model)logoHost.textContent="✦";else logoHost.append(logo(model?.logoKey,"AI","model-chip-logo-image"));}
+    if(provider)provider.textContent=automatic?"AUTO · ROUTING":String(model?.provider||"IA").toUpperCase();
+    if(name)name.textContent=automatic?(model?"Auto · "+model.name:"Selección inteligente"):(model?.name||"Modelo");
+    const summary=$("#active-model-summary");
+    if(summary){
+      const mark=summary.querySelector(".model-chip-logo");if(mark){mark.replaceChildren();mark.append(automatic&&!model?document.createTextNode("✦"):logo(model?.logoKey,"AI","model-chip-logo-image"));}
+      const small=summary.querySelector("small"),strong=summary.querySelector("strong"),note=summary.querySelector("span:last-child");
+      if(small)small.textContent=automatic?"AUTO · ROUTING":String(model?.provider||"IA").toUpperCase();
+      if(strong)strong.textContent=automatic?(model?"Auto · "+model.name:"Auto · selección inteligente"):(model?.name||"Modelo");
+      if(note)note.textContent=automatic?"Analiza tarea, adjuntos y límites.": "Selección manual con continuidad ante fallos.";
+    }
+  }
+  function setModel(key) {
+    state.selectedModel=key;const select=$("#model-select");if(select)select.value=key;
+    const model=currentModel();updateModelBadge(model,key==="auto");
+    const menu=$("#model-picker-menu");if(menu)menu.hidden=true;
+    $("#model-picker-trigger")?.setAttribute("aria-expanded","false");
+    toast(key==="auto"?"MindCore elegirá la IA según tu proyecto.":(model?.name||"Modelo")+" seleccionado.");
+  }
+  function renderPicker() {
+    const menu=$("#model-picker-menu"),select=$("#model-select");if(!menu||!select)return;
+    menu.replaceChildren();
+    const addOption=(key,title,description,logoKey)=>{
+      const button=document.createElement("button");button.type="button";button.className="model-option";button.setAttribute("role","option");
+      const mark=document.createElement("span");mark.className="model-option-icon";if(logoKey)mark.append(logo(logoKey,"AI","model-option-logo"));else mark.textContent="✦";
+      const copy=document.createElement("span");copy.className="model-option-copy";const strong=document.createElement("strong");strong.textContent=title;
+      const small=document.createElement("small");small.textContent=description;copy.append(strong,small);button.append(mark,copy);
+      button.addEventListener("click",()=>setModel(key));menu.append(button);
+    };
+    addOption("auto","Auto · selección inteligente","Elige modelo, compatibilidad y límites","");
+    models.filter(model=>model.apiModelId).forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
+    select.value=state.selectedModel;updateModelBadge(currentModel(),state.selectedModel==="auto");
+  }
+  $("#model-picker-trigger")?.addEventListener("click",()=>{
+    const menu=$("#model-picker-menu");if(!menu)return;menu.hidden=!menu.hidden;
+    $("#model-picker-trigger").setAttribute("aria-expanded",String(!menu.hidden));
+  });
+  document.addEventListener("click",event=>{
+    const wrap=$(".model-picker-wrap");if(wrap&&!wrap.contains(event.target)){const menu=$("#model-picker-menu");if(menu)menu.hidden=true;$("#model-picker-trigger")?.setAttribute("aria-expanded","false");}
+  });
+
+  async function uploadAttachments(items) {
+    if(!items.length)return [];
+    if(!state.supabase||!state.user)throw new Error("Inicia sesión para guardar adjuntos de forma privada.");
+    if(!state.conversationId)state.conversationId=id();
+    const result=[];
+    for(const item of items){
+      const safeName=item.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g,"_").slice(0,100)||"adjunto";
+      const path=state.user.id+"/chats/"+state.conversationId+"/"+item.id+"-"+safeName;
+      const upload=await state.supabase.storage.from("user-files").upload(path,item.file,{upsert:false,contentType:item.mimeType,cacheControl:"3600"});
+      if(upload.error)throw new Error("Error subiendo "+item.name+": "+upload.error.message);
+      const row=await state.supabase.from("user_files").insert({user_id:state.user.id,bucket_id:"user-files",storage_path:path,original_name:item.name.slice(0,255),mime_type:item.mimeType,size_bytes:item.size});
+      if(row.error){await state.supabase.storage.from("user-files").remove([path]);throw new Error("No se pudo registrar "+item.name+": "+row.error.message);}
+      item.path=path;item.uploaded=true;
+      result.push({path,name:item.name,mimeType:item.mimeType,size:item.size,kind:item.kind,extractedText:item.text||""});
+    }
+    return result;
+  }
+
+  async function callGateway(messages,attachments) {
+    const requested=state.selectedModel==="auto"?"auto":(currentModel()?.apiModelId||"");
+    if(!requested)throw new Error("No se encontró el identificador API del modelo seleccionado.");
+    const response=await state.supabase.functions.invoke("ai-gateway",{body:{model:requested,messages:messages.slice(-20),attachments:attachments}});
+    if(response.error){
+      let message="";
+      try{if(response.error.context&&typeof response.error.context.json==="function"){const data=await response.error.context.json();message=data.message||data.error||"";}}catch{}
+      throw new Error(message||response.error.message||"El gateway no pudo responder.");
+    }
+    if(!response.data||typeof response.data.text!=="string")throw new Error(response.data?.message||"Respuesta no válida del gateway.");
+    return response.data;
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const input=$("#prompt-input"),prompt=input.value.trim();
+    if(!prompt&&!state.files.length){toast("Escribe un mensaje o adjunta archivos.");input.focus();return;}
+    if(!state.supabase||!state.user){$("#top-auth-button")?.click();toast("Inicia sesión para usar el chat y guardar adjuntos.");return;}
+    const send=$("#composer-form button[type='submit']");if(send)send.disabled=true;
+    const waiting=appendMessage("assistant","Preparando adjuntos y contexto…");
+    try{
+      expandChat(prompt||"Analizar archivos adjuntos");
+      if(!state.conversationId)state.conversationId=id();
+      const items=state.files.slice();
+      const uploaded=await uploadAttachments(items);
+      const userText=prompt||"Analiza los archivos adjuntos. Describe el contenido que puedas leer y cualquier límite de formato.";
+      state.messages.push({role:"user",content:userText});
+      appendMessage("user",userText,items);
+      waiting.remove();input.value="";state.files=[];renderTray();
+      const pending=appendMessage("assistant","Analizando archivos y eligiendo modelo compatible…");
+      const result=await callGateway(state.messages,uploaded);
+      pending.remove();
+      state.messages.push({role:"assistant",content:result.text});
+      const used=modelForId(result.model)||currentModel()||{name:result.model||"Modelo",logoKey:result.provider==="Google AI Studio"?"gemini":""};
+      appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      updateModelBadge(used,state.selectedModel==="auto");
+      if(result.fallback)toast("Se alcanzó un límite. MindCore continuó con otro modelo conservando el contexto.");
+    }catch(error){
+      waiting.remove();
+      appendMessage("assistant","No se pudo completar la solicitud: "+(error.message||"error desconocido")+"\n\nLos archivos que ya se subieron permanecen en tu almacenamiento privado. Puedes probar otro modelo.");
+      toast(error.message||"No se pudo enviar la solicitud.");
+    }finally{
+      if(send)send.disabled=false;input.focus();
+    }
+  }
+
+  const picker=$("#file-picker");
+  picker?.addEventListener("change",async event=>{
+    event.preventDefault();event.stopImmediatePropagation();await addFiles(event.target.files);event.target.value="";
+  },true);
+  $("#files-picker")?.addEventListener("change",async event=>{
+    event.preventDefault();event.stopImmediatePropagation();await addFiles(event.target.files);event.target.value="";
+  },true);
+  $("#composer-form")?.addEventListener("submit",handleSubmit,true);
+  $("#upload-zone")?.addEventListener("drop",async event=>{event.preventDefault();event.stopImmediatePropagation();await addFiles(event.dataTransfer.files);},true);
+  if(window.supabase&&typeof window.supabase.createClient==="function"&&config.supabaseUrl&&config.supabasePublishableKey){
+    state.supabase=window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey);
+    state.supabase.auth.getUser().then(({data})=>{state.user=data?.user||null;}).catch(()=>{});
+    state.supabase.auth.onAuthStateChange((_event,session)=>{state.user=session?.user||null;});
+  }
+  state.conversationId=id();
+  renderPicker();
+  window.MindCoreChat={newConversation:startNewChat};
+})();
