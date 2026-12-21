@@ -5,8 +5,9 @@
 - [x] Interfaz responsive con chat, Skills, archivos, memoria, modelos y complementos.
 - [x] Catálogo de modelos multi-proveedor.
 - [x] Formularios de registro y acceso con UI Turnstile preparada.
-- [x] Publicación GitHub Pages con HTTPS.
-- [x] URL verificada: https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
+- [x] Publicación en Netlify con HTTPS.
+- [x] URL oficial indicada: https://mincoreaistudio.netlify.app/.
+- [ ] Despublicar la implementación existente de GitHub Pages desde Settings → Pages.
 
 ## Fase 2 · Cuentas y seguridad
 
