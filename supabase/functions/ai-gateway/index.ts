@@ -179,7 +179,6 @@ function attachmentPrompt(items:LoadedAttachment[]):string {
 }
 function openAiMessages(messages:ChatMessage[],items:LoadedAttachment[],continuation:boolean,includeImages:boolean):Array<Record<string,unknown>> {
   const result:Array<Record<string,unknown>>=[];
-  if(continuation)result.push({role:"system",content:"CONTINUIDAD DE CONVERSACIÓN: El proveedor anterior llegó a un límite o no respondió. Continúa desde el último paso usando el historial completo, no reinicies el trabajo ni repitas tareas ya terminadas. Indica brevemente dónde retomas."});
   const mapped=messages.map((item,index)=>{
     if(index!==messages.length-1||item.role!=="user")return {role:item.role,content:item.content};
     const content:Array<Record<string,unknown>>=[{type:"text",text:item.content}];
@@ -281,7 +280,6 @@ Deno.serve(async(request:Request):Promise<Response>=>{
   if(!attachments)return reply({error:"invalid_attachments",message:"Los adjuntos no son válidos, exceden los límites o no pertenecen a tu cuenta."},400);
   let loaded:LoadedAttachment[];
   try{loaded=await loadAttachments(auth.client,attachments);}catch(error){return reply({error:"attachment_access",message:error instanceof Error?error.message:"No se pudieron leer los adjuntos privados."},403);}
-  if(requiresGemini(loaded)&&loaded.some(item=>!["image","audio","video","pdf"].includes(item.kind)))return reply({error:"unsupported_attachment",message:"Uno de los formatos adjuntos no puede procesarse como medio multimodal."},415);
   if(loaded.reduce((sum,item)=>sum+(item.bytes?.byteLength||0),0)>MAX_TOTAL_MEDIA_BYTES)return reply({error:"media_too_large",message:"Los adjuntos que se envían para lectura de IA superan el límite conjunto de 24 MB."},413);
   const order=candidateOrder(requested,messages,loaded);
   const candidates=order.filter(id=>isCompatible(MODELS[id],loaded));
@@ -294,7 +292,7 @@ Deno.serve(async(request:Request):Promise<Response>=>{
     if(!key){failures.push(spec.provider+" sin API key");continue;}
     attempts.push(spec.provider+":"+spec.model);
     try{
-      const fallback=failures.length>0||attempts.length>1;
+      const fallback=failures.length>0||attempts.length>1||(requested!=="auto"&&modelId!==requested);
       const text=spec.provider==="gemini"
         ?await callGemini(spec,messages,loaded,key,fallback)
         :await callChatCompletions(spec.provider,spec,messages,loaded,key,fallback);
