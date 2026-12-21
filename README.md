@@ -43,8 +43,12 @@ Abre **index.html** con un servidor estático local. También puedes desplegar e
 - Los proveedores de IA se invocarán mediante Supabase Edge Functions.
 - El bucket privado `user-files` está creado con políticas por carpeta de usuario; la carga real desde la interfaz aún está pendiente.
 - La migración `0001_core_schema.sql` se aplicó en el proyecto remoto el 21 de diciembre de 2026.
-- **Pendiente crítico:** activar RLS en `private.account_directory` y permitir únicamente las consultas de servidor necesarias.
+- RLS está habilitado en `private.account_directory`; su política de lectura permite el rol `service_role`.
 - CAPTCHA requiere crear un sitio de Cloudflare Turnstile y configurar su clave secreta en Supabase.
+
+## Revisión de seguridad pendiente
+
+El auditor de Supabase todavía señala la función preexistente `public.rls_auto_enable()` como `SECURITY DEFINER` ejecutable por `anon` y `authenticated`. Debe revisarse por separado antes de publicar funciones adicionales.
 
 ## Siguientes pasos
 
