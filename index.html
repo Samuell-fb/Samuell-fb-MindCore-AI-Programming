@@ -140,7 +140,7 @@
         </section>
 
         <section class="view-panel" data-view-panel="plugins" hidden>
-          <div class="page-title-row"><div><span class="section-kicker">EXTENSIONES E INTEGRACIONES</span><h1>Complementos</h1><p>Un catálogo independiente de las Skills y de los modelos de IA.</p></div><span class="preview-badge" id="plugins-status">CATÁLOGO PREPARADO</span></div>
+          <div class="page-title-row"><div><span class="section-kicker">EXTENSIONES E INTEGRACIONES</span><h1>Complementos</h1><p>Un catálogo independiente de las Skills y de los modelos de IA.</p></div><button class="primary-button" id="create-plugin" type="button">＋ Agregar complemento</button></div><span class="preview-badge" id="plugins-status">CATÁLOGO PREPARADO</span>
           <div class="info-strip"><span class="info-symbol">⌘</span><div><strong>Complementos no son Skills.</strong><p>Los complementos conectan servicios externos y pueden requerir permisos o autorización. Sus claves y tokens no se guardan en el catálogo.</p></div></div>
           <div class="skills-toolbar"><label class="search-box"><span>⌕</span><input id="plugins-search" type="search" placeholder="Buscar un complemento..."></label><span class="toolbar-caption" id="plugins-count">CATÁLOGO EN PREPARACIÓN</span></div>
           <div class="plugins-grid" id="plugins-grid">
@@ -202,6 +202,22 @@
       <label for="skill-instructions">Instrucciones Markdown</label><textarea id="skill-instructions" rows="8" required placeholder="# Objetivo&#10;Describe lo que debe hacer la Skill."></textarea>
       <p class="auth-help">Las Skills importadas se almacenan como texto. No ejecutamos scripts de los archivos.</p>
       <button class="primary-button full-width" type="submit">Guardar en Supabase</button>
+    </form>
+  </dialog>
+    <dialog class="auth-dialog" id="plugin-dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Cerrar">×</button></form>
+    <div class="dialog-logo">⌘</div><span class="section-kicker">BIBLIOTECA DE COMPLEMENTOS</span><h2>Registrar complemento.</h2>
+    <p>Se guardará como privado y pendiente de revisión. No pegues aquí claves ni tokens.</p>
+    <form id="plugin-form">
+      <label for="plugin-name">Nombre</label><input id="plugin-name" type="text" maxlength="120" required placeholder="Ej. Notion Connector">
+      <label for="plugin-description">Descripción</label><textarea id="plugin-description" rows="3" maxlength="2000" required placeholder="Qué servicio conecta y qué puede hacer"></textarea>
+      <label for="plugin-provider">Proveedor o autor</label><input id="plugin-provider" type="text" maxlength="120" placeholder="Ej. Notion">
+      <label for="plugin-category">Categoría</label><select id="plugin-category" class="model-select"><option value="integration">Integración</option><option value="storage">Almacenamiento</option><option value="ai">Inteligencia artificial</option><option value="developer-tools">Herramientas de desarrollo</option><option value="productivity">Productividad</option></select>
+      <label for="plugin-auth-type">Tipo de autorización</label><select id="plugin-auth-type" class="model-select"><option value="none">No requiere credenciales</option><option value="api_key">API key</option><option value="oauth2">OAuth 2.0</option><option value="service_token">Token de servicio</option></select>
+      <label for="plugin-website">Sitio web HTTPS (opcional)</label><input id="plugin-website" type="url" placeholder="https://...">
+      <label for="plugin-docs">Documentación HTTPS (opcional)</label><input id="plugin-docs" type="url" placeholder="https://...">
+      <p class="auth-help">El catálogo solo almacena metadatos. Una conexión real necesita un adaptador de servidor, permisos mínimos y un flujo seguro de credenciales.</p>
+      <button class="primary-button full-width" type="submit">Guardar complemento privado</button>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
