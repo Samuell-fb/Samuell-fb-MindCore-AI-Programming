@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d19">
+  <meta name="description" content="MindCore AI Programming, tu espacio de desarrollo asistido por inteligencia artificial.">
+  <title>MindCore AI Programming</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230d1728'/%3E%3Cpath d='M12 42V22l10 12 10-12 10 12 10-12v20' fill='none' stroke='%2369e6ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="MindCore, inicio" data-view="workspace">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>MindCore</strong><small>AI PROGRAMMING</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-link active" type="button" data-view="workspace"><span class="nav-icon">⌘</span><span>Espacio de trabajo</span><kbd>1</kbd></button>
+        <button class="nav-link" type="button" data-view="skills"><span class="nav-icon">✳</span><span>Skills de IA</span><span class="nav-count">04</span></button>
+        <button class="nav-link" type="button" data-view="files"><span class="nav-icon">▤</span><span>Mis archivos</span></button>
+        <button class="nav-link" type="button" data-view="memory"><span class="nav-icon">◉</span><span>Memoria</span></button>
+        <button class="nav-link" type="button" data-view="models"><span class="nav-icon">◇</span><span>Modelos de IA</span></button>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <div class="workspace-label">PROYECTO</div>
+      <button class="project-link" type="button" data-view="workspace"><span class="project-dot"></span><span><strong>Mi primer proyecto</strong><small>Espacio personal</small></span><span class="project-menu">···</span></button>
+      <div class="sidebar-spacer"></div>
+      <div class="phase-card">
+        <div class="phase-card-top"><span class="tiny-live"></span><span>DESARROLLO ACTIVO</span></div>
+        <strong>Construyendo MindCore</strong>
+        <p>La base visual está lista. Las conexiones reales se activarán por fases.</p>
+        <div class="phase-progress"><span></span></div>
+        <div class="phase-footer"><span>Fase 1 de 5</span><span>Interfaz</span></div>
+      </div>
+      <div class="sidebar-user">
+        <div class="avatar">MC</div><div class="sidebar-user-copy"><strong>Invitado</strong><small>Vista previa</small></div>
+        <button class="icon-button small" type="button" id="auth-button" aria-label="Cuenta">↗</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button menu-button" id="menu-button" type="button" aria-label="Abrir menú">☰</button>
+          <div class="breadcrumb"><span>MindCore</span><i>/</i><strong id="breadcrumb-current">Espacio de trabajo</strong></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="connection-pill" id="connection-pill"><span class="status-dot"></span><span id="connection-label">Comprobando proyecto...</span></div>
+          <button class="topbar-help" type="button" id="help-button">Ayuda <span>↗</span></button>
+          <button class="profile-button" type="button" id="top-auth-button"><span class="avatar mini">MC</span><span>Acceder</span></button>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <section class="view-panel active" data-view-panel="workspace">
+          <div class="welcome-banner">
+            <div class="welcome-copy">
+              <div class="eyebrow"><span class="eyebrow-line"></span> TU ENTORNO DE PROGRAMACIÓN CON IA</div>
+              <h1>Las ideas toman forma<br><span>cuando empiezas a crear.</span></h1>
+              <p>Un espacio para programar, aprender y construir proyectos con distintos modelos de inteligencia artificial.</p>
+              <div class="welcome-tags"><span>✦ Multi-modelo</span><span>⌘ Skills especializadas</span><span>◉ Memoria personal</span></div>
+            </div>
+            <div class="core-visual" aria-hidden="true">
+              <div class="core-orbit orbit-a"></div><div class="core-orbit orbit-b"></div><div class="core-orbit orbit-c"></div>
+              <div class="core-glow"></div><div class="core-logo"><span>M</span><i></i></div>
+              <div class="core-label label-top">MINDCORE / CORE</div><div class="core-label label-bottom">AI SYSTEM ONLINE</div>
+              <div class="visual-node node-one"></div><div class="visual-node node-two"></div><div class="visual-node node-three"></div>
+            </div>
+          </div>
+
+          <div class="workspace-heading">
+            <div><span class="section-kicker">TU ESTUDIO DIGITAL</span><h2>Espacio de trabajo</h2></div>
+            <div class="workspace-heading-right"><span class="preview-badge">VISTA PREVIA</span><span class="date-label">PRIMERA VERSIÓN</span></div>
+          </div>
+
+          <div class="workspace-grid">
+            <section class="chat-panel glass-card">
+              <div class="panel-heading">
+                <div class="panel-heading-title"><span class="panel-icon">✧</span><div><h3>Nuevo chat</h3><p>Asistente de programación</p></div></div>
+                <div class="chat-heading-actions"><span class="draft-tag">DEMO</span><button class="icon-button" type="button" id="clear-chat" aria-label="Limpiar conversación">↻</button></div>
+              </div>
+              <div class="chat-log" id="chat-log" aria-live="polite">
+                <div class="assistant-welcome"><div class="assistant-avatar">✦</div><div><strong>Hola, creador.</strong><p>Cuéntame qué quieres construir. Esta primera versión prepara el espacio de trabajo; la generación real se conectará en la fase de integración multi-IA.</p></div></div>
+                <div class="prompt-grid">
+                  <button class="prompt-card" type="button" data-prompt="Crea una página web moderna con HTML, CSS y JavaScript."><span class="prompt-symbol cyan">⌘</span><strong>Crear una página web</strong><small>Diseño responsive desde cero</small><span class="prompt-arrow">↗</span></button>
+                  <button class="prompt-card" type="button" data-prompt="Ayúdame a encontrar y corregir errores en mi código JavaScript."><span class="prompt-symbol purple">⌕</span><strong>Depurar mi código</strong><small>Analiza errores paso a paso</small><span class="prompt-arrow">↗</span></button>
+                  <button class="prompt-card" type="button" data-prompt="Explícame cómo funciona una API y muéstrame un ejemplo práctico."><span class="prompt-symbol orange">⌘</span><strong>Aprender programación</strong><small>Explicaciones con ejemplos</small><span class="prompt-arrow">↗</span></button>
+                  <button class="prompt-card" type="button" data-prompt="Ayúdame a planificar la arquitectura de una aplicación."><span class="prompt-symbol green">◇</span><strong>Diseñar un proyecto</strong><small>Arquitectura y planificación</small><span class="prompt-arrow">↗</span></button>
+                </div>
+              </div>
+              <form class="composer" id="composer-form">
+                <div class="file-tray" id="file-tray" hidden></div>
+                <label class="sr-only" for="prompt-input">Escribe tu mensaje</label>
+                <textarea id="prompt-input" rows="2" placeholder="Describe lo que quieres programar..." maxlength="12000"></textarea>
+                <div class="composer-bottom">
+                  <div class="composer-tools"><button class="tool-button" type="button" id="attach-button"><span>＋</span> Adjuntar</button><input id="file-picker" type="file" multiple hidden><span class="composer-hint">Archivos en vista previa local</span></div>
+                  <div class="composer-send-area"><span class="model-chip"><span class="model-dot"></span> Auto</span><button class="send-button" type="submit" aria-label="Enviar mensaje">↑</button></div>
+                </div>
+              </form>
+              <p class="disclaimer">La vista previa no envía contenido a ningún modelo. Las respuestas reales se habilitarán al conectar los proveedores.</p>
+            </section>
+
+            <aside class="right-rail">
+              <section class="glass-card compact-card">
+                <div class="rail-heading"><div><span class="section-kicker">CONFIGURACIÓN</span><h3>Modelo activo</h3></div><span class="rail-icon">◇</span></div>
+                <label class="sr-only" for="model-select">Seleccionar modelo</label>
+                <select id="model-select" class="model-select">
+                  <option value="auto">Auto · Enrutador multi-IA</option><option value="gemini">Gemini · Por conectar</option><option value="groq">Groq · Por conectar</option><option value="openrouter">OpenRouter · Por conectar</option>
+                </select>
+                <div class="provider-row"><span class="provider-indicator"></span><span>Conectores preparados</span><small>0 activos</small></div>
+              </section>
+              <section class="glass-card compact-card">
+                <div class="rail-heading"><div><span class="section-kicker">HERRAMIENTAS</span><h3>Skills destacadas</h3></div><button class="text-action" type="button" data-view="skills">Ver todas ↗</button></div>
+                <div class="mini-skill"><span class="mini-skill-icon cyan">⌘</span><div><strong>Frontend Builder</strong><small>HTML · CSS · JS</small></div><span class="skill-status">Base</span></div>
+                <div class="mini-skill"><span class="mini-skill-icon purple">⌕</span><div><strong>Code Reviewer</strong><small>Revisión de código</small></div><span class="skill-status">Base</span></div>
+                <div class="mini-skill"><span class="mini-skill-icon green">◇</span><div><strong>Database Planner</strong><small>SQL · Arquitectura</small></div><span class="skill-status">Base</span></div>
+              </section>
+              <section class="glass-card memory-card">
+                <div class="memory-card-orb">◉</div><div><span class="section-kicker">MEMORIA PERSONAL</span><h3>Un asistente que aprende tu contexto.</h3><p>La memoria privada se guardará por cuenta, con controles para revisar y eliminar recuerdos.</p><button class="text-action" type="button" data-view="memory">Explorar memoria ↗</button></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view-panel="skills" hidden>
+          <div class="page-title-row"><div><span class="section-kicker">CAPACIDADES MODULARES</span><h1>Skills de IA</h1><p>Instrucciones especializadas que amplían lo que puede hacer un agente.</p></div><button class="primary-button" id="create-skill" type="button">＋ Crear Skill</button></div>
+          <div class="info-strip"><span class="info-symbol">✳</span><div><strong>Dos tipos de Skills, un solo espacio.</strong><p>MindCore incluirá Skills predefinidas y Skills personalizadas que podrás crear e importar.</p></div></div>
+          <div class="skills-toolbar"><label class="search-box"><span>⌕</span><input id="skills-search" type="search" placeholder="Buscar una Skill..."></label><span class="toolbar-caption">4 SKILLS DE EJEMPLO</span></div>
+          <div class="skills-grid" id="skills-grid">
+            <article class="skill-card"><div class="skill-card-top"><span class="skill-large-icon cyan">⌘</span><span class="skill-category">DESARROLLO WEB</span></div><h3>Frontend Builder</h3><p>Planifica y construye interfaces accesibles con HTML, CSS y JavaScript.</p><div class="skill-tags"><span>HTML5</span><span>CSS</span><span>JavaScript</span></div><div class="skill-card-footer"><span class="built-in-label">● PREDEFINIDA</span><button type="button" class="text-action skill-open" data-skill="Frontend Builder">Detalles ↗</button></div></article>
+            <article class="skill-card"><div class="skill-card-top"><span class="skill-large-icon purple">⌕</span><span class="skill-category">CALIDAD DE CÓDIGO</span></div><h3>Code Reviewer</h3><p>Revisa legibilidad, errores comunes, accesibilidad y mantenibilidad.</p><div class="skill-tags"><span>Debug</span><span>QA</span><span>Refactor</span></div><div class="skill-card-footer"><span class="built-in-label">● PREDEFINIDA</span><button type="button" class="text-action skill-open" data-skill="Code Reviewer">Detalles ↗</button></div></article>
+            <article class="skill-card"><div class="skill-card-top"><span class="skill-large-icon green">◇</span><span class="skill-category">BASES DE DATOS</span></div><h3>Database Planner</h3><p>Diseña modelos de datos, relaciones, consultas y políticas de acceso.</p><div class="skill-tags"><span>SQL</span><span>PostgreSQL</span><span>RLS</span></div><div class="skill-card-footer"><span class="built-in-label">● PREDEFINIDA</span><button type="button" class="text-action skill-open" data-skill="Database Planner">Detalles ↗</button></div></article>
+            <article class="skill-card"><div class="skill-card-top"><span class="skill-large-icon orange">✧</span><span class="skill-category">APRENDIZAJE</span></div><h3>Programming Tutor</h3><p>Explica conceptos por niveles, con ejemplos y ejercicios guiados.</p><div class="skill-tags"><span>Explicación</span><span>Ejercicios</span><span>Práctica</span></div><div class="skill-card-footer"><span class="built-in-label">● PREDEFINIDA</span><button type="button" class="text-action skill-open" data-skill="Programming Tutor">Detalles ↗</button></div></article>
+          </div>
+          <div class="secondary-note">Las Skills personalizadas y la importación de paquetes se habilitarán en la fase 4.</div>
+        </section>
+
+        <section class="view-panel" data-view-panel="files" hidden>
+          <div class="page-title-row"><div><span class="section-kicker">TUS RECURSOS</span><h1>Mis archivos</h1><p>Adjuntos, documentos y recursos de tus proyectos.</p></div><button class="primary-button" type="button" id="files-add-button">＋ Añadir archivos</button></div>
+          <div class="upload-zone" id="upload-zone"><div class="upload-icon">⇧</div><h2>Deja tus archivos aquí</h2><p>O selecciona archivos desde tu dispositivo. Esta vista previa los mantiene localmente en el navegador.</p><button class="secondary-button" type="button" id="files-browse-button">Seleccionar archivos</button><small>El almacenamiento privado en Supabase se conectará en la fase 4.</small></div>
+          <input type="file" id="files-picker" multiple hidden>
+          <div class="files-section-heading"><h2>Archivos seleccionados</h2><span id="file-count">0 elementos</span></div>
+          <div class="file-list" id="file-list"><div class="empty-files"><span>▤</span><strong>Aún no hay archivos</strong><p>Los archivos que selecciones aparecerán aquí durante esta sesión.</p></div></div>
+          <div class="secondary-note">Los tipos de archivo se conservarán en sus metadatos. Nunca se ejecutarán archivos subidos como código en el servidor.</div>
+        </section>
+
+        <section class="view-panel" data-view-panel="memory" hidden>
+          <div class="page-title-row"><div><span class="section-kicker">CONTEXTO PERSISTENTE</span><h1>Memoria</h1><p>El contexto que MindCore podrá recordar entre conversaciones.</p></div><span class="preview-badge">DISEÑO DE FASE 4</span></div>
+          <div class="memory-hero glass-card"><div class="memory-hero-visual">◉</div><div><span class="section-kicker">MEMORIA CONTROLADA POR TI</span><h2>Tu contexto, tus reglas.</h2><p>La memoria se asociará a tu cuenta. Podrás revisar cada recuerdo, editarlo, desactivarlo o eliminarlo.</p></div></div>
+          <div class="memory-grid"><article class="memory-tile"><span class="tile-icon cyan">⌘</span><h3>Preferencias</h3><p>Lenguajes, herramientas y estilo de respuesta.</p><span class="tile-state">Diseñada</span></article><article class="memory-tile"><span class="tile-icon purple">▤</span><h3>Proyectos</h3><p>Objetivos, decisiones y contexto de tus proyectos.</p><span class="tile-state">Diseñada</span></article><article class="memory-tile"><span class="tile-icon green">◷</span><h3>Historial útil</h3><p>Datos importantes que decidas conservar.</p><span class="tile-state">Diseñada</span></article></div>
+          <div class="secondary-note">Todavía no se guarda memoria. Primero se implementarán Auth, perfiles y políticas RLS.</div>
+        </section>
+
+        <section class="view-panel" data-view-panel="models" hidden>
+          <div class="page-title-row"><div><span class="section-kicker">ENRUTAMIENTO INTELIGENTE</span><h1>Modelos de IA</h1><p>Una interfaz para elegir el proveedor y el modelo adecuado para cada tarea.</p></div><span class="preview-badge">CONECTORES PENDIENTES</span></div>
+          <div class="models-grid">
+            <article class="model-card"><div class="model-brand gemini-brand">G</div><div class="model-card-copy"><h3>Google Gemini</h3><p>Modelos multimodales y generación de texto. La cuota gratuita depende del modelo y de la elegibilidad del proyecto.</p><span class="model-state">Por conectar</span></div></article>
+            <article class="model-card"><div class="model-brand groq-brand">ϟ</div><div class="model-card-copy"><h3>Groq</h3><p>Inferencia rápida con cuotas y límites por modelo.</p><span class="model-state">Por conectar</span></div></article>
+            <article class="model-card"><div class="model-brand openrouter-brand">O</div><div class="model-card-copy"><h3>OpenRouter</h3><p>Acceso unificado a varios modelos, incluidos modelos gratuitos con límites.</p><span class="model-state">Por conectar</span></div></article>
+          </div>
+          <div class="info-strip"><span class="info-symbol">◇</span><div><strong>Las claves nunca estarán en el navegador.</strong><p>Las solicitudes pasarán por una Edge Function de Supabase. Los secretos de cada proveedor vivirán exclusivamente en el servidor.</p></div></div>
+        </section>
+      </div>
+      <footer class="app-footer"><span>© 2026 MindCore AI Programming</span><span><i class="footer-pulse"></i> CONSTRUYENDO EL FUTURO DEL CÓDIGO</span></footer>
+    </main>
+  </div>
+
+  <dialog class="auth-dialog" id="auth-dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" id="close-auth" aria-label="Cerrar">×</button></form>
+    <div class="dialog-logo">M</div><span class="section-kicker">CUENTA MINDCORE</span><h2>Tu espacio personal.</h2><p>El registro con número de usuario y contraseña se habilitará cuando terminemos la configuración de Auth y CAPTCHA.</p>
+    <label for="account-number">Número de usuario</label><input id="account-number" type="text" placeholder="Se asignará al crear tu cuenta" disabled>
+    <label for="account-password">Contraseña</label><input id="account-password" type="password" placeholder="Disponible en la fase 2" disabled>
+    <div class="dialog-status"><span class="status-dot"></span> Autenticación en preparación</div>
+    <button class="primary-button full-width" type="button" disabled>Próximamente</button>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
