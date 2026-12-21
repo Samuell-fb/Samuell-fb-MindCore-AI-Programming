@@ -63,7 +63,7 @@ No pongas la Secret Key en GitHub ni en el navegador. Después de guardar la Sit
 ## Estado real
 
 - `ai-gateway`: desplegada y activa. Espera las tres claves de proveedor.
-- `skills-catalog-sync`: desplegada y activa. Espera el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions.
+- `skills-catalog-sync`: desplegada y activa. Se verificaron cuatro Skills integradas en Supabase. Conserva el mismo `MINDCORE_SKILLS_SYNC_SECRET` en ambos servicios para futuras sincronizaciones.
 - `login-by-number`: desplegada y activa. Espera que Auth tenga CAPTCHA activo y la Site Key en el cliente.
 - Página oficial indicada: https://mincoreaistudio.netlify.app/
 - Tener una API key no garantiza uso gratuito o ilimitado. Respeta cuotas y límites de cada proveedor.
