@@ -12,8 +12,11 @@
 
 ## Fase 2 · Cuentas y seguridad
 
-- [ ] Revisar y aprobar la migración 0001_core_schema.sql.
-- [ ] Aplicar esquema y políticas RLS en Supabase.
+- [x] Revisar y aplicar la migración `0001_core_schema.sql` en Supabase (21-12-2026).
+- [x] Crear las seis tablas públicas con RLS y políticas de propiedad.
+- [x] Crear el bucket privado `user-files` y cuatro políticas Storage por carpeta de usuario.
+- [ ] Activar RLS en `private.account_directory` y limitar su lectura al rol de servidor.
+- [ ] Revisar la función preexistente `public.rls_auto_enable()` señalada por el auditor de seguridad.
 - [ ] Configurar verificación por correo y contraseñas.
 - [ ] Generar un número único para cada cuenta.
 - [ ] Crear Edge Function de inicio de sesión por número.
@@ -32,8 +35,9 @@
 ## Fase 4 · Memoria, archivos y Skills
 
 - [ ] Guardar conversaciones y mensajes por usuario.
-- [ ] Crear bucket privado user-files.
-- [ ] Aplicar políticas para carga, lectura, actualización y eliminación por propietario.
+- [x] Crear bucket privado `user-files`.
+- [x] Aplicar políticas para carga, lectura, actualización y eliminación por propietario.
+- [ ] Implementar la interfaz de carga/descarga real y las URLs firmadas.
 - [ ] Generar URLs firmadas con expiración.
 - [ ] Implementar memoria consultable, editable y eliminable por el usuario.
 - [ ] Crear/importar Skills con formato SKILL.md.

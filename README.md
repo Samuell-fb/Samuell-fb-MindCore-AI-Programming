@@ -4,10 +4,10 @@ Plataforma web de programación asistida por IA, con arquitectura multi-proveedo
 
 ## Estado actual
 
-**Fase 1: interfaz inicial.** El proyecto contiene una interfaz HTML5/CSS/JavaScript responsive y una configuración pública de conexión a Supabase. La vista previa permite navegar, seleccionar Skills y adjuntar archivos localmente. Todavía no ejecuta solicitudes a modelos ni almacena archivos o conversaciones.
+**Fase 1: interfaz inicial publicada. Fase 2: esquema base aplicado.** La interfaz HTML5/CSS/JavaScript es responsive. El esquema de Supabase incluye perfiles con número de usuario, conversaciones, mensajes, memoria, metadatos de archivos y Skills. El chat aún no llama a modelos y la interfaz todavía no guarda conversaciones ni sube archivos.
 
 - Repositorio: privado.
-- Backend previsto: Supabase.
+- Backend: Supabase (proyecto activo; esquema inicial aplicado).
 - Interfaz: HTML5, CSS y JavaScript sin framework.
 - Modelos previstos: Gemini, Groq y OpenRouter.
 - Skills: predefinidas y personalizadas.
@@ -41,13 +41,14 @@ Abre **index.html** con un servidor estático local. También puedes desplegar e
 - La clave sb_publishable incluida en el frontend es una clave publicable de Supabase. No concede permisos por sí sola: la seguridad depende de RLS y de las políticas de Storage.
 - Nunca pongas claves secretas de proveedores de IA, service_role o claves sb_secret en assets/js/config.js.
 - Los proveedores de IA se invocarán mediante Supabase Edge Functions.
-- Los archivos tendrán un bucket privado y rutas por usuario.
-- La migración SQL es un borrador versionado. **Aún no se ha ejecutado en el proyecto remoto.**
+- El bucket privado `user-files` está creado con políticas por carpeta de usuario; la carga real desde la interfaz aún está pendiente.
+- La migración `0001_core_schema.sql` se aplicó en el proyecto remoto el 21 de diciembre de 2026.
+- **Pendiente crítico:** activar RLS en `private.account_directory` y permitir únicamente las consultas de servidor necesarias.
 - CAPTCHA requiere crear un sitio de Cloudflare Turnstile y configurar su clave secreta en Supabase.
 
 ## Siguientes pasos
 
-Consulta docs/ROADMAP.md y docs/ARCHITECTURE.md. Antes de aplicar la migración remota se revisarán juntos el SQL y las políticas de acceso.
+Consulta docs/ROADMAP.md y docs/ARCHITECTURE.md. El siguiente paso es cerrar la revisión de seguridad de `private.account_directory` antes de activar las cuentas.
 
 ## Skills
 

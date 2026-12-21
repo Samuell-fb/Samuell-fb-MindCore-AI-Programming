@@ -115,4 +115,4 @@ Se incluirán Skills predefinidas mantenidas por el proyecto y Skills personaliz
 
 ## 4. Configuración actual
 
-El proyecto Supabase está activo. La base de datos public está vacía y aún no hay migraciones ni Edge Functions. El repositorio contiene la interfaz inicial y el SQL propuesto, pero la migración no ha sido ejecutada.
+El proyecto Supabase está activo. La migración `mindcore_core_schema` se aplicó el 21 de diciembre de 2026. Existen seis tablas en `public`, todas con RLS habilitado, además de `private.account_directory`. El bucket `user-files` es privado y tiene cuatro políticas por carpeta de usuario. Todavía no hay Edge Functions ni usuarios de MindCore. Supabase señaló que `private.account_directory` tiene RLS deshabilitado; falta aplicar una política que limite su lectura al rol de servidor. El auditor también señaló una función `public.rls_auto_enable()` de tipo SECURITY DEFINER que debe revisarse por separado.
