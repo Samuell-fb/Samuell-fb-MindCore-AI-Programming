@@ -14,7 +14,8 @@
 - [x] Esquema Supabase y tablas privadas con RLS.
 - [x] Bucket privado `user-files` y políticas por propietario.
 - [x] Función `login-by-number` desplegada con sesión de usuario y sin revelar el correo.
-- [x] Frontend preparado para registro por correo y login mediante número.
+- [x] Registro por correo simplificado; número de cuenta asignado automáticamente.
+- [x] Inicio de sesión mediante número o correo para el primer acceso.
 - [ ] Crear widget Cloudflare Turnstile.
 - [ ] Guardar Site Key en `assets/js/config.js`.
 - [ ] Activar CAPTCHA en Supabase Auth con Turnstile Secret Key.
