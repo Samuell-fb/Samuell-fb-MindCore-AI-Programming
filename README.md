@@ -50,7 +50,7 @@ La URL oficial es https://mincoreaistudio.netlify.app/. El archivo `netlify.toml
 
 ## Skills
 
-Consulta [skills/README.md](skills/README.md). Agrega Skills mediante `SKILL.md` y actualiza `skills/catalog.json`. El workflow sincroniza con Supabase una vez añadidos los secretos requeridos en GitHub Actions y Supabase.
+Consulta [skills/README.md](skills/README.md). Agrega Skills mediante `SKILL.md` y actualiza `skills/catalog.json`. Las cuatro Skills integradas ya aparecen sincronizadas en Supabase; el secreto compartido debe mantenerse configurado para futuras sincronizaciones.
 
 ## Complementos
 
@@ -61,8 +61,7 @@ El catálogo independiente está documentado en [plugins/README.md](plugins/READ
 1. Guardar Site Key de Turnstile en `assets/js/config.js`.
 2. Configurar Secret Key de Turnstile en Supabase Authentication → Bot and Abuse Protection.
 3. Agregar las tres API keys de proveedores en Supabase Edge Function Secrets.
-4. Agregar el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions para sincronizar las cuatro Skills integradas.
-5. Probar el registro y listado del catálogo de complementos con una cuenta autenticada.
+4. Probar el registro y listado del catálogo de complementos con una cuenta autenticada.
 
 El AI gateway recibe actualmente texto. El flujo de carga de archivos e imágenes/PDFs todavía debe conectarse para aprovechar la entrada multimodal de Nemotron Super VL.
 
