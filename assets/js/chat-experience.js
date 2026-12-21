@@ -6,7 +6,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const state = { supabase:null, user:null, files:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
   const MAX_FILE = 20 * 1024 * 1024;
-  const MAX_TOTAL = 30 * 1024 * 1024;
+  const MAX_TOTAL = 24 * 1024 * 1024;
   const TEXT_LIMIT = 28000;
   const textExt = new Set(["txt","md","markdown","csv","tsv","json","jsonc","yaml","yml","toml","ini","cfg","log","html","htm","css","scss","js","mjs","cjs","jsx","ts","tsx","vue","svelte","py","java","kt","c","h","cpp","hpp","cs","go","rs","rb","php","swift","dart","sql","xml","sh","bash","ps1","bat","r","ipynb","gradle","properties"]);
   const mimeExt = {pdf:"application/pdf",zip:"application/zip",html:"text/html",htm:"text/html",css:"text/css",js:"text/javascript",ts:"text/typescript",py:"text/x-python",md:"text/markdown",txt:"text/plain",json:"application/json",csv:"text/csv",mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"};
