@@ -547,6 +547,84 @@
     if (count) count.textContent = state.plugins.length + " COMPLEMENTOS";
   }
 
+  const pluginDialog = $("#plugin-dialog");
+  $("#create-plugin")?.addEventListener("click", () => {
+    if (!state.user) {
+      openAuth();
+      toast("Inicia sesión para registrar un complemento.");
+      return;
+    }
+    if (typeof pluginDialog?.showModal === "function") pluginDialog.showModal();
+  });
+
+  function optionalHttpsUrl(value, label) {
+    const clean = String(value || "").trim();
+    if (!clean) return null;
+    let parsed;
+    try {
+      parsed = new URL(clean);
+    } catch {
+      throw new Error(label + " no es una URL válida.");
+    }
+    if (parsed.protocol !== "https:") {
+      throw new Error(label + " debe comenzar con https://");
+    }
+    return parsed.href;
+  }
+
+  $("#plugin-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!state.supabase || !state.user) {
+      openAuth();
+      return;
+    }
+
+    const form = $("#plugin-form");
+    const submit = form.querySelector('button[type="submit"]');
+    submit.disabled = true;
+
+    try {
+      const name = $("#plugin-name").value.trim().slice(0, 120);
+      const description = $("#plugin-description").value.trim().slice(0, 2000);
+      if (name.length < 2 || description.length < 12) {
+        throw new Error("Escribe un nombre y una descripción más completa.");
+      }
+
+      const websiteUrl = optionalHttpsUrl($("#plugin-website").value, "El sitio web");
+      const docsUrl = optionalHttpsUrl($("#plugin-docs").value, "La documentación");
+      const { error } = await state.supabase.from("plugins").insert({
+        owner_id: state.user.id,
+        slug: slugify(name),
+        name,
+        description,
+        provider: $("#plugin-provider").value.trim().slice(0, 120) || "Comunidad",
+        category: $("#plugin-category").value,
+        auth_type: $("#plugin-auth-type").value,
+        website_url: websiteUrl,
+        documentation_url: docsUrl,
+        origin: "custom",
+        status: "pending",
+        visibility: "private"
+      });
+
+      if (error) {
+        if (error.code === "42P01" || /relation .*plugins.* does not exist/i.test(error.message || "")) {
+          throw new Error("La tabla public.plugins todavía no existe. Primero hay que aprobar y aplicar la migración 0003_plugin_catalog.sql.");
+        }
+        throw new Error(error.message || "No se pudo guardar el complemento.");
+      }
+
+      form.reset();
+      pluginDialog.close();
+      toast("Complemento guardado como privado y pendiente de revisión.");
+      await loadPlugins();
+    } catch (error) {
+      toast(error.message || "No se pudo registrar el complemento.");
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
   $("#plugins-search")?.addEventListener("input", (event) => {
     const query = event.target.value.trim().toLowerCase();
     $$(".plugin-card", $("#plugins-grid")).forEach((card) => {
