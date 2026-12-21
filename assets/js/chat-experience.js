@@ -7,9 +7,10 @@
   const state = { supabase:null, user:null, files:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
   const MAX_FILE = 20 * 1024 * 1024;
   const MAX_TOTAL = 24 * 1024 * 1024;
+  const MAX_ATTACHMENTS = 8;
   const TEXT_LIMIT = 28000;
-  const textExt = new Set(["txt","md","markdown","csv","tsv","json","jsonc","yaml","yml","toml","ini","cfg","log","html","htm","css","scss","js","mjs","cjs","jsx","ts","tsx","vue","svelte","py","java","kt","c","h","cpp","hpp","cs","go","rs","rb","php","swift","dart","sql","xml","sh","bash","ps1","bat","r","ipynb","gradle","properties"]);
-  const mimeExt = {pdf:"application/pdf",zip:"application/zip",html:"text/html",htm:"text/html",css:"text/css",js:"text/javascript",ts:"text/typescript",py:"text/x-python",md:"text/markdown",txt:"text/plain",json:"application/json",csv:"text/csv",mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"};
+  const textExt = new Set(["txt","md","markdown","csv","tsv","json","jsonc","yaml","yml","toml","ini","cfg","log","html","htm","css","scss","js","mjs","cjs","jsx","ts","tsx","vue","svelte","py","java","kt","c","h","cpp","hpp","cs","go","rs","rb","php","swift","dart","sql","xml","sh","bash","ps1","bat","r","ipynb","gradle","properties","rtf"]);
+  const mimeExt = {pdf:"application/pdf",zip:"application/zip",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",pptx:"application/vnd.openxmlformats-officedocument.presentationml.presentation",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",odt:"application/vnd.oasis.opendocument.text",ods:"application/vnd.oasis.opendocument.spreadsheet",odp:"application/vnd.oasis.opendocument.presentation",aac:"audio/aac",flac:"audio/flac",aiff:"audio/aiff",mpeg:"video/mpeg",mpg:"video/mpeg",m4v:"video/mp4",avi:"video/x-msvideo",wmv:"video/x-ms-wmv",flv:"video/x-flv",html:"text/html",htm:"text/html",css:"text/css",js:"text/javascript",ts:"text/typescript",py:"text/x-python",md:"text/markdown",txt:"text/plain",json:"application/json",csv:"text/csv",mp3:"audio/mpeg",wav:"audio/wav",m4a:"audio/mp4",ogg:"audio/ogg",mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml"};
   const sensitive = /(^|\/)(\.env(?:\..*)?|id_rsa|id_ed25519|[^/]*\.(?:pem|key|p12|pfx|keystore))$/i;
 
   function toast(message) {
@@ -37,6 +38,7 @@
   }
   function kindOf(file) {
     const mime = mimeOf(file).toLowerCase(), ext = extOf(file.name);
+    if (ext === "svg") return "code";
     if (mime.startsWith("image/")) return "image";
     if (mime.startsWith("audio/")) return "audio";
     if (mime.startsWith("video/")) return "video";
@@ -184,6 +186,7 @@
   async function addFiles(fileList) {
     let total=state.files.reduce((n,x)=>n+x.size,0);
     for(const file of Array.from(fileList||[])){
+      if(state.files.length>=MAX_ATTACHMENTS){toast("Puedes adjuntar hasta 8 archivos por mensaje.");break;}
       if(total+file.size>MAX_TOTAL){toast("Los adjuntos de un mensaje no pueden superar 24 MB en conjunto.");break;}
       try{const item=await prepare(file);state.files.push(item);total+=item.size;}
       catch(error){toast(error.message||"No se pudo preparar "+file.name);}
