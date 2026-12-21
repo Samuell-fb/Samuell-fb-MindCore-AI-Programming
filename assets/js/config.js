@@ -8,5 +8,5 @@ window.MINDCORE_CONFIG = Object.freeze({
   supabasePublishableKey: "sb_publishable_zvavls4aGZ8Fy572IDZnTg_jds57UXu",
   turnstileSiteKey: "",
   authEnabled: true,
-  aiGatewayEnabled: false
+  aiGatewayEnabled: true
 });
