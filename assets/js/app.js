@@ -12,6 +12,7 @@
     authMode: "login",
     captchaToken: "",
     turnstileWidgetId: null,
+    turnstileScriptLoading: false,
     selectedModel: "auto",
     personalSkills: [],
     catalogSkills: [],
@@ -725,10 +726,50 @@
   });
 
   const authDialog = $("#auth-dialog");
-  function openAuth() {
-    if (typeof authDialog?.showModal === "function") authDialog.showModal();
-    else toast("El acceso se configura con Supabase Auth.");
+
+  function setAuthFeedback(message, type = "info") {
+    const help = $("#auth-message");
+    const status = $("#auth-status");
+    const statusText = $("#auth-status-text");
+    if (help) {
+      help.textContent = message;
+      help.dataset.state = type;
+    }
+    if (status) status.dataset.state = type;
+    if (statusText) {
+      statusText.textContent = type === "success"
+        ? "Proceso completado"
+        : type === "error"
+        ? "Necesitamos revisar un dato"
+        : type === "loading"
+        ? "Procesando solicitud…"
+        : "Conexión segura con Supabase";
+    }
   }
+
+  function resetTurnstile() {
+    state.captchaToken = "";
+    if (window.turnstile && state.turnstileWidgetId !== null) {
+      try {
+        window.turnstile.reset(state.turnstileWidgetId);
+      } catch {
+        state.turnstileWidgetId = null;
+      }
+    }
+  }
+
+  function openAuth() {
+    if (!state.user) state.authMode = "login";
+    updateAuthMode();
+    if (typeof authDialog?.showModal === "function" && !authDialog.open) {
+      authDialog.showModal();
+    }
+    if (!state.user && state.authMode !== "reset") {
+      if (window.turnstile) renderTurnstile();
+      else loadTurnstileScript();
+    }
+  }
+
   $("#auth-button")?.addEventListener("click", openAuth);
   $("#top-auth-button")?.addEventListener("click", openAuth);
   $("#close-auth")?.addEventListener("click", () => authDialog.close());
@@ -737,112 +778,158 @@
     const isSignup = state.authMode === "signup";
     const isRecovery = state.authMode === "recovery";
     const isReset = state.authMode === "reset";
+    const isSignedIn = Boolean(state.user);
+    const emailMode = isSignup || isRecovery;
     const identifier = $("#account-email");
     const identifierLabel = $("#account-identifier-label");
     const passwordField = $("#account-password");
     const passwordLabel = $('label[for="account-password"]');
+    const passwordConfirmWrap = $("#account-password-confirm-wrap");
     const turnstileContainer = $("#turnstile-container");
 
     $("#auth-title").textContent = isSignup
       ? "Crea tu cuenta."
       : isRecovery
-      ? "Recupera tu cuenta."
+      ? "Recupera tu acceso."
       : isReset
-      ? "Establece una contraseña nueva."
-      : "Accede a tu espacio.";
+      ? "Elige una contraseña nueva."
+      : "Bienvenido de vuelta.";
     $("#auth-description").textContent = isSignup
-      ? "Regístrate con correo y contraseña. Supabase asignará un número de usuario único."
+      ? "Regístrate con tu correo. MindCore creará tu número de cuenta automáticamente."
       : isRecovery
-      ? "Escribe el correo que usaste al registrarte. Enviaremos un enlace de recuperación."
+      ? "Escribe tu correo y te enviaremos un enlace para recuperar tu cuenta."
       : isReset
-      ? "El enlace fue validado. Elige una contraseña nueva para tu cuenta."
-      : "Inicia sesión con tu número de usuario y tu contraseña.";
+      ? "Tu enlace fue validado. Guarda una contraseña nueva para continuar."
+      : "Entra con tu número de cuenta MindCore o con tu correo y tu contraseña.";
 
-    $("#display-name-wrap").hidden = !isSignup;
+    $("#display-name-wrap").hidden = !isSignup || isSignedIn;
+    passwordConfirmWrap.hidden = !isSignup || isSignedIn;
+    $("#account-password-confirm").required = isSignup && !isSignedIn;
+
+    identifier.hidden = isReset || isSignedIn;
+    identifier.disabled = isReset || isSignedIn;
+    identifier.required = !isReset && !isSignedIn;
+    identifier.type = emailMode || isRecovery ? "email" : "text";
+    identifier.inputMode = emailMode || isRecovery ? "email" : "text";
+    identifier.autocomplete = emailMode || isRecovery ? "email" : "username";
+    identifier.placeholder = emailMode || isRecovery ? "tu@correo.com" : "10000001 o tu@correo.com";
+    if (identifierLabel) {
+      identifierLabel.hidden = isReset || isSignedIn;
+      identifierLabel.textContent = emailMode || isRecovery ? "Correo electrónico" : "Número de cuenta o correo";
+    }
+
+    passwordField.hidden = isRecovery || isSignedIn;
+    if (passwordLabel) passwordLabel.hidden = isRecovery || isSignedIn;
+    passwordField.required = !isRecovery && !isSignedIn;
+    passwordField.autocomplete = isSignup || isReset ? "new-password" : "current-password";
+    passwordField.placeholder = isReset ? "Nueva contraseña segura" : "Mínimo 8 caracteres";
+
     $("#auth-submit").textContent = isSignup
-      ? "Crear cuenta"
+      ? "Crear mi cuenta"
       : isRecovery
-      ? "Enviar enlace"
+      ? "Enviar enlace de recuperación"
       : isReset
-      ? "Actualizar contraseña"
-      : "Iniciar sesión";
-    $("#auth-submit").hidden = false;
-    $("#auth-mode-toggle").hidden = isReset;
+      ? "Guardar nueva contraseña"
+      : "Entrar a MindCore";
+    $("#auth-submit").hidden = isSignedIn;
+    $("#auth-mode-toggle").hidden = isReset || isSignedIn;
     $("#auth-mode-toggle").textContent = isSignup
-      ? "¿Ya tienes cuenta? Iniciar sesión"
+      ? "Ya tengo cuenta. Iniciar sesión"
       : isRecovery
       ? "Volver a iniciar sesión"
-      : "¿Aún no tienes cuenta? Crear una";
-    $("#auth-forgot-password").hidden = state.authMode !== "login";
+      : "¿No tienes cuenta? Crear una gratis";
+    $("#auth-forgot-password").hidden = state.authMode !== "login" || isSignedIn;
+    $("#auth-signout").hidden = !isSignedIn;
+    if (turnstileContainer) turnstileContainer.hidden = isReset || isSignedIn;
 
-    identifier.hidden = isReset;
-    if (identifierLabel) identifierLabel.hidden = isReset;
-    identifier.disabled = isReset;
-    identifier.required = !isReset;
-    passwordField.hidden = isRecovery;
-    if (passwordLabel) passwordLabel.hidden = isRecovery;
-    passwordField.required = !isRecovery;
-    passwordField.placeholder = isReset ? "Nueva contraseña" : "Mínimo 8 caracteres";
-    $("#auth-signout").hidden = !isReset && !state.user ? true : isReset;
-
-    if (turnstileContainer) turnstileContainer.hidden = isReset;
-    if (!config.turnstileSiteKey && !isReset) {
-      $("#auth-message").textContent = "Cloudflare Turnstile todavía no está configurado. Registro, acceso y recuperación requieren la Site Key y la clave secreta en sus paneles.";
-    } else {
-      $("#auth-message").textContent = isRecovery
-        ? "El enlace se enviará al correo asociado a tu cuenta."
-        : isSignup
-        ? "Usa un correo válido para confirmar y recuperar tu cuenta."
-        : isReset
-        ? "Tu contraseña nueva debe tener al menos 8 caracteres."
-        : "Tu número de usuario es el identificador que recibiste al registrarte.";
-      if (!isReset) renderTurnstile();
+    if (!config.turnstileSiteKey && !isReset && !isSignedIn) {
+      setAuthFeedback("Falta configurar la Site Key de Cloudflare Turnstile. El acceso seguro todavía no está disponible.", "error");
+    } else if (isSignup) {
+      setAuthFeedback("No necesitas elegir un número de cuenta. Te asignaremos uno automáticamente al registrarte.", "info");
+    } else if (isRecovery) {
+      setAuthFeedback("El enlace de recuperación llegará al correo asociado a tu cuenta.", "info");
+    } else if (isReset) {
+      setAuthFeedback("Usa al menos 8 caracteres y guarda tu nueva contraseña.", "info");
+    } else if (!isSignedIn) {
+      setAuthFeedback("Puedes entrar con tu número de cuenta o usar tu correo si todavía no recuerdas el número.", "info");
     }
+
+    if (!isReset && !isSignedIn && authDialog?.open) renderTurnstile();
   }
 
   $("#auth-mode-toggle")?.addEventListener("click", () => {
-    state.authMode = "login";
+    if (state.authMode === "signup" || state.authMode === "recovery") {
+      state.authMode = "login";
+    } else {
+      state.authMode = "signup";
+    }
+    $("#account-password").value = "";
+    $("#account-password-confirm").value = "";
+    resetTurnstile();
     updateAuthMode();
   });
+
   $("#auth-forgot-password")?.addEventListener("click", () => {
     state.authMode = "recovery";
+    resetTurnstile();
     updateAuthMode();
   });
 
   function renderTurnstile() {
     const container = $("#turnstile-container");
-    if (!container || !config.turnstileSiteKey) return;
+    if (!container || !config.turnstileSiteKey || !authDialog?.open || state.user || state.authMode === "reset") return;
     if (!window.turnstile) {
-      container.textContent = "Cargando verificación CAPTCHA…";
+      container.textContent = "Cargando verificación de seguridad…";
       return;
     }
     if (state.turnstileWidgetId !== null) return;
     container.replaceChildren();
-    state.turnstileWidgetId = window.turnstile.render(container, {
-      sitekey: config.turnstileSiteKey,
-      callback: (token) => { state.captchaToken = token; },
-      "expired-callback": () => { state.captchaToken = ""; },
-      "error-callback": () => { state.captchaToken = ""; toast("No se pudo completar Turnstile."); }
-    });
+    try {
+      state.turnstileWidgetId = window.turnstile.render(container, {
+        sitekey: config.turnstileSiteKey,
+        theme: "dark",
+        callback: (token) => {
+          state.captchaToken = token;
+          setAuthFeedback("Verificación completada. Ya puedes continuar.", "success");
+        },
+        "expired-callback": () => {
+          state.captchaToken = "";
+          setAuthFeedback("La verificación caducó. Complétala otra vez para continuar.", "error");
+        },
+        "error-callback": () => {
+          state.captchaToken = "";
+          setAuthFeedback("No pudimos completar Turnstile. Comprueba que mincoreaistudio.netlify.app esté autorizado en Cloudflare.", "error");
+        }
+      });
+    } catch {
+      state.turnstileWidgetId = null;
+      setAuthFeedback("No se pudo mostrar la verificación de seguridad. Recarga la página e inténtalo de nuevo.", "error");
+    }
   }
 
   function loadTurnstileScript() {
-    if (!config.turnstileSiteKey) return;
-    if (window.turnstile) {
-      renderTurnstile();
+    if (!config.turnstileSiteKey || window.turnstile || state.turnstileScriptLoading) {
+      if (window.turnstile && authDialog?.open) renderTurnstile();
       return;
     }
+    state.turnstileScriptLoading = true;
     const script = document.createElement("script");
     script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
     script.async = true;
     script.defer = true;
-    script.onload = renderTurnstile;
-    script.onerror = () => toast("No se pudo cargar Cloudflare Turnstile.");
+    script.onload = () => {
+      state.turnstileScriptLoading = false;
+      renderTurnstile();
+    };
+    script.onerror = () => {
+      state.turnstileScriptLoading = false;
+      setAuthFeedback("No se pudo cargar Cloudflare Turnstile. Comprueba tu conexión e inténtalo de nuevo.", "error");
+    };
     document.head.append(script);
   }
 
   async function refreshUser() {
-    if (!state.supabase) return;
+    if (!state.supabase) return null;
     const { data } = await state.supabase.auth.getUser();
     state.user = data?.user || null;
     const sideName = $(".sidebar-user-copy strong");
@@ -854,19 +941,19 @@
     if (state.user) {
       let display = state.user.email || "Cuenta MindCore";
       let number = "";
-      const { data: profile } = await state.supabase
+      const { data: profile, error: profileError } = await state.supabase
         .from("profiles")
         .select("user_number,display_name")
         .eq("id", state.user.id)
         .maybeSingle();
 
-      if (profile) {
+      if (!profileError && profile) {
         number = String(profile.user_number || "");
         display = profile.display_name || display;
       }
 
       if (sideName) sideName.textContent = display;
-      if (sideMeta) sideMeta.textContent = number ? "Usuario #" + number : "Cuenta activa";
+      if (sideMeta) sideMeta.textContent = number ? "Cuenta #" + number : "Cuenta activa";
       if (topButton) topButton.textContent = "Mi cuenta";
       $("#auth-mode-toggle").hidden = true;
       $("#auth-submit").hidden = true;
@@ -878,112 +965,198 @@
       identifier.disabled = true;
       if (identifierLabel) identifierLabel.textContent = "Correo de la cuenta";
       $("#account-password").hidden = true;
+      $("#account-password-confirm-wrap").hidden = true;
+      $("#display-name-wrap").hidden = true;
       $("#account-number-note").hidden = false;
       $("#account-number-note").textContent = number
-        ? "Tu número de usuario MindCore: " + number
-        : "Tu perfil está sincronizándose.";
+        ? "Tu número de cuenta MindCore es " + number + ". Guárdalo para iniciar sesión."
+        : "Tu cuenta está activa. Tu número de cuenta aparecerá al terminar de preparar el perfil.";
       $("#auth-title").textContent = "Tu cuenta está activa.";
-      $("#auth-description").textContent = "Tu sesión está protegida por Supabase Auth.";
-      await loadPersonalSkills();
-    } else {
-      if (sideName) sideName.textContent = "Invitado";
-      if (sideMeta) sideMeta.textContent = "Inicia sesión";
-      if (topButton) topButton.textContent = "Acceder";
-      $("#auth-mode-toggle").hidden = false;
-      $("#auth-submit").hidden = false;
-      $("#auth-signout").hidden = true;
-      identifier.disabled = false;
-      $("#account-password").hidden = false;
-      $("#account-number-note").hidden = true;
-      updateAuthMode();
+      $("#auth-description").textContent = "Tu espacio personal está conectado y protegido por Supabase.";
+      $("#auth-message").textContent = number ? "Cuenta verificada correctamente." : "Tu perfil se está sincronizando.";
+      return { user: state.user, number, display };
     }
+
+    if (sideName) sideName.textContent = "Invitado";
+    if (sideMeta) sideMeta.textContent = "Inicia sesión";
+    if (topButton) topButton.textContent = "Acceder";
+    $("#auth-mode-toggle").hidden = false;
+    $("#auth-submit").hidden = false;
+    $("#auth-signout").hidden = true;
+    identifier.disabled = false;
+    $("#account-password").hidden = false;
+    $("#account-number-note").hidden = true;
+    updateAuthMode();
+    return { user: null, number: "", display: "" };
   }
+
+  $("#account-password")?.addEventListener("input", () => {
+    const confirm = $("#account-password-confirm");
+    if (confirm) confirm.setCustomValidity(confirm.value && confirm.value !== $("#account-password").value
+      ? "Las contraseñas no coinciden."
+      : "");
+  });
+  $("#account-password-confirm")?.addEventListener("input", () => {
+    const confirm = $("#account-password-confirm");
+    confirm.setCustomValidity(confirm.value && confirm.value !== $("#account-password").value
+      ? "Las contraseñas no coinciden."
+      : "");
+  });
 
   $("#account-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!state.supabase) {
-      toast("No se pudo inicializar Supabase.");
+      setAuthFeedback("No se pudo conectar con Supabase. Recarga la página e inténtalo de nuevo.", "error");
+      toast("Supabase no está disponible.");
       return;
     }
 
     const button = $("#auth-submit");
-    button.disabled = true;
-    const identifier = $("#account-email").value.trim();
+    const originalLabel = button.textContent;
+    const identifierInput = $("#account-email");
+    const identifier = identifierInput.value.trim();
+    const email = identifier.toLowerCase();
     const password = $("#account-password").value;
     const captchaToken = state.captchaToken;
+    const mode = state.authMode;
+
+    button.disabled = true;
+    button.textContent = mode === "signup"
+      ? "Creando tu cuenta…"
+      : mode === "recovery"
+      ? "Enviando enlace…"
+      : mode === "reset"
+      ? "Guardando contraseña…"
+      : "Validando acceso…";
+    setAuthFeedback("Estamos procesando tu solicitud de forma segura.", "loading");
 
     try {
-      if (state.authMode === "reset") {
+      if (mode === "reset") {
+        if (password.length < 8) throw new Error("La nueva contraseña debe tener al menos 8 caracteres.");
         const { error } = await state.supabase.auth.updateUser({ password });
         if (error) throw error;
         state.authMode = "login";
         $("#account-password").value = "";
+        $("#account-password-confirm").value = "";
         await refreshUser();
         authDialog.close();
         toast("Contraseña actualizada correctamente.");
-      } else {
-        if (!config.turnstileSiteKey || !captchaToken) {
-          throw new Error("Completa primero Cloudflare Turnstile. La protección CAPTCHA aún no está configurada.");
+        return;
+      }
+
+      if ((mode === "signup" || mode === "recovery") && !identifierInput.checkValidity()) {
+        throw new Error("Escribe una dirección de correo electrónico válida.");
+      }
+      if (!config.turnstileSiteKey) {
+        throw new Error("Falta configurar Cloudflare Turnstile. El acceso seguro todavía no está disponible.");
+      }
+      if (!captchaToken) {
+        throw new Error("Completa la verificación de seguridad de Cloudflare antes de continuar.");
+      }
+
+      if (mode === "signup") {
+        if (password.length < 8) throw new Error("La contraseña debe tener al menos 8 caracteres.");
+        if (password !== $("#account-password-confirm").value) {
+          throw new Error("Las contraseñas no coinciden. Revísalas e inténtalo otra vez.");
         }
 
-        if (state.authMode === "recovery") {
-        const { error } = await state.supabase.auth.resetPasswordForEmail(identifier, {
-          captchaToken
-        });
-        if (error) throw error;
-        $("#auth-message").textContent = "Si el correo corresponde a una cuenta, recibirás las instrucciones de recuperación.";
-        toast("Solicitud de recuperación enviada. Revisa tu correo.");
-      } else if (state.authMode === "signup") {
+        const displayName = $("#account-display-name").value.trim();
         const { data, error } = await state.supabase.auth.signUp({
-          email: identifier,
+          email,
           password,
           options: {
-            data: { display_name: $("#account-display-name").value.trim() },
-            captchaToken
+            data: { display_name: displayName },
+            captchaToken,
+            emailRedirectTo: "https://mincoreaistudio.netlify.app/"
           }
         });
-        if (error) throw error;
+        if (error) {
+          if (/already registered|already exists/i.test(error.message || "")) {
+            throw new Error("Ese correo ya tiene una cuenta. Prueba iniciar sesión o recuperar tu contraseña.");
+          }
+          if (/captcha/i.test(error.message || "")) {
+            throw new Error("Cloudflare no aceptó la verificación. Comprueba el dominio y la Secret Key configurada en Supabase.");
+          }
+          throw error;
+        }
 
         if (data.session) {
-          await refreshUser();
-          toast("Cuenta creada correctamente.");
+          const account = await refreshUser();
+          $("#account-number-note").hidden = false;
+          $("#account-number-note").textContent = account?.number
+            ? "Tu número de cuenta es " + account.number + ". Guárdalo: lo usarás para iniciar sesión."
+            : "Tu cuenta se creó. Tu número aparecerá en tu perfil cuando termine de generarse.";
+          toast(account?.number
+            ? "¡Cuenta creada! Tu número es " + account.number + "."
+            : "Cuenta creada correctamente.");
           authDialog.close();
         } else {
-          $("#auth-message").textContent = "Cuenta creada. Revisa tu correo y confirma la dirección antes de iniciar sesión.";
+          $("#account-number-note").hidden = false;
+          $("#account-number-note").textContent = "Tu número de cuenta se asignará automáticamente. Confirma tu correo y entra con ese correo por primera vez; MindCore te mostrará tu número para los siguientes accesos.";
+          setAuthFeedback("¡Registro recibido! Revisa tu correo y confirma la dirección. Después podrás entrar con tu correo para ver tu número de cuenta.", "success");
           toast("Te enviamos un correo de confirmación.");
+          $("#auth-mode-toggle").textContent = "Ya tengo cuenta. Iniciar sesión";
+          $("#auth-mode-toggle").classList.add("auth-switch-highlight");
         }
-      } else {
-        const { data, error } = await state.supabase.functions.invoke("login-by-number", {
-          body: {
-            userNumber: identifier,
-            password,
-            captchaToken
+        return;
+      }
+
+      if (mode === "recovery") {
+        const { error } = await state.supabase.auth.resetPasswordForEmail(email, {
+          captchaToken,
+          redirectTo: "https://mincoreaistudio.netlify.app/"
+        });
+        if (error) {
+          if (/captcha/i.test(error.message || "")) {
+            throw new Error("Cloudflare no aceptó la verificación. Comprueba el dominio y la Secret Key configurada en Supabase.");
           }
-        });
-        if (error) throw new Error("No se pudo validar el acceso. Comprueba el número, la contraseña y Turnstile.");
-        if (!data?.access_token || !data?.refresh_token) {
-          throw new Error(data?.message || "Número o contraseña no válidos.");
+          throw error;
         }
-
-        const { error: sessionError } = await state.supabase.auth.setSession({
-          access_token: data.access_token,
-          refresh_token: data.refresh_token
-        });
-        if (sessionError) throw sessionError;
-
-        await refreshUser();
-        toast("Sesión iniciada con tu número de usuario.");
-        authDialog.close();
-        }
+        setAuthFeedback("Si el correo corresponde a una cuenta, recibirás las instrucciones para recuperar el acceso.", "success");
+        toast("Solicitud de recuperación enviada.");
+        return;
       }
+
+      const isAccountNumber = /^\d{8,18}$/.test(identifier);
+      const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(identifier);
+      if (!isAccountNumber && !isEmail) {
+        throw new Error("Escribe tu número de cuenta (solo números) o tu correo electrónico.");
+      }
+      if (password.length < 8) throw new Error("Escribe tu contraseña de al menos 8 caracteres.");
+
+      const { data, error } = await state.supabase.functions.invoke("login-by-number", {
+        body: {
+          userNumber: identifier,
+          password,
+          captchaToken
+        }
+      });
+      if (error) {
+        throw new Error("No se pudo validar el acceso. Comprueba los datos y la verificación de seguridad.");
+      }
+      if (!data?.access_token || !data?.refresh_token) {
+        throw new Error(data?.message || "Número de cuenta, correo o contraseña no válidos.");
+      }
+
+      const { error: sessionError } = await state.supabase.auth.setSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token
+      });
+      if (sessionError) throw sessionError;
+
+      const account = await refreshUser();
+      toast(account?.number
+        ? "Sesión iniciada. Tu número de cuenta es " + account.number + "."
+        : "Sesión iniciada correctamente.");
+      authDialog.close();
     } catch (error) {
-      toast(error.message || "No se pudo completar la autenticación.");
+      const message = error?.message || "No se pudo completar la solicitud.";
+      setAuthFeedback(message, "error");
+      toast(message);
     } finally {
-      if (window.turnstile && state.turnstileWidgetId !== null) {
-        window.turnstile.reset(state.turnstileWidgetId);
-      }
-      state.captchaToken = "";
+      resetTurnstile();
       button.disabled = false;
+      button.textContent = originalLabel;
     }
   });
 
