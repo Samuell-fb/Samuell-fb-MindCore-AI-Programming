@@ -68,10 +68,39 @@
             </div>
             <div class="core-visual" aria-hidden="true">
               <div class="core-orbit orbit-a"></div><div class="core-orbit orbit-b"></div><div class="core-orbit orbit-c"></div>
-              <div class="core-glow"></div><div class="core-logo"><span>M</span><i></i></div>
-              <div class="core-label label-top">MINDCORE / CORE</div><div class="core-label label-bottom">AI SYSTEM ONLINE</div>
+              <div class="core-glow"></div>
+              <svg class="brain-illustration" viewBox="0 0 560 390" role="img" aria-label="">
+                <defs>
+                  <linearGradient id="brainStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a56bff"/><stop offset=".48" stop-color="#6e70ff"/><stop offset="1" stop-color="#39e7ff"/></linearGradient>
+                  <radialGradient id="brainFill"><stop offset="0" stop-color="#8b55ff" stop-opacity=".23"/><stop offset="1" stop-color="#08101f" stop-opacity=".04"/></radialGradient>
+                  <filter id="brainGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                </defs>
+                <ellipse cx="280" cy="192" rx="226" ry="139" fill="none" stroke="url(#brainStroke)" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 9"/>
+                <path d="M279 80c-18-31-63-35-88-13-25-6-53 11-56 39-25 11-34 38-24 62-18 22-9 53 12 65-1 29 23 49 50 45 16 25 52 31 77 11 16 5 32-1 42-15V90c-4-4-8-7-13-10Z" fill="url(#brainFill)" stroke="url(#brainStroke)" stroke-width="3" filter="url(#brainGlow)"/>
+                <path d="M281 80c18-31 63-35 88-13 25-6 53 11 56 39 25 11 34 38 24 62 18 22 9 53-12 65 1 29-23 49-50 45-16 25-52 31-77 11-16 5-32-1-42-15V90c4-4 8-7 13-10Z" fill="url(#brainFill)" stroke="url(#brainStroke)" stroke-width="3" filter="url(#brainGlow)"/>
+                <g fill="none" stroke="url(#brainStroke)" stroke-width="2" stroke-linecap="round" opacity=".92">
+                  <path d="M151 136h38l20 18h29M132 190h43l25-20h33M165 239h34l20-18h29M409 132h-38l-20 18h-29M428 190h-43l-25-20h-33M395 239h-34l-20-18h-29"/>
+                  <path d="M196 98l19 23v20M170 177l22 14v29M211 255l18-17v-22M364 98l-19 23v20M390 177l-22 14v29M349 255l-18-17v-22"/>
+                  <path d="M257 108v45l-18 19v37M303 108v45l18 19v37M255 245v-29l-18-19M305 245v-29l18-19"/>
+                </g>
+                <g fill="#83eaff" filter="url(#brainGlow)">
+                  <circle cx="151" cy="136" r="4"/><circle cx="132" cy="190" r="4"/><circle cx="165" cy="239" r="4"/>
+                  <circle cx="409" cy="132" r="4"/><circle cx="428" cy="190" r="4"/><circle cx="395" cy="239" r="4"/>
+                  <circle cx="257" cy="108" r="3.5"/><circle cx="303" cy="108" r="3.5"/><circle cx="280" cy="191" r="5"/>
+                </g>
+                <path d="M278 69v245" stroke="#9e7dff" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 7"/>
+              </svg>
+              <div class="core-label label-top">MINDCORE / NEURAL ENGINE</div><div class="core-label label-bottom">AI SYSTEM ONLINE</div>
+              <div class="core-code-card"><span>● ● ●</span><small>assistant_core.js</small><code>const mind = await<br>MindCore.build(idea);</code><b>✓ READY TO CREATE</b></div>
+              <div class="core-metric"><span>NEURAL CORE</span><strong>ACTIVE</strong><i></i></div>
               <div class="visual-node node-one"></div><div class="visual-node node-two"></div><div class="visual-node node-three"></div>
             </div>
+          </div>
+
+          <div class="dashboard-stats">
+            <article class="stat-card"><span class="stat-icon cyan">◇</span><div><small>ARQUITECTURA</small><strong>Multi-IA</strong><span>Un solo espacio de trabajo</span></div></article>
+            <article class="stat-card"><span class="stat-icon purple">✳</span><div><small>SKILLS BASE</small><strong>04</strong><span>Especializadas en programación</span></div></article>
+            <article class="stat-card"><span class="stat-icon green">◉</span><div><small>BACKEND</small><strong>Supabase</strong><span>Autenticación y datos privados</span></div></article>
           </div>
 
           <div class="workspace-heading">
@@ -124,6 +153,15 @@
               </section>
             </aside>
           </div>
+          <section class="module-showcase">
+            <div class="module-heading"><div><span class="section-kicker">MINDCORE TOOLKIT</span><h2>Módulos para construir mejor.</h2><p>Herramientas independientes que se irán activando por fases.</p></div><span class="preview-badge">EN DESARROLLO</span></div>
+            <div class="module-grid">
+              <article class="module-card"><span class="module-icon cyan">⌘</span><div><h3>Code Assistant</h3><p>Generación y explicación de código con distintos modelos.</p></div><span class="module-arrow">↗</span></article>
+              <article class="module-card"><span class="module-icon purple">⌕</span><div><h3>Smart Debugger</h3><p>Diagnóstico de errores y propuestas de corrección.</p></div><span class="module-arrow">↗</span></article>
+              <article class="module-card"><span class="module-icon green">◈</span><div><h3>Code Analyzer</h3><p>Revisión de estructura, legibilidad y seguridad.</p></div><span class="module-arrow">↗</span></article>
+              <article class="module-card"><span class="module-icon orange">✧</span><div><h3>Programming Tutor</h3><p>Aprendizaje por pasos con ejemplos comprensibles.</p></div><span class="module-arrow">↗</span></article>
+            </div>
+          </section>
         </section>
 
         <section class="view-panel" data-view-panel="skills" hidden>
@@ -176,43 +214,128 @@
   </div>
 
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
-    <form method="dialog" class="dialog-close-row"><button class="icon-button" id="close-auth" aria-label="Cerrar">×</button></form>
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" id="close-auth" type="submit" aria-label="Cerrar">×</button></form>
     <div class="auth-dialog-heading">
-      <div class="dialog-logo">M</div>
+      <div class="dialog-logo"><span class="brand-mark"><span></span><span></span><span></span></span></div>
       <div class="auth-heading-meta">
         <span class="section-kicker">MINDCORE IDENTITY</span>
         <span class="auth-security-pill"><i></i> ACCESO SEGURO</span>
       </div>
     </div>
     <h2 id="auth-title">Accede a tu espacio.</h2>
-    <p id="auth-description">Inicia sesión con tu número de cuenta MindCore y tu contraseña.</p>
-    <form id="account-form" novalidate>
-      <div class="auth-field">
-        <label id="account-identifier-label" for="account-email">Número de cuenta o correo</label>
-        <input id="account-email" name="identifier" type="text" inputmode="text" autocomplete="username" placeholder="10000001 o tu@correo.com" required>
+    <p id="auth-description">Inicia sesión con tu número de cuenta MindCore o con tu correo.</p>
+
+    <section class="auth-panel" id="auth-panel-login" data-auth-panel="login">
+      <form id="login-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="login-identifier">Número de cuenta o correo</label>
+          <input id="login-identifier" name="identifier" type="text" inputmode="text" autocomplete="username" placeholder="Ej. 10000001 o tu@correo.com" required>
+        </div>
+        <div class="auth-field">
+          <label for="login-password">Contraseña</label>
+          <div class="password-input-wrap">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="Tu contraseña" required>
+            <button class="password-toggle" type="button" data-password-toggle="login-password" aria-label="Mostrar contraseña">Mostrar</button>
+          </div>
+        </div>
+        <button class="primary-button full-width auth-submit" id="login-submit" type="submit">Iniciar sesión</button>
+      </form>
+      <div class="auth-links"><button class="text-action auth-switch" id="open-signup" type="button">Crear una cuenta gratis</button><button class="text-action auth-switch" id="open-recovery" type="button">Olvidé mi contraseña</button></div>
+    </section>
+
+    <section class="auth-panel" id="auth-panel-signup" data-auth-panel="signup" hidden>
+      <div class="auth-step-note"><span>01</span><p>Regístrate con tu correo. <strong>Tu número de cuenta se genera automáticamente.</strong></p></div>
+      <form id="signup-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="signup-name">Nombre para mostrar <span>(opcional)</span></label>
+          <input id="signup-name" name="displayName" type="text" maxlength="60" autocomplete="nickname" placeholder="¿Cómo te llamamos?">
+        </div>
+        <div class="auth-field">
+          <label for="signup-email">Correo electrónico</label>
+          <input id="signup-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="tu@correo.com" required>
+        </div>
+        <div class="auth-field">
+          <label for="signup-password">Crea una contraseña</label>
+          <div class="password-input-wrap">
+            <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
+            <button class="password-toggle" type="button" data-password-toggle="signup-password" aria-label="Mostrar contraseña">Mostrar</button>
+          </div>
+          <div class="password-strength" id="signup-password-strength" aria-live="polite"><span></span><small>Usa 8 caracteres o más.</small></div>
+        </div>
+        <div class="auth-field">
+          <label for="signup-password-confirm">Confirma tu contraseña</label>
+          <div class="password-input-wrap">
+            <input id="signup-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Escríbela otra vez" required>
+            <button class="password-toggle" type="button" data-password-toggle="signup-password-confirm" aria-label="Mostrar contraseña">Mostrar</button>
+          </div>
+        </div>
+        <button class="primary-button full-width auth-submit" id="signup-submit" type="submit">Crear mi cuenta</button>
+      </form>
+      <button class="text-action auth-switch" id="signup-to-login" type="button">Ya tengo cuenta · Iniciar sesión</button>
+    </section>
+
+    <section class="auth-panel" id="auth-panel-recovery" data-auth-panel="recovery" hidden>
+      <div class="auth-step-note"><span>02</span><p>Te enviaremos un enlace seguro al correo asociado a tu cuenta.</p></div>
+      <form id="recovery-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="recovery-email">Correo electrónico</label>
+          <input id="recovery-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="tu@correo.com" required>
+        </div>
+        <button class="primary-button full-width auth-submit" id="recovery-submit" type="submit">Enviar enlace de recuperación</button>
+      </form>
+      <button class="text-action auth-switch" id="recovery-to-login" type="button">Volver a iniciar sesión</button>
+    </section>
+
+    <section class="auth-panel" id="auth-panel-reset" data-auth-panel="reset" hidden>
+      <div class="auth-step-note"><span>03</span><p>Ya verificamos el enlace. Elige una nueva contraseña para tu cuenta.</p></div>
+      <form id="reset-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="reset-password">Nueva contraseña</label>
+          <div class="password-input-wrap">
+            <input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
+            <button class="password-toggle" type="button" data-password-toggle="reset-password" aria-label="Mostrar contraseña">Mostrar</button>
+          </div>
+        </div>
+        <div class="auth-field">
+          <label for="reset-password-confirm">Confirma la nueva contraseña</label>
+          <div class="password-input-wrap">
+            <input id="reset-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Repite la nueva contraseña" required>
+            <button class="password-toggle" type="button" data-password-toggle="reset-password-confirm" aria-label="Mostrar contraseña">Mostrar</button>
+          </div>
+        </div>
+        <button class="primary-button full-width auth-submit" id="reset-submit" type="submit">Guardar nueva contraseña</button>
+      </form>
+    </section>
+
+    <section class="auth-panel account-panel" id="auth-panel-account" data-auth-panel="account" hidden>
+      <div class="account-welcome">
+        <div class="account-avatar" id="auth-user-avatar">MC</div>
+        <div><span class="section-kicker">SESIÓN ACTIVA</span><h3 id="auth-user-name">Tu cuenta MindCore</h3><p id="auth-user-email"></p></div>
       </div>
-      <div id="display-name-wrap" class="auth-field" hidden>
-        <label for="account-display-name">Nombre para mostrar <span>(opcional)</span></label>
-        <input id="account-display-name" name="displayName" type="text" maxlength="60" autocomplete="nickname" placeholder="¿Cómo te llamamos?">
+      <div class="account-number-card">
+        <div><span>NÚMERO DE CUENTA</span><strong id="auth-account-number">Preparando...</strong></div>
+        <button type="button" id="copy-account-number" class="secondary-button">Copiar</button>
       </div>
-      <div class="auth-field">
-        <label for="account-password">Contraseña</label>
-        <input id="account-password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
-      </div>
-      <div id="account-password-confirm-wrap" class="auth-field" hidden>
-        <label for="account-password-confirm">Confirma tu contraseña</label>
-        <input id="account-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Escríbela otra vez">
-      </div>
-      <div id="turnstile-container" class="turnstile-slot"></div>
-      <p class="auth-help" id="auth-message" role="status" aria-live="polite">Tu número de cuenta se asigna automáticamente al crear tu perfil.</p>
-      <div class="dialog-status" id="auth-status" data-state="info"><span class="status-dot"></span><span id="auth-status-text">Conexión segura con Supabase.</span></div>
-      <button class="primary-button full-width auth-submit" id="auth-submit" type="submit">Entrar a MindCore</button>
-    </form>
-    <button class="text-action auth-switch" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear una gratis</button>
-    <button class="text-action auth-switch" id="auth-forgot-password" type="button">¿Olvidaste tu contraseña?</button>
-    <button class="secondary-button full-width" id="auth-signout" type="button" hidden>Cerrar sesión</button>
-    <p class="auth-account-note" id="account-number-note" hidden></p>
+      <p class="auth-account-note" id="account-number-note">Guarda este número. También podrás iniciar sesión con tu correo.</p>
+      <button class="secondary-button full-width" id="auth-signout" type="button">Cerrar sesión</button>
+    </section>
+
+    <div id="turnstile-container" class="turnstile-slot" aria-label="Verificación de seguridad"></div>
+    <p class="auth-help" id="auth-message" role="status" aria-live="polite">Conexión segura con Supabase.</p>
+    <div class="dialog-status" id="auth-status" data-state="info"><span class="status-dot"></span><span id="auth-status-text">Protección de cuenta activa.</span></div>
   </dialog>
+
+  <dialog class="notice-dialog" id="notice-dialog" aria-labelledby="notice-title">
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" type="submit" aria-label="Cerrar aviso">×</button></form>
+    <div class="notice-orb" id="notice-icon">✦</div>
+    <span class="section-kicker" id="notice-kicker">MINDCORE IDENTITY</span>
+    <h2 id="notice-title">Todo listo.</h2>
+    <p id="notice-description">Tu solicitud se completó correctamente.</p>
+    <div class="notice-detail" id="notice-detail" hidden></div>
+    <button class="secondary-button full-width notice-copy" id="notice-copy-account" type="button" hidden>Copiar número de cuenta</button>
+    <button class="primary-button full-width" id="notice-confirm" type="button">Continuar</button>
+  </dialog>
+
   <dialog class="auth-dialog" id="skill-dialog">
     <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Cerrar">×</button></form>
     <div class="dialog-logo">✳</div><span class="section-kicker">CATÁLOGO DE SKILLS</span><h2>Crear una Skill.</h2>
