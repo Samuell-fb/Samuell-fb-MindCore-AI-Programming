@@ -7,3 +7,6 @@ verify_jwt = true
 # Keep MINDCORE_SKILLS_SYNC_SECRET configured in Supabase Edge Function Secrets.
 [functions.skills-catalog-sync]
 verify_jwt = false
+
+[functions.login-by-number]
+verify_jwt = false
