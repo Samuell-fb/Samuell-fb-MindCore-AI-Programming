@@ -50,9 +50,17 @@ Abre **index.html** con un servidor estático local. También puedes desplegar e
 
 El auditor de Supabase todavía señala la función preexistente `public.rls_auto_enable()` como `SECURITY DEFINER` ejecutable por `anon` y `authenticated`. Debe revisarse por separado antes de publicar funciones adicionales.
 
+## Catálogo de modelos y Skills
+
+El catálogo de modelos está definido en `assets/js/models.js`; consulta `docs/MODEL_CATALOG.md` para los IDs verificados y los usos. La selección no significa que la inferencia esté conectada: falta desplegar `ai-gateway` y configurar los secretos.
+
+La creación e importación de Skills personales ya guarda el texto de `SKILL.md` en `public.skills` y consulta los registros del usuario autenticado, respetando RLS. La guía de paquetes está en `skills/README.md`. La primera versión guarda el Markdown; los archivos complementarios y paquetes ZIP aún están pendientes.
+
+Las claves API privadas se guardan exclusivamente en Supabase Edge Function Secrets. Revisa `docs/API_KEYS.md`; no las pegues en GitHub ni en el chat.
+
 ## Siguientes pasos
 
-Consulta docs/ROADMAP.md y docs/ARCHITECTURE.md. El siguiente paso es cerrar la revisión de seguridad de `private.account_directory` antes de activar las cuentas.
+Consulta docs/ROADMAP.md y docs/ARCHITECTURE.md. Antes de publicar el sitio, conecta el hosting privado y completa las comprobaciones de seguridad y Turnstile.
 
 ## Skills
 
