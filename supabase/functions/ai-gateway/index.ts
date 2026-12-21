@@ -160,7 +160,10 @@ function candidateOrder(requested:string,messages:ChatMessage[],items:LoadedAtta
 }
 function isCompatible(spec:ModelSpec,items:LoadedAttachment[]):boolean {
   if(requiresGemini(items))return spec.provider==="gemini";
-  if(requiresVision(items))return spec.modalities.includes("image");
+  if(requiresVision(items)){
+    if(!spec.modalities.includes("image"))return false;
+    if(spec.model==="qwen/qwen3.8-27b"&&items.filter(item=>item.kind==="image").length>3)return false;
+  }
   return true;
 }
 function bytesToBase64(bytes:Uint8Array):string {
