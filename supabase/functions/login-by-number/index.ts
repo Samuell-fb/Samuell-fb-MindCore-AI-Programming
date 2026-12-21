@@ -27,19 +27,21 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
 
-  let input: { userNumber?: unknown; password?: unknown; captchaToken?: unknown };
+  let input: { userNumber?: unknown; email?: unknown; password?: unknown; captchaToken?: unknown };
   try {
     input = await request.json();
   } catch {
     return reply({ error: "invalid_request" }, 400);
   }
 
-  const userNumber = String(input.userNumber ?? "").trim();
+  const identifier = String(input.userNumber ?? input.email ?? "").trim();
   const password = typeof input.password === "string" ? input.password : "";
   const captchaToken = typeof input.captchaToken === "string" ? input.captchaToken : "";
+  const isAccountNumber = /^[0-9]{8,18}$/.test(identifier);
+  const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(identifier) && identifier.length <= 254;
 
-  if (!/^[0-9]{8,18}$/.test(userNumber) || password.length < 8 || password.length > 256 || captchaToken.length < 20 || captchaToken.length > 4096) {
-    return reply({ error: "invalid_credentials", message: "Número, contraseña o verificación no válidos." }, 401);
+  if ((!isAccountNumber && !isEmail) || password.length < 8 || password.length > 256 || captchaToken.length < 20 || captchaToken.length > 4096) {
+    return reply({ error: "invalid_credentials", message: "Número, correo, contraseña o verificación no válidos." }, 401);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -59,21 +61,26 @@ Deno.serve(async (request: Request) => {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  // Resolve the numeric ID privately. Never return the email or account-directory data.
-  const { data: profile } = await admin
-    .from("profiles")
-    .select("id")
-    .eq("user_number", userNumber)
-    .maybeSingle();
-
+  // Resolve account numbers privately. For first-time access, allow the user's own
+  // registered email so they can sign in after confirming it and discover their number.
   let email: string | null = null;
-  if (profile?.id) {
-    const { data: authUser } = await admin.auth.admin.getUserById(profile.id);
-    email = authUser?.user?.email ?? null;
+  if (isAccountNumber) {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("user_number", identifier)
+      .maybeSingle();
+
+    if (profile?.id) {
+      const { data: authUser } = await admin.auth.admin.getUserById(profile.id);
+      email = authUser?.user?.email ?? null;
+    }
+  } else if (isEmail) {
+    email = identifier.toLowerCase();
   }
 
-  // Always call Auth, even for an unknown number, so invalid numbers and wrong
-  // passwords receive the same public response and participate in Auth rate limits.
+  // Always call Auth, even for an unknown number or email, so invalid identifiers
+  // and wrong passwords receive the same public response and participate in Auth rate limits.
   const emailForAuth = email ?? `mindcore-${crypto.randomUUID()}@invalid.example`;
   const { data, error } = await authClient.auth.signInWithPassword({
     email: emailForAuth,
