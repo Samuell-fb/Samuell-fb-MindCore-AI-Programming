@@ -1,6 +1,8 @@
 /* MindCore provider catalog. IDs are provider API identifiers, not display aliases. */
 window.MINDCORE_MODELS = Object.freeze([
   {
+    logoKey: "gemini",
+    modalities: ["text", "image", "audio", "video", "document"],
     key: "gemini-4-hydrogen",
     name: "Gemini 4 Hydrogen",
     provider: "Google AI Studio",
@@ -12,6 +14,8 @@ window.MINDCORE_MODELS = Object.freeze([
     contextLabel: "Según la ficha del proveedor"
   },
   {
+    logoKey: "gemini",
+    modalities: ["text", "image", "audio", "video", "document"],
     key: "gemini-3.8-flash",
     name: "Gemini 3.8 Flash",
     provider: "Google AI Studio",
@@ -23,6 +27,8 @@ window.MINDCORE_MODELS = Object.freeze([
     contextLabel: "Según la ficha del proveedor"
   },
   {
+    logoKey: "gemini",
+    modalities: ["text", "image", "audio", "video", "document"],
     key: "gemini-3.5-flash-lite",
     name: "Gemini 3.5 Flash-Lite",
     provider: "Google AI Studio",
@@ -34,6 +40,8 @@ window.MINDCORE_MODELS = Object.freeze([
     contextLabel: "Según la ficha del proveedor"
   },
   {
+    logoKey: "openai",
+    modalities: ["text"],
     key: "gpt-oss-20b",
     name: "GPT OSS 20B",
     provider: "Groq",
@@ -45,6 +53,8 @@ window.MINDCORE_MODELS = Object.freeze([
     contextLabel: "131,072 tokens"
   },
   {
+    logoKey: "qwen",
+    modalities: ["text", "image"],
     key: "qwen-3.8-27b",
     name: "Qwen 3.8 27B",
     provider: "Groq",
@@ -57,6 +67,8 @@ window.MINDCORE_MODELS = Object.freeze([
     modalities: ["text", "image"]
   },
   {
+    logoKey: "openai",
+    modalities: ["text"],
     key: "gpt-oss-120b",
     name: "GPT OSS 120B",
     provider: "Groq",
@@ -68,6 +80,8 @@ window.MINDCORE_MODELS = Object.freeze([
     contextLabel: "131,072 tokens"
   },
   {
+    logoKey: "openrouter",
+    modalities: ["text"],
     key: "glm-5.3-free",
     name: "GLM 5.3",
     provider: "OpenRouter · Free",
@@ -80,6 +94,8 @@ window.MINDCORE_MODELS = Object.freeze([
     priceLabel: "Gratis con límites"
   },
   {
+    logoKey: "openrouter",
+    modalities: ["text"],
     key: "nemotron-3-ultra-free",
     name: "Nemotron 3 Ultra",
     provider: "OpenRouter · Free",
@@ -92,6 +108,8 @@ window.MINDCORE_MODELS = Object.freeze([
     priceLabel: "Gratis con límites"
   },
   {
+    logoKey: "openrouter",
+    modalities: ["text", "image", "video", "document"],
     key: "nemotron-3.5-super-vl-free",
     name: "Nemotron 3.5 Super VL",
     provider: "OpenRouter · Free",
@@ -105,6 +123,8 @@ window.MINDCORE_MODELS = Object.freeze([
     modalities: ["text", "image", "video", "document"]
   },
   {
+    logoKey: "openrouter",
+    modalities: ["text"],
     key: "deepseek-v4-flash-free",
     name: "DeepSeek V4 Flash",
     provider: "OpenRouter · Free",
