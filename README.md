@@ -4,13 +4,13 @@ Plataforma web de programación asistida por IA con Skills reutilizables, memori
 
 ## Página publicada
 
-**https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/**
+**https://mincoreaistudio.netlify.app/**
 
-El repositorio es público para permitir GitHub Pages en el plan actual. No se deben subir secretos ni credenciales.
+Netlify es el alojamiento público del frontend. El repositorio de código sigue siendo público; no se deben subir secretos ni credenciales.
 
 ## Estado
 
-- Frontend responsive HTML5/CSS/JavaScript publicado con GitHub Pages.
+- Frontend responsive HTML5/CSS/JavaScript publicado con Netlify.
 - Backend Supabase activo con esquema inicial, RLS y bucket privado `user-files`.
 - Tres Edge Functions desplegadas: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
 - Registro por correo y contraseña preparado; login numérico implementado en frontend y función, pendiente de activar Turnstile.
@@ -43,6 +43,10 @@ Una clave por proveedor:
 - `OPENROUTER_API_KEY`
 
 Configúralas en Supabase → Edge Functions → Secrets. Guía: [docs/API_KEYS.md](docs/API_KEYS.md).
+
+## Publicación en Netlify
+
+La URL oficial es https://mincoreaistudio.netlify.app/. La configuración de publicación para el sitio está en Netlify. Con el repositorio conectado a la rama `main`, Netlify puede desplegar los cambios de frontend automáticamente.
 
 ## Skills
 
