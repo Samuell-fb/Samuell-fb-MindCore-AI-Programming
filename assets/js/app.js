@@ -793,7 +793,7 @@
   }
 
   $("#auth-mode-toggle")?.addEventListener("click", () => {
-    state.authMode = state.authMode === "signup" ? "login" : "login";
+    state.authMode = "login";
     updateAuthMode();
   });
   $("#auth-forgot-password")?.addEventListener("click", () => {
