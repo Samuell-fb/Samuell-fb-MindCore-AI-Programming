@@ -1,53 +1,59 @@
 # Hoja de ruta
 
-## Fase 1 · Interfaz HTML5
+## Fase 1 · Interfaz y publicación
 
-- [x] Interfaz adaptable para móvil y escritorio.
-- [x] Navegación: chat, Skills, archivos, memoria y modelos.
-- [x] Catálogo dinámico de modelos en el frontend.
-- [x] Configuración pública de Supabase y comprobación de conexión.
-- [x] Formularios de acceso y registro preparados con Supabase Auth.
-- [ ] Pruebas de usabilidad en Android y escritorio.
+- [x] Interfaz responsive con chat, Skills, archivos, memoria, modelos y complementos.
+- [x] Catálogo de modelos multi-proveedor.
+- [x] Formularios de registro y acceso con UI Turnstile preparada.
+- [x] Publicación GitHub Pages con HTTPS.
+- [x] URL verificada: https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
 
 ## Fase 2 · Cuentas y seguridad
 
-- [x] Aplicar migración `0001_core_schema.sql` y crear tablas públicas con RLS.
-- [x] Crear el bucket privado `user-files` y sus políticas por propietario.
-- [x] Activar RLS en `private.account_directory` con lectura limitada al servidor.
-- [ ] Configurar CAPTCHA Turnstile en Supabase y añadir Site Key al frontend.
-- [ ] Probar registro, confirmación de correo, inicio de sesión y recuperación.
-- [ ] Implementar inicio de sesión por número de usuario.
-- [ ] Revisar y restringir la función preexistente `public.rls_auto_enable()`.
+- [x] Esquema Supabase y tablas privadas con RLS.
+- [x] Bucket privado `user-files` y políticas por propietario.
+- [x] Función `login-by-number` desplegada con sesión de usuario y sin revelar el correo.
+- [x] Frontend preparado para registro por correo y login mediante número.
+- [ ] Crear widget Cloudflare Turnstile.
+- [ ] Guardar Site Key en `assets/js/config.js`.
+- [ ] Activar CAPTCHA en Supabase Auth con Turnstile Secret Key.
+- [ ] Probar alta, confirmación de correo, login por número, cierre y recuperación.
+- [ ] Añadir rate limiting específico a la entrada pública `login-by-number`.
+- [ ] Revisar la función preexistente `public.rls_auto_enable()` señalada por Security Advisor.
 
 ## Fase 3 · Multi-IA
 
-- [x] Crear catálogo de modelos y asignar IDs verificados.
-- [x] Preparar el código fuente de `ai-gateway`.
-- [ ] Configurar `GEMINI_API_KEY` y `GROQ_API_KEY` en Supabase.
-- [ ] Desplegar y probar `ai-gateway`.
-- [ ] Añadir cuotas, rate limiting, límites de contexto y telemetría segura.
-- [ ] Activar el selector real de modelos en el chat.
+- [x] Catálogo Gemini, Groq y OpenRouter.
+- [x] IDs Gemini indicados y probados por el propietario del proyecto.
+- [x] Modelos Groq y OpenRouter añadidos.
+- [x] Edge Function `ai-gateway` desplegada y activa.
+- [ ] Configurar `GEMINI_API_KEY`, `GROQ_API_KEY` y `OPENROUTER_API_KEY`.
+- [ ] Probar llamadas reales a los proveedores.
+- [ ] Añadir cuotas, límites, rate limiting y panel de consumo.
+- [ ] Implementar envío de imágenes y PDFs a modelos multimodales.
 
 ## Fase 4 · Memoria, archivos y Skills
 
-- [x] Crear tablas y políticas RLS para memoria, archivos y Skills.
-- [x] Crear plantilla reutilizable `skills/templates/SKILL.md`.
-- [x] Implementar importación y guardado de Skills personales en Supabase.
-- [x] Crear manifiesto `skills/catalog.json` con cuatro Skills integradas.
-- [x] Preparar Edge Function `skills-catalog-sync` y workflow de sincronización GitHub → Supabase.
-- [ ] Configurar secretos de sincronización y desplegar `skills-catalog-sync`.
-- [ ] Probar la sincronización y el catálogo compartido en la web.
-- [ ] Implementar carga/descarga real de archivos y memoria consultable.
+- [x] Tablas de memoria, archivos y Skills con RLS.
+- [x] Importar y guardar Skills personales desde la web.
+- [x] Manifiesto con cuatro Skills integradas.
+- [x] Edge Function `skills-catalog-sync` desplegada y activa.
+- [x] Workflow GitHub Actions de sincronización preparado.
+- [ ] Configurar `MINDCORE_SKILLS_SYNC_SECRET` en Supabase.
+- [ ] Configurar `MINDCORE_SKILLS_SYNC_URL` y `MINDCORE_SKILLS_SYNC_SECRET` en GitHub Actions.
+- [ ] Ejecutar y verificar la sincronización de Skills integradas.
+- [ ] Implementar carga/descarga real de archivos y memoria persistente.
 
-## Fase 5 · Calidad y publicación
+## Fase 5 · Catálogo independiente de complementos
 
-- [x] Crear workflow GitHub Pages que publica solo `index.html` y `assets/`.
-- [ ] Activar GitHub Pages en Settings → Pages.
-- [ ] Verificar el primer despliegue y la URL pública.
-- [ ] Completar pruebas de seguridad, RLS, almacenamiento y proveedores.
-- [ ] Optimización móvil, accesibilidad y rendimiento.
-- [ ] Revisar costos, cuotas y límites de los planes.
+- [x] Vista Complementos separada de Skills y modelos.
+- [x] Formulario para registrar metadatos de complementos propios.
+- [x] Migración SQL `0003_plugin_catalog.sql` preparada en GitHub.
+- [ ] Revisar y aprobar la migración antes de aplicarla en Supabase.
+- [ ] Probar listado y registro de complementos con RLS.
+- [ ] Diseñar un proceso administrativo de aprobación y publicación.
+- [ ] Implementar adaptadores reales para integraciones aprobadas.
 
 ## Reglas de avance
 
-El código fuente en GitHub no implica que una función esté desplegada o que una integración esté activa. Solo se marcará como publicado o conectado cuando la plataforma correspondiente confirme el resultado.
+Un código fuente en GitHub no significa que una clave esté configurada ni que una llamada externa haya sido probada. Los complementos solo se consideran funcionales cuando cuentan con adaptador de servidor, permisos y pruebas reales.
