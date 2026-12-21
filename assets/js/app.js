@@ -13,7 +13,8 @@
     captchaToken: "",
     turnstileWidgetId: null,
     selectedModel: "auto",
-    personalSkills: []
+    personalSkills: [],
+    catalogSkills: []
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -344,22 +345,24 @@
     return { name: name.slice(0, 100), description: description.slice(0, 500), instructions };
   }
 
-  function buildSkillCard(skill) {
+  function buildSkillCard(skill, isBuiltin = false) {
     const card = document.createElement("article");
-    card.className = "skill-card personal-skill-card";
-    card.dataset.customSkill = "true";
+    card.className = "skill-card " + (isBuiltin ? "catalog-skill-card" : "personal-skill-card");
+    card.dataset.customSkill = isBuiltin ? "false" : "true";
+    card.dataset.catalogSkill = isBuiltin ? "true" : "false";
     const top = document.createElement("div"); top.className = "skill-card-top";
-    const icon = document.createElement("span"); icon.className = "skill-large-icon purple"; icon.textContent = "✳";
-    const category = document.createElement("span"); category.className = "skill-category"; category.textContent = "MI BIBLIOTECA";
+    const icon = document.createElement("span"); icon.className = "skill-large-icon " + (isBuiltin ? "cyan" : "purple"); icon.textContent = isBuiltin ? "✦" : "✳";
+    const category = document.createElement("span"); category.className = "skill-category"; category.textContent = isBuiltin ? "CATÁLOGO OFICIAL" : "MI BIBLIOTECA";
     top.append(icon, category);
     const title = document.createElement("h3"); title.textContent = skill.name;
     const description = document.createElement("p"); description.textContent = skill.description || "Skill personalizada.";
     const tags = document.createElement("div"); tags.className = "skill-tags";
-    ["Personal", "Supabase", "Markdown"].forEach((tag) => {
+    (isBuiltin ? ["Integrada", "MindCore", "Markdown"] : ["Personal", "Supabase", "Markdown"]).forEach((tag) => {
       const item = document.createElement("span"); item.textContent = tag; tags.append(item);
     });
     const footer = document.createElement("div"); footer.className = "skill-card-footer";
-    const label = document.createElement("span"); label.className = "built-in-label"; label.textContent = "● GUARDADA EN SUPABASE";
+    const label = document.createElement("span"); label.className = "built-in-label";
+    label.textContent = isBuiltin ? "● SINCRONIZADA DESDE GITHUB" : "● GUARDADA EN SUPABASE";
     const details = document.createElement("button"); details.type = "button"; details.className = "text-action";
     details.textContent = "Ver instrucciones ↗";
     details.addEventListener("click", () => {
@@ -382,29 +385,49 @@
   async function loadPersonalSkills() {
     const grid = $("#skills-grid");
     if (!grid) return;
-    $$("[data-custom-skill='true']", grid).forEach((item) => item.remove());
+    $$("[data-custom-skill='true'], [data-catalog-skill='true']", grid).forEach((item) => item.remove());
     if (!state.supabase || !state.user) {
       updateSkillCount();
       return;
     }
-    const { data, error } = await state.supabase
-      .from("skills")
-      .select("id,slug,name,description,instructions_md,created_at")
-      .eq("owner_id", state.user.id)
-      .eq("origin", "custom")
-      .order("created_at", { ascending: false });
-    if (error) {
-      toast("No se pudo cargar tu catálogo personal de Skills: " + error.message);
+
+    const [catalogResult, personalResult] = await Promise.all([
+      state.supabase.from("skills")
+        .select("id,slug,name,description,instructions_md,created_at")
+        .eq("origin", "builtin")
+        .eq("is_public", true)
+        .order("name", { ascending: true }),
+      state.supabase.from("skills")
+        .select("id,slug,name,description,instructions_md,created_at")
+        .eq("owner_id", state.user.id)
+        .eq("origin", "custom")
+        .order("created_at", { ascending: false })
+    ]);
+
+    if (catalogResult.error) {
+      toast("No se pudo consultar el catálogo de Skills: " + catalogResult.error.message);
+    } else {
+      state.catalogSkills = catalogResult.data || [];
+      if (state.catalogSkills.length) {
+        $$(".skill-card:not([data-custom-skill='true'])", grid).forEach((item) => item.remove());
+        state.catalogSkills.forEach((skill) => grid.append(buildSkillCard(skill, true)));
+      }
+    }
+
+    if (personalResult.error) {
+      toast("No se pudo cargar tu biblioteca personal: " + personalResult.error.message);
       return;
     }
-    state.personalSkills = data || [];
-    state.personalSkills.forEach((skill) => grid.append(buildSkillCard(skill)));
+    state.personalSkills = personalResult.data || [];
+    state.personalSkills.forEach((skill) => grid.append(buildSkillCard(skill, false)));
     updateSkillCount();
   }
 
   function updateSkillCount() {
     const count = $("#skill-count");
-    if (count) count.textContent = (4 + state.personalSkills.length) + " SKILLS";
+    if (!count) return;
+    const builtins = state.catalogSkills.length || 4;
+    count.textContent = (builtins + state.personalSkills.length) + " SKILLS";
   }
 
   async function saveSkill(name, description, instructions) {
@@ -669,7 +692,7 @@
     });
     state.supabase.auth.onAuthStateChange((_event, session) => {
       state.user = session?.user || null;
-      refreshUser().catch(() => {});
+      window.setTimeout(() => refreshUser().catch(() => {}), 0);
     });
     fetch(config.supabaseUrl + "/auth/v1/settings", {
       headers: { apikey: config.supabasePublishableKey }
