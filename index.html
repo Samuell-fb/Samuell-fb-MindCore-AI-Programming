@@ -109,13 +109,14 @@
           </div>
 
           <div class="workspace-grid">
-            <section class="chat-panel glass-card">
+            <section class="chat-panel glass-card" id="chat-panel">
+              <div class="chat-session-bar" id="chat-session-bar" hidden><button class="chat-back-button" type="button" id="chat-back-button" aria-label="Volver al espacio de trabajo">←</button><div class="chat-session-copy"><small>CONVERSACIÓN ACTUAL</small><strong id="chat-session-title">Nueva conversación</strong><span id="chat-title-cursor" aria-hidden="true"></span></div><span class="chat-session-state"><i></i> CONTEXTO ACTIVO</span></div>
               <div class="panel-heading">
-                <div class="panel-heading-title"><span class="panel-icon">✧</span><div><h3>Nuevo chat</h3><p>Asistente de programación</p></div></div>
-                <div class="chat-heading-actions"><span class="draft-tag">DEMO</span><button class="icon-button" type="button" id="clear-chat" aria-label="Limpiar conversación">↻</button></div>
+                <div class="panel-heading-title"><span class="panel-icon">✧</span><div><h3 id="chat-panel-title">Nuevo chat</h3><p>Asistente multi-modelo de programación</p></div></div>
+                <div class="chat-heading-actions"><span class="draft-tag" id="chat-state-badge">LISTO</span><button class="icon-button" type="button" id="clear-chat" aria-label="Crear nueva conversación">↻</button></div>
               </div>
               <div class="chat-log" id="chat-log" aria-live="polite">
-                <div class="assistant-welcome"><div class="assistant-avatar">✦</div><div><strong>Hola, creador.</strong><p>Cuéntame qué quieres construir. Esta primera versión prepara el espacio de trabajo; la generación real se conectará en la fase de integración multi-IA.</p></div></div>
+                <div class="assistant-welcome"><div class="assistant-avatar">✦</div><div><strong>Hola, creador.</strong><p>Adjunta imágenes, audios, vídeos, PDFs, código o ZIP. MindCore mostrará una vista previa y enviará al modelo el contenido que pueda procesar de forma segura.</p></div></div>
                 <div class="prompt-grid">
                   <button class="prompt-card" type="button" data-prompt="Crea una página web moderna con HTML, CSS y JavaScript."><span class="prompt-symbol cyan">⌘</span><strong>Crear una página web</strong><small>Diseño responsive desde cero</small><span class="prompt-arrow">↗</span></button>
                   <button class="prompt-card" type="button" data-prompt="Ayúdame a encontrar y corregir errores en mi código JavaScript."><span class="prompt-symbol purple">⌕</span><strong>Depurar mi código</strong><small>Analiza errores paso a paso</small><span class="prompt-arrow">↗</span></button>
@@ -128,19 +129,20 @@
                 <label class="sr-only" for="prompt-input">Escribe tu mensaje</label>
                 <textarea id="prompt-input" rows="2" placeholder="Describe lo que quieres programar..." maxlength="12000"></textarea>
                 <div class="composer-bottom">
-                  <div class="composer-tools"><button class="tool-button" type="button" id="attach-button"><span>＋</span> Adjuntar</button><input id="file-picker" type="file" multiple hidden><span class="composer-hint">Archivos en vista previa local</span></div>
-                  <div class="composer-send-area"><span class="model-chip"><span class="model-dot"></span> Auto</span><button class="send-button" type="submit" aria-label="Enviar mensaje">↑</button></div>
+                  <div class="composer-tools"><button class="tool-button" type="button" id="attach-button"><span>＋</span> Adjuntar</button><input id="file-picker" type="file" accept="*/*" multiple hidden><span class="composer-hint">Imágenes · audio · vídeo · código · ZIP · documentos</span></div>
+                  <div class="composer-send-area"><div class="model-picker-wrap"><button class="model-chip model-picker-trigger" id="model-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="model-chip-logo" id="active-model-logo">✦</span><span class="model-chip-copy"><small id="active-model-provider">MINDCORE AUTO</small><strong id="active-model-name">Selección inteligente</strong></span><span class="model-picker-chevron">⌄</span></button><div class="model-picker-menu" id="model-picker-menu" role="listbox" aria-label="Elegir modelo" hidden></div></div><button class="send-button" type="submit" aria-label="Enviar mensaje">↑</button></div>
                 </div>
               </form>
-              <p class="disclaimer">La vista previa no envía contenido a ningún modelo. Las respuestas reales se habilitarán al conectar los proveedores.</p>
+              <p class="disclaimer">Los archivos se guardan en tu espacio privado. La IA recibe el texto o los formatos multimodales compatibles; no se ejecutan archivos adjuntos.</p>
             </section>
 
             <aside class="right-rail">
               <section class="glass-card compact-card">
                 <div class="rail-heading"><div><span class="section-kicker">CONFIGURACIÓN</span><h3>Modelo activo</h3></div><span class="rail-icon">◇</span></div>
                 <label class="sr-only" for="model-select">Seleccionar modelo</label>
-                <select id="model-select" class="model-select" aria-label="Seleccionar modelo"><option value="auto">Auto · Selección manual</option></select>
-                <div class="provider-row"><span class="provider-indicator"></span><span>Conectores preparados</span><small>0 activos</small></div>
+                <select id="model-select" class="model-select" aria-label="Seleccionar modelo" hidden><option value="auto">Auto · Selección inteligente</option></select>
+                <div class="active-model-summary" id="active-model-summary"><span class="model-chip-logo">✦</span><div><small>ENRUTAMIENTO</small><strong>Auto · selección inteligente</strong><span>Reintento automático si el proveedor limita el uso.</span></div></div>
+                <div class="provider-row"><span class="provider-indicator"></span><span>Conectores configurados en Supabase</span><small>Multi</small></div>
               </section>
               <section class="glass-card compact-card">
                 <div class="rail-heading"><div><span class="section-kicker">HERRAMIENTAS</span><h3>Skills destacadas</h3></div><button class="text-action" type="button" data-view="skills">Ver todas ↗</button></div>
@@ -161,6 +163,7 @@
               <article class="module-card"><span class="module-icon green">◈</span><div><h3>Code Analyzer</h3><p>Revisión de estructura, legibilidad y seguridad.</p></div><span class="module-arrow">↗</span></article>
               <article class="module-card"><span class="module-icon orange">✧</span><div><h3>Programming Tutor</h3><p>Aprendizaje por pasos con ejemplos comprensibles.</p></div><span class="module-arrow">↗</span></article>
             </div>
+            <div class="personal-tool-actions"><div><strong>Amplía tu entorno.</strong><span>Crea Skills con tus instrucciones y registra tus propios complementos.</span></div><button class="secondary-button" type="button" data-view="skills">＋ Mis Skills</button><button class="secondary-button" type="button" data-view="plugins">＋ Complementos</button></div>
           </section>
         </section>
 
@@ -367,7 +370,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
   <script src="assets/js/models.js"></script>
+  <script src="assets/js/brand-logos.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
