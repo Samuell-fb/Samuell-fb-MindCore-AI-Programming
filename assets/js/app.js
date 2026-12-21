@@ -523,7 +523,7 @@
     if (status) status.textContent = "CARGANDO CATÁLOGO";
     const { data, error } = await state.supabase
       .from("plugins")
-      .select("id,slug,name,description,provider,category,auth_type,website_url,documentation_url,origin,status,visibility")
+      .select("id,owner_id,slug,name,description,provider,category,auth_type,website_url,documentation_url,origin,status,visibility")
       .order("name", { ascending: true });
 
     if (error) {
@@ -534,8 +534,8 @@
     }
 
     state.plugins = (data || []).filter((plugin) =>
-      plugin.status === "active" &&
-      (plugin.visibility === "public" || plugin.owner_id === state.user.id)
+      (plugin.origin === "builtin" && plugin.status === "active" && plugin.visibility === "public") ||
+      plugin.owner_id === state.user.id
     );
     grid.replaceChildren();
     if (!state.plugins.length) {
