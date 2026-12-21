@@ -14,12 +14,13 @@ El repositorio de GitHub permanece como código fuente. Netlify debe estar conec
 
 ## Configuración de construcción
 
-La aplicación es HTML, CSS y JavaScript estático. Si configuras el sitio desde Netlify, los valores esperados son:
-- Base directory: vacío (raíz del repositorio).
-- Build command: el comando definido en `netlify.toml`, si se utiliza ese archivo.
-- Publish directory: `dist` cuando esté presente la configuración incluida en el repositorio; de lo contrario, usa el directorio de publicación que esté configurado en el sitio.
+La aplicación es HTML, CSS y JavaScript estático. El archivo `netlify.toml` ya define:
+- Base directory: raíz del repositorio (vacío).
+- Build command: copia `index.html` y `assets/` a una carpeta limpia `dist/`.
+- Publish directory: `dist`.
+- Production branch: `main`.
 
-Consulta la configuración en Netlify → Project configuration → Build & deploy → Build settings.
+En Netlify → Project configuration → Build & deploy → Build settings, deja que Netlify lea `netlify.toml` o establece esos mismos valores. No coloques API Keys ni claves privadas de Supabase en las variables públicas del sitio.
 
 ## GitHub Pages
 
