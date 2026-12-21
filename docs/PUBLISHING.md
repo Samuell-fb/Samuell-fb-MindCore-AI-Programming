@@ -1,26 +1,41 @@
 # Publicación de MindCore
 
-## Estado
+## Plataforma oficial
 
-**MindCore AI Programming está publicado y GitHub Pages confirmó un despliegue exitoso.**
+**Netlify es ahora el alojamiento oficial del frontend.**
 
-URL pública:
-https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
+URL indicada para MindCore:
+https://mincoreaistudio.netlify.app/
 
-Repositorio:
+Repositorio fuente:
 https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming
 
-El repositorio es público porque GitHub Pages desde un repositorio privado requería un plan de pago superior. Por ello, los archivos fuente, documentación y migraciones son públicamente visibles. Nunca se deben añadir claves de proveedores, claves secretas de Supabase ni credenciales a GitHub.
+El repositorio de GitHub permanece como código fuente. Netlify debe estar conectado a ese repositorio y publicar la rama `main` para recibir automáticamente los cambios futuros.
 
-## Despliegue automático
+## Configuración de construcción
 
-El workflow `.github/workflows/pages.yml` publica la web mediante GitHub Actions. Los cambios al frontend pueden activar una nueva publicación. Usa versiones actuales de las acciones compatibles con Node.js 24, valida los archivos críticos y publica un fallback para rutas profundas.
+La aplicación es HTML, CSS y JavaScript estático. Si configuras el sitio desde Netlify, los valores esperados son:
+- Base directory: vacío (raíz del repositorio).
+- Build command: el comando definido en `netlify.toml`, si se utiliza ese archivo.
+- Publish directory: `dist` cuando esté presente la configuración incluida en el repositorio; de lo contrario, usa el directorio de publicación que esté configurado en el sitio.
 
-GitHub Pages sirve la interfaz estática; Supabase aloja Auth, la base de datos, Storage y Edge Functions. Los despliegues del frontend y del backend son independientes.
+Consulta la configuración en Netlify → Project configuration → Build & deploy → Build settings.
+
+## GitHub Pages
+
+GitHub Pages deja de ser el alojamiento de MindCore. Se retiró su workflow de publicación para evitar nuevos despliegues desde GitHub Actions.
+
+Para quitar el sitio que ya está publicado:
+1. Abre el repositorio en GitHub.
+2. Entra a Settings → Pages.
+3. En el bloque GitHub Pages, junto a “Your site is live at”, abre el menú de tres puntos.
+4. Pulsa **Unpublish site** y confirma.
+
+Esto elimina el despliegue actual de Pages, pero conserva el repositorio y su contenido. También se puede cambiar la fuente de publicación a `None` para quitar la configuración de Pages.
 
 ## Seguridad
 
-- `sb_publishable_...` es una clave para uso público con RLS habilitado.
+- `sb_publishable_...` es una clave pública para uso del frontend con RLS y políticas correctas.
 - `GEMINI_API_KEY`, `GROQ_API_KEY` y `OPENROUTER_API_KEY` solo se guardan en Supabase Edge Function Secrets.
-- Los secretos de sincronización viven en Supabase y GitHub Actions Secrets.
-- No publiques `sb_secret`, `service_role`, contraseñas ni tokens.
+- El secreto de sincronización de Skills se guarda en Supabase y GitHub Actions Secrets.
+- Nunca publiques `sb_secret`, `service_role`, contraseñas ni tokens.
