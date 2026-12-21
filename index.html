@@ -109,9 +109,7 @@
               <section class="glass-card compact-card">
                 <div class="rail-heading"><div><span class="section-kicker">CONFIGURACIÓN</span><h3>Modelo activo</h3></div><span class="rail-icon">◇</span></div>
                 <label class="sr-only" for="model-select">Seleccionar modelo</label>
-                <select id="model-select" class="model-select">
-                  <option value="auto">Auto · Enrutador multi-IA</option><option value="gemini">Gemini · Por conectar</option><option value="groq">Groq · Por conectar</option><option value="openrouter">OpenRouter · Por conectar</option>
-                </select>
+                <select id="model-select" class="model-select" aria-label="Seleccionar modelo"><option value="auto">Auto · Selección manual</option></select>
                 <div class="provider-row"><span class="provider-indicator"></span><span>Conectores preparados</span><small>0 activos</small></div>
               </section>
               <section class="glass-card compact-card">
@@ -130,7 +128,7 @@
         <section class="view-panel" data-view-panel="skills" hidden>
           <div class="page-title-row"><div><span class="section-kicker">CAPACIDADES MODULARES</span><h1>Skills de IA</h1><p>Instrucciones especializadas que amplían lo que puede hacer un agente.</p></div><button class="primary-button" id="create-skill" type="button">＋ Crear Skill</button></div>
           <div class="info-strip"><span class="info-symbol">✳</span><div><strong>Dos tipos de Skills, un solo espacio.</strong><p>MindCore incluirá Skills predefinidas y Skills personalizadas que podrás crear e importar.</p></div></div>
-          <div class="skills-toolbar"><label class="search-box"><span>⌕</span><input id="skills-search" type="search" placeholder="Buscar una Skill..."></label><span class="toolbar-caption">4 SKILLS DE EJEMPLO</span></div>
+          <div class="skills-toolbar"><label class="search-box"><span>⌕</span><input id="skills-search" type="search" placeholder="Buscar una Skill..."></label><div class="skills-toolbar-actions"><button class="secondary-button" id="import-skill-button" type="button">Importar SKILL.md</button><input id="skill-file-picker" type="file" accept=".md,text/markdown,text/plain" hidden><span class="toolbar-caption" id="skill-count">4 SKILLS</span></div></div>
           <div class="skills-grid" id="skills-grid">
             <article class="skill-card"><div class="skill-card-top"><span class="skill-large-icon cyan">⌘</span><span class="skill-category">DESARROLLO WEB</span></div><h3>Frontend Builder</h3><p>Planifica y construye interfaces accesibles con HTML, CSS y JavaScript.</p><div class="skill-tags"><span>HTML5</span><span>CSS</span><span>JavaScript</span></div><div class="skill-card-footer"><span class="built-in-label">● PREDEFINIDA</span><button type="button" class="text-action skill-open" data-skill="Frontend Builder">Detalles ↗</button></div></article>
             <article class="skill-card"><div class="skill-card-top"><span class="skill-large-icon purple">⌕</span><span class="skill-category">CALIDAD DE CÓDIGO</span></div><h3>Code Reviewer</h3><p>Revisa legibilidad, errores comunes, accesibilidad y mantenibilidad.</p><div class="skill-tags"><span>Debug</span><span>QA</span><span>Refactor</span></div><div class="skill-card-footer"><span class="built-in-label">● PREDEFINIDA</span><button type="button" class="text-action skill-open" data-skill="Code Reviewer">Detalles ↗</button></div></article>
@@ -158,11 +156,7 @@
 
         <section class="view-panel" data-view-panel="models" hidden>
           <div class="page-title-row"><div><span class="section-kicker">ENRUTAMIENTO INTELIGENTE</span><h1>Modelos de IA</h1><p>Una interfaz para elegir el proveedor y el modelo adecuado para cada tarea.</p></div><span class="preview-badge">CONECTORES PENDIENTES</span></div>
-          <div class="models-grid">
-            <article class="model-card"><div class="model-brand gemini-brand">G</div><div class="model-card-copy"><h3>Google Gemini</h3><p>Modelos multimodales y generación de texto. La cuota gratuita depende del modelo y de la elegibilidad del proyecto.</p><span class="model-state">Por conectar</span></div></article>
-            <article class="model-card"><div class="model-brand groq-brand">ϟ</div><div class="model-card-copy"><h3>Groq</h3><p>Inferencia rápida con cuotas y límites por modelo.</p><span class="model-state">Por conectar</span></div></article>
-            <article class="model-card"><div class="model-brand openrouter-brand">O</div><div class="model-card-copy"><h3>OpenRouter</h3><p>Acceso unificado a varios modelos, incluidos modelos gratuitos con límites.</p><span class="model-state">Por conectar</span></div></article>
-          </div>
+          <div class="models-grid model-catalog-grid" id="models-grid" aria-live="polite"></div>
           <div class="info-strip"><span class="info-symbol">◇</span><div><strong>Las claves nunca estarán en el navegador.</strong><p>Las solicitudes pasarán por una Edge Function de Supabase. Los secretos de cada proveedor vivirán exclusivamente en el servidor.</p></div></div>
         </section>
       </div>
@@ -172,14 +166,37 @@
 
   <dialog class="auth-dialog" id="auth-dialog">
     <form method="dialog" class="dialog-close-row"><button class="icon-button" id="close-auth" aria-label="Cerrar">×</button></form>
-    <div class="dialog-logo">M</div><span class="section-kicker">CUENTA MINDCORE</span><h2>Tu espacio personal.</h2><p>El registro con número de usuario y contraseña se habilitará cuando terminemos la configuración de Auth y CAPTCHA.</p>
-    <label for="account-number">Número de usuario</label><input id="account-number" type="text" placeholder="Se asignará al crear tu cuenta" disabled>
-    <label for="account-password">Contraseña</label><input id="account-password" type="password" placeholder="Disponible en la fase 2" disabled>
-    <div class="dialog-status"><span class="status-dot"></span> Autenticación en preparación</div>
-    <button class="primary-button full-width" type="button" disabled>Próximamente</button>
+    <div class="dialog-logo">M</div><span class="section-kicker">CUENTA MINDCORE</span><h2 id="auth-title">Accede a tu espacio.</h2>
+    <p id="auth-description">Usa el correo de tu cuenta y tu contraseña. El número de usuario aparecerá cuando tu perfil esté disponible.</p>
+    <form id="account-form">
+      <label for="account-email">Correo electrónico</label><input id="account-email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+      <label for="account-password">Contraseña</label><input id="account-password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
+      <div id="display-name-wrap" hidden><label for="account-display-name">Nombre para mostrar</label><input id="account-display-name" type="text" maxlength="60" autocomplete="nickname" placeholder="Tu nombre"></div>
+      <div id="turnstile-container" class="turnstile-slot"></div>
+      <p class="auth-help" id="auth-message">El registro requiere activar Cloudflare Turnstile en Supabase y añadir la Site Key en la configuración.</p>
+      <div class="dialog-status" id="auth-status"><span class="status-dot"></span><span>Supabase Auth preparado; CAPTCHA pendiente.</span></div>
+      <button class="primary-button full-width" id="auth-submit" type="submit">Iniciar sesión</button>
+    </form>
+    <button class="text-action auth-switch" id="auth-mode-toggle" type="button">¿Aún no tienes cuenta? Crear una</button>
+    <button class="secondary-button full-width" id="auth-signout" type="button" hidden>Cerrar sesión</button>
+    <p class="auth-help" id="account-number-note" hidden></p>
+  </dialog>
+  <dialog class="auth-dialog" id="skill-dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Cerrar">×</button></form>
+    <div class="dialog-logo">✳</div><span class="section-kicker">CATÁLOGO DE SKILLS</span><h2>Crear una Skill.</h2>
+    <p>Se guardará en tu biblioteca privada de Supabase cuando hayas iniciado sesión.</p>
+    <form id="skill-form">
+      <label for="skill-name">Nombre</label><input id="skill-name" type="text" maxlength="100" required placeholder="Ej. Game Developer">
+      <label for="skill-description">Descripción</label><input id="skill-description" type="text" maxlength="500" required placeholder="Qué tarea resuelve">
+      <label for="skill-instructions">Instrucciones Markdown</label><textarea id="skill-instructions" rows="8" required placeholder="# Objetivo&#10;Describe lo que debe hacer la Skill."></textarea>
+      <p class="auth-help">Las Skills importadas se almacenan como texto. No ejecutamos scripts de los archivos.</p>
+      <button class="primary-button full-width" type="submit">Guardar en Supabase</button>
+    </form>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/js/config.js"></script>
+  <script src="assets/js/models.js"></script>
   <script src="assets/js/app.js"></script>
 </body>
 </html>
