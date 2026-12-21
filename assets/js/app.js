@@ -1215,6 +1215,7 @@
       return;
     }
     state.supabase = sdk.createClient(config.supabaseUrl, config.supabasePublishableKey);
+    window.MINDCORE_SUPABASE = state.supabase;
     $("#connection-label").textContent = "Supabase configurado";
 
     state.supabase.auth.getSession().then(async ({ data, error }) => {
