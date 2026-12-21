@@ -46,7 +46,7 @@ Configúralas en Supabase → Edge Functions → Secrets. Guía: [docs/API_KEYS.
 
 ## Publicación en Netlify
 
-La URL oficial es https://mincoreaistudio.netlify.app/. La configuración de publicación para el sitio está en Netlify. Con el repositorio conectado a la rama `main`, Netlify puede desplegar los cambios de frontend automáticamente.
+La URL oficial es https://mincoreaistudio.netlify.app/. El archivo `netlify.toml` configura un build estático que copia únicamente `index.html` y `assets/` a `dist/`. Con el repositorio conectado a la rama `main`, Netlify puede desplegar los cambios de frontend automáticamente.
 
 ## Skills
 
