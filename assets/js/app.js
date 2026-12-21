@@ -727,29 +727,54 @@
 
   function updateAuthMode() {
     const isSignup = state.authMode === "signup";
+    const isRecovery = state.authMode === "recovery";
     const identifier = $("#account-email");
     const identifierLabel = $("#account-identifier-label");
+    const passwordField = $("#account-password");
+    const passwordLabel = $('label[for="account-password"]');
 
-    $("#auth-title").textContent = isSignup ? "Crea tu cuenta." : "Accede a tu espacio.";
+    $("#auth-title").textContent = isSignup
+      ? "Crea tu cuenta."
+      : isRecovery
+      ? "Recupera tu cuenta."
+      : "Accede a tu espacio.";
     $("#auth-description").textContent = isSignup
       ? "Regístrate con correo y contraseña. Supabase asignará un número de usuario único."
+      : isRecovery
+      ? "Escribe el correo que usaste al registrarte. Enviaremos un enlace de recuperación."
       : "Inicia sesión con tu número de usuario y tu contraseña.";
+
     $("#display-name-wrap").hidden = !isSignup;
-    $("#auth-submit").textContent = isSignup ? "Crear cuenta" : "Iniciar sesión";
-    $("#auth-mode-toggle").textContent = isSignup ? "¿Ya tienes cuenta? Iniciar sesión" : "¿Aún no tienes cuenta? Crear una";
-    $("#account-password").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    $("#auth-submit").textContent = isSignup
+      ? "Crear cuenta"
+      : isRecovery
+      ? "Enviar enlace"
+      : "Iniciar sesión";
+    $("#auth-mode-toggle").textContent = isSignup
+      ? "¿Ya tienes cuenta? Iniciar sesión"
+      : isRecovery
+      ? "Volver a iniciar sesión"
+      : "¿Aún no tienes cuenta? Crear una";
+    $("#auth-forgot-password").hidden = state.authMode !== "login";
+
+    passwordField.hidden = isRecovery;
+    if (passwordLabel) passwordLabel.hidden = isRecovery;
+    if (isRecovery) passwordField.required = false;
+    else passwordField.required = true;
 
     identifier.disabled = false;
-    identifier.type = isSignup ? "email" : "text";
-    identifier.inputMode = isSignup ? "email" : "numeric";
-    identifier.autocomplete = isSignup ? "email" : "username";
-    identifier.placeholder = isSignup ? "tu@correo.com" : "Ej. 10000001";
-    if (identifierLabel) identifierLabel.textContent = isSignup ? "Correo electrónico" : "Número de usuario";
+    identifier.type = (isSignup || isRecovery) ? "email" : "text";
+    identifier.inputMode = (isSignup || isRecovery) ? "email" : "numeric";
+    identifier.autocomplete = (isSignup || isRecovery) ? "email" : "username";
+    identifier.placeholder = (isSignup || isRecovery) ? "tu@correo.com" : "Ej. 10000001";
+    if (identifierLabel) identifierLabel.textContent = (isSignup || isRecovery) ? "Correo electrónico" : "Número de usuario";
 
     if (!config.turnstileSiteKey) {
-      $("#auth-message").textContent = "Turnstile todavía no está configurado. El registro y el acceso por número se activarán al añadir la Site Key y la clave secreta en sus paneles.";
+      $("#auth-message").textContent = "Cloudflare Turnstile todavía no está configurado. Registro, acceso y recuperación estarán disponibles cuando añadas la Site Key y la clave secreta en sus paneles.";
     } else {
-      $("#auth-message").textContent = isSignup
+      $("#auth-message").textContent = isRecovery
+        ? "El enlace se enviará al correo asociado a tu cuenta."
+        : isSignup
         ? "Usa un correo válido para confirmar y recuperar tu cuenta."
         : "Tu número de usuario es el identificador que recibiste al registrarte.";
       renderTurnstile();
@@ -757,7 +782,11 @@
   }
 
   $("#auth-mode-toggle")?.addEventListener("click", () => {
-    state.authMode = state.authMode === "login" ? "signup" : "login";
+    state.authMode = state.authMode === "signup" ? "login" : "signup";
+    updateAuthMode();
+  });
+  $("#auth-forgot-password")?.addEventListener("click", () => {
+    state.authMode = "recovery";
     updateAuthMode();
   });
 
@@ -869,7 +898,14 @@
         throw new Error("Completa primero Cloudflare Turnstile. La protección CAPTCHA aún no está configurada.");
       }
 
-      if (state.authMode === "signup") {
+      if (state.authMode === "recovery") {
+        const { error } = await state.supabase.auth.resetPasswordForEmail(identifier, {
+          captchaToken
+        });
+        if (error) throw error;
+        $("#auth-message").textContent = "Si el correo corresponde a una cuenta, recibirás las instrucciones de recuperación.";
+        toast("Solicitud de recuperación enviada. Revisa tu correo.");
+      } else if (state.authMode === "signup") {
         const { data, error } = await state.supabase.auth.signUp({
           email: identifier,
           password,
