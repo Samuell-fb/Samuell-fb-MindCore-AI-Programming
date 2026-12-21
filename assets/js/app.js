@@ -14,7 +14,8 @@
     turnstileWidgetId: null,
     selectedModel: "auto",
     personalSkills: [],
-    catalogSkills: []
+    catalogSkills: [],
+    plugins: []
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -24,7 +25,8 @@
     skills: "Skills de IA",
     files: "Mis archivos",
     memory: "Memoria",
-    models: "Modelos de IA"
+    models: "Modelos de IA",
+    plugins: "Complementos"
   };
 
   function toast(message) {
@@ -54,6 +56,7 @@
     if (crumb) crumb.textContent = viewNames[view];
     $("#sidebar")?.classList.remove("sidebar-open");
     if (view === "skills") loadPersonalSkills();
+    if (view === "plugins") loadPlugins();
   }
 
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
@@ -422,6 +425,134 @@
     state.personalSkills.forEach((skill) => grid.append(buildSkillCard(skill, false)));
     updateSkillCount();
   }
+
+  function pluginEmpty(message, title = "Catálogo de complementos") {
+    const grid = $("#plugins-grid");
+    if (!grid) return;
+    grid.replaceChildren();
+    const empty = document.createElement("div");
+    empty.className = "empty-plugins";
+    const icon = document.createElement("span");
+    icon.textContent = "⌘";
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const description = document.createElement("p");
+    description.textContent = message;
+    empty.append(icon, heading, description);
+    grid.append(empty);
+  }
+
+  function buildPluginCard(plugin) {
+    const card = document.createElement("article");
+    card.className = "plugin-card";
+    const header = document.createElement("div");
+    header.className = "plugin-card-header";
+    const icon = document.createElement("span");
+    icon.className = "plugin-card-icon";
+    icon.textContent = plugin.category === "storage" ? "▤" : plugin.category === "ai" ? "✦" : "⌘";
+    const stateLabel = document.createElement("span");
+    stateLabel.className = "plugin-state";
+    stateLabel.textContent = plugin.origin === "builtin" ? "INTEGRADO" : "PERSONAL";
+    header.append(icon, stateLabel);
+
+    const name = document.createElement("h3");
+    name.textContent = plugin.name;
+    const description = document.createElement("p");
+    description.textContent = plugin.description || "Complemento sin descripción.";
+    const metadata = document.createElement("div");
+    metadata.className = "plugin-meta";
+    const provider = document.createElement("span");
+    provider.textContent = plugin.provider || "Comunidad";
+    const category = document.createElement("span");
+    category.textContent = plugin.category || "Integración";
+    const auth = document.createElement("span");
+    const authNames = {
+      none: "Sin credenciales",
+      api_key: "Requiere API key",
+      oauth2: "OAuth 2.0",
+      service_token: "Token de servicio"
+    };
+    auth.textContent = authNames[plugin.auth_type] || "Permisos pendientes";
+    metadata.append(provider, category, auth);
+    card.append(header, name, description, metadata);
+
+    const links = document.createElement("div");
+    links.className = "plugin-card-links";
+    for (const [label, rawUrl] of [
+      ["Sitio web", plugin.website_url],
+      ["Documentación", plugin.documentation_url]
+    ]) {
+      if (!rawUrl) continue;
+      try {
+        const url = new URL(rawUrl);
+        if (url.protocol !== "https:") continue;
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = label + " ↗";
+        links.append(link);
+      } catch {
+        // Ignore malformed catalogue URLs.
+      }
+    }
+    card.append(links);
+    return card;
+  }
+
+  async function loadPlugins() {
+    const count = $("#plugins-count");
+    const status = $("#plugins-status");
+    const grid = $("#plugins-grid");
+    if (!grid) return;
+
+    if (!state.supabase) {
+      if (status) status.textContent = "SUPABASE PENDIENTE";
+      if (count) count.textContent = "CATÁLOGO NO DISPONIBLE";
+      pluginEmpty("Conecta Supabase para consultar el catálogo de complementos.");
+      return;
+    }
+
+    if (!state.user) {
+      if (status) status.textContent = "INICIA SESIÓN";
+      if (count) count.textContent = "CATÁLOGO PRIVADO";
+      pluginEmpty("Inicia sesión para consultar los complementos públicos y los complementos privados de tu cuenta.");
+      return;
+    }
+
+    if (status) status.textContent = "CARGANDO CATÁLOGO";
+    const { data, error } = await state.supabase
+      .from("plugins")
+      .select("id,slug,name,description,provider,category,auth_type,website_url,documentation_url,origin,status,visibility")
+      .order("name", { ascending: true });
+
+    if (error) {
+      if (status) status.textContent = "MIGRACIÓN PENDIENTE";
+      if (count) count.textContent = "CATÁLOGO PREPARADO";
+      pluginEmpty("La tabla public.plugins aún no está creada en Supabase. El SQL de creación está preparado en GitHub en supabase/migrations/0003_plugin_catalog.sql y necesita revisión antes de aplicarse.", "Falta activar la tabla de complementos");
+      return;
+    }
+
+    state.plugins = (data || []).filter((plugin) =>
+      plugin.status === "active" &&
+      (plugin.visibility === "public" || plugin.owner_id === state.user.id)
+    );
+    grid.replaceChildren();
+    if (!state.plugins.length) {
+      pluginEmpty("Todavía no hay complementos aprobados. Los complementos personalizados aparecerán después de registrarlos y pasar la revisión.");
+    } else {
+      state.plugins.forEach((plugin) => grid.append(buildPluginCard(plugin)));
+    }
+    if (status) status.textContent = "CATÁLOGO CONECTADO";
+    if (count) count.textContent = state.plugins.length + " COMPLEMENTOS";
+  }
+
+  $("#plugins-search")?.addEventListener("input", (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    $$(".plugin-card", $("#plugins-grid")).forEach((card) => {
+      card.hidden = !card.textContent.toLowerCase().includes(query);
+    });
+  });
 
   function updateSkillCount() {
     const count = $("#skill-count");
