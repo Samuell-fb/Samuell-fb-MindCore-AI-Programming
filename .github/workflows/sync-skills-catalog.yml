@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - "skills/**"
-      - ".github/workflows/sync-skills-catalog.yml"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Build Skills payload from catalog.json
         run: |
@@ -54,15 +53,14 @@ jobs:
 
       - name: Send catalog to Supabase
         env:
-          SYNC_URL: ${{ secrets.MINDCORE_SKILLS_SYNC_URL }}
           SYNC_SECRET: ${{ secrets.MINDCORE_SKILLS_SYNC_SECRET }}
         run: |
-          if [ -z "$SYNC_URL" ] || [ -z "$SYNC_SECRET" ]; then
-            echo "::error::Catalog sync requires MINDCORE_SKILLS_SYNC_URL and MINDCORE_SKILLS_SYNC_SECRET in GitHub Actions secrets."
+          if [ -z "$SYNC_SECRET" ]; then
+            echo "::error::Add MINDCORE_SKILLS_SYNC_SECRET to GitHub Actions secrets and set the identical value in Supabase Edge Function Secrets."
             exit 1
           fi
           curl --fail-with-body --silent --show-error \
-            --request POST "$SYNC_URL" \
+            --request POST "https://bgbbabwgmkkzpepymihe.supabase.co/functions/v1/skills-catalog-sync" \
             --header "Content-Type: application/json" \
             --header "x-mindcore-sync-secret: $SYNC_SECRET" \
             --data-binary @/tmp/mindcore-skills.json
