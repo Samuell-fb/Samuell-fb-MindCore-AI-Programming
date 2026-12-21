@@ -26,9 +26,10 @@
 ## Fase 3 · Multi-IA
 
 - [ ] Crear ai-gateway en Supabase Edge Functions.
-- [ ] Configurar secretos de Gemini, Groq y OpenRouter.
+- [ ] Configurar secretos de Gemini, Groq y OpenRouter (guía en `docs/API_KEYS.md`).
 - [ ] Crear adaptadores por proveedor y normalización de respuestas.
-- [ ] Implementar selector de modelo y enrutamiento automático.
+- [x] Crear catálogo y selector de modelos Gemini, Groq y OpenRouter.
+- [ ] Implementar enrutamiento real para los nueve modelos mediante `ai-gateway`.
 - [ ] Añadir cuotas, rate limiting, errores y límites de contexto.
 - [ ] Probar que los secretos no aparecen en el navegador ni en logs.
 
@@ -40,8 +41,9 @@
 - [ ] Implementar la interfaz de carga/descarga real y las URLs firmadas.
 - [ ] Generar URLs firmadas con expiración.
 - [ ] Implementar memoria consultable, editable y eliminable por el usuario.
-- [ ] Crear/importar Skills con formato SKILL.md.
-- [ ] Añadir biblioteca de Skills predefinidas y personalizadas.
+- [x] Crear/importar Skills con formato SKILL.md a la biblioteca personal de Supabase.
+- [x] Sincronizar Skills personalizadas de cada usuario desde `public.skills`.
+- [ ] Añadir carga de paquetes ZIP y complementos `assets/`, `references/` y `scripts/` al Storage privado.
 
 ## Fase 5 · Calidad y publicación
 
