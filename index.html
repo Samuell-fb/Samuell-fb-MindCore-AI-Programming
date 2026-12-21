@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d19">
-  <meta name="description" content="MindCore AI Programming, tu espacio de desarrollo asistido por inteligencia artificial.">
-  <title>MindCore AI Programming</title>
+  <meta name="description" content="MindCore AI Studio: programa, aprende y crea con herramientas de inteligencia artificial.">
+  <title>MindCore AI Studio</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230d1728'/%3E%3Cpath d='M12 42V22l10 12 10-12 10 12 10-12v20' fill='none' stroke='%2369e6ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
@@ -175,23 +175,43 @@
     </main>
   </div>
 
-  <dialog class="auth-dialog" id="auth-dialog">
+  <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
     <form method="dialog" class="dialog-close-row"><button class="icon-button" id="close-auth" aria-label="Cerrar">×</button></form>
-    <div class="dialog-logo">M</div><span class="section-kicker">CUENTA MINDCORE</span><h2 id="auth-title">Accede a tu espacio.</h2>
-    <p id="auth-description">Usa el correo de tu cuenta y tu contraseña. El número de usuario aparecerá cuando tu perfil esté disponible.</p>
-    <form id="account-form">
-      <label id="account-identifier-label" for="account-email">Número de usuario</label><input id="account-email" type="text" inputmode="numeric" autocomplete="username" placeholder="Ej. 10000001" required>
-      <label for="account-password">Contraseña</label><input id="account-password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
-      <div id="display-name-wrap" hidden><label for="account-display-name">Nombre para mostrar</label><input id="account-display-name" type="text" maxlength="60" autocomplete="nickname" placeholder="Tu nombre"></div>
+    <div class="auth-dialog-heading">
+      <div class="dialog-logo">M</div>
+      <div class="auth-heading-meta">
+        <span class="section-kicker">MINDCORE IDENTITY</span>
+        <span class="auth-security-pill"><i></i> ACCESO SEGURO</span>
+      </div>
+    </div>
+    <h2 id="auth-title">Accede a tu espacio.</h2>
+    <p id="auth-description">Inicia sesión con tu número de cuenta MindCore y tu contraseña.</p>
+    <form id="account-form" novalidate>
+      <div class="auth-field">
+        <label id="account-identifier-label" for="account-email">Número de cuenta o correo</label>
+        <input id="account-email" name="identifier" type="text" inputmode="text" autocomplete="username" placeholder="10000001 o tu@correo.com" required>
+      </div>
+      <div id="display-name-wrap" class="auth-field" hidden>
+        <label for="account-display-name">Nombre para mostrar <span>(opcional)</span></label>
+        <input id="account-display-name" name="displayName" type="text" maxlength="60" autocomplete="nickname" placeholder="¿Cómo te llamamos?">
+      </div>
+      <div class="auth-field">
+        <label for="account-password">Contraseña</label>
+        <input id="account-password" name="password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
+      </div>
+      <div id="account-password-confirm-wrap" class="auth-field" hidden>
+        <label for="account-password-confirm">Confirma tu contraseña</label>
+        <input id="account-password-confirm" name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" placeholder="Escríbela otra vez">
+      </div>
       <div id="turnstile-container" class="turnstile-slot"></div>
-      <p class="auth-help" id="auth-message">El registro requiere activar Cloudflare Turnstile en Supabase y añadir la Site Key en la configuración.</p>
-      <div class="dialog-status" id="auth-status"><span class="status-dot"></span><span>Supabase Auth preparado; CAPTCHA pendiente.</span></div>
-      <button class="primary-button full-width" id="auth-submit" type="submit">Iniciar sesión</button>
+      <p class="auth-help" id="auth-message" role="status" aria-live="polite">Tu número de cuenta se asigna automáticamente al crear tu perfil.</p>
+      <div class="dialog-status" id="auth-status" data-state="info"><span class="status-dot"></span><span id="auth-status-text">Conexión segura con Supabase.</span></div>
+      <button class="primary-button full-width auth-submit" id="auth-submit" type="submit">Entrar a MindCore</button>
     </form>
-    <button class="text-action auth-switch" id="auth-mode-toggle" type="button">¿Aún no tienes cuenta? Crear una</button>
+    <button class="text-action auth-switch" id="auth-mode-toggle" type="button">¿No tienes cuenta? Crear una gratis</button>
     <button class="text-action auth-switch" id="auth-forgot-password" type="button">¿Olvidaste tu contraseña?</button>
     <button class="secondary-button full-width" id="auth-signout" type="button" hidden>Cerrar sesión</button>
-    <p class="auth-help" id="account-number-note" hidden></p>
+    <p class="auth-account-note" id="account-number-note" hidden></p>
   </dialog>
   <dialog class="auth-dialog" id="skill-dialog">
     <form method="dialog" class="dialog-close-row"><button class="icon-button" aria-label="Cerrar">×</button></form>
