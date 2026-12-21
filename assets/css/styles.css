@@ -107,3 +107,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .page-content { padding: 16px 13px 25px; }.welcome-banner { min-height: 0; padding: 24px 20px; }.welcome-copy h1 { font-size: 27px; }.welcome-copy p { max-width: 100%; font-size: 10px; }.core-visual { position: absolute; right: -88px; top: 20px; width: 180px; opacity: .25; transform: scale(.8); }.welcome-tags { gap: 5px; }.welcome-tags span { font-size: 8px; }.workspace-heading { margin-top: 22px; }.workspace-heading h2 { font-size: 15px; }.date-label { display: none; }.right-rail { grid-template-columns: 1fr; }.chat-panel { min-height: 540px; }.prompt-grid { margin-left: 0; }.chat-log { padding: 13px; }.composer { margin-right: 9px; margin-left: 9px; }.composer-hint { display: none; }.app-footer { gap: 10px; padding: 13px; font-size: 7px; }.page-title-row { align-items: flex-start; flex-direction: column; }.page-title-row h1 { font-size: 25px; }.skills-grid { grid-template-columns: 1fr; }.skills-toolbar { align-items: flex-start; flex-direction: column; }.memory-grid { grid-template-columns: 1fr; }.memory-hero { align-items: flex-start; padding: 17px; }.memory-hero-visual { width: 48px; height: 48px; font-size: 23px; }.memory-hero h2 { font-size: 16px; }
 }
 @media (max-width: 420px) { .prompt-grid { grid-template-columns: 1fr; }.prompt-card { min-height: 65px; }.welcome-copy h1 { font-size: 24px; }.welcome-tags span:nth-child(3) { display: none; }.panel-heading { padding-right: 12px; padding-left: 12px; }.app-footer > span:last-child { display: none; } }
+/* MindCore: personal Skills and verified model catalog */
+.skills-toolbar-actions { display: flex; align-items: center; gap: 12px; }
+.model-catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.model-unavailable { opacity: .62; border-style: dashed; }
+.model-unavailable .model-state { color: #d4af7d; }
+.skill-dialog, .auth-dialog { max-height: min(88vh, 820px); overflow-y: auto; }
+.auth-dialog form:not(.dialog-close-row) { margin: 0; }
+.auth-dialog textarea { width: 100%; min-height: 145px; padding: 10px; resize: vertical; border: 1px solid var(--line); border-radius: 7px; color: #d5e2f2; background: rgba(255,255,255,.03); font: 10px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; }
+.auth-help { margin: 10px 0 0 !important; color: #8296b3 !important; font-size: 9px !important; line-height: 1.6 !important; }
+.auth-switch { display: block; margin: 14px auto 0; }
+.turnstile-slot { display: flex; justify-content: flex-start; margin-top: 12px; }
+.skill-preview { max-height: 55vh; overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 8px; color: #c0d0e5; background: rgba(0,0,0,.2); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 10px; line-height: 1.65; }
+.personal-skill-card { border-color: rgba(165,138,255,.25); }
+.skills-toolbar-actions .secondary-button { white-space: nowrap; }
+@media (max-width: 980px) {
+  .model-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .skills-toolbar-actions { width: 100%; justify-content: space-between; }
+  .model-catalog-grid { grid-template-columns: 1fr; }
+}
