@@ -30,7 +30,7 @@ Las claves se configuran en Supabase Edge Function Secrets. Nunca se publican en
 El gateway actualmente acepta mensajes de texto. Los adjuntos e imágenes/PDFs aún no se transmiten al proveedor.
 
 ## Skills
-Las Skills son instrucciones Markdown. El usuario puede importar un `SKILL.md` y guardarlo como registro privado. Las Skills integradas se describen en `skills/catalog.json` y se sincronizan desde GitHub Actions a Supabase. La función está desplegada; faltan los secretos para activar la sincronización.
+Las Skills son instrucciones Markdown. El usuario puede importar un `SKILL.md` y guardarlo como registro privado. Las Skills integradas se describen en `skills/catalog.json` y se sincronizan desde GitHub Actions a Supabase. La función está desplegada y las cuatro Skills integradas ya aparecen en la tabla de Supabase; el secreto compartido debe mantenerse para futuras sincronizaciones.
 
 ## Complementos
 Los complementos son integraciones con permisos, scopes y conectores propios. Se mantienen separados de las Skills y los modelos. La vista y el formulario ya existen. La migración `0003_plugin_catalog.sql` está aplicada en Supabase; `public.plugins` tiene RLS y los permisos anónimos fueron revocados. Los registros personalizados permanecen privados y pendientes.
