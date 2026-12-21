@@ -14,7 +14,7 @@ El repositorio es público porque GitHub Pages desde un repositorio privado requ
 
 ## Despliegue automático
 
-El workflow `.github/workflows/pages.yml` publica la web mediante GitHub Actions. Los cambios al frontend pueden activar una nueva publicación.
+El workflow `.github/workflows/pages.yml` publica la web mediante GitHub Actions. Los cambios al frontend pueden activar una nueva publicación. Usa versiones actuales de las acciones compatibles con Node.js 24, valida los archivos críticos y publica un fallback para rutas profundas.
 
 GitHub Pages sirve la interfaz estática; Supabase aloja Auth, la base de datos, Storage y Edge Functions. Los despliegues del frontend y del backend son independientes.
 
