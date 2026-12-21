@@ -12,12 +12,12 @@ https://mincoreaistudio.netlify.app/
 Edge Functions activas:
 - `ai-gateway` (JWT requerido): valida sesión Supabase y envía el prompt al proveedor seleccionado.
 - `skills-catalog-sync` (secreto propio): recibe el manifiesto de GitHub Actions y sincroniza Skills integradas.
-- `login-by-number` (pre-login): resuelve un número de usuario en el servidor, valida la contraseña con Supabase Auth y devuelve una sesión sin revelar el correo.
+- `login-by-number` (pre-login): permite iniciar sesión con el número de cuenta o, para el primer acceso tras confirmar el correo, con la dirección de registro. Resuelve los números en el servidor y nunca devuelve datos privados del directorio.
 
 ## Cuentas y números
-El usuario se registra con correo y contraseña. Un trigger crea su perfil y asigna un número único. Para iniciar sesión, la web llama a `login-by-number` con número, contraseña y token CAPTCHA. El directorio de identidad se consulta exclusivamente en el servidor y el correo nunca se devuelve al navegador.
+El usuario se registra con correo y contraseña; no necesita inventar ni escribir un número de cuenta. Un trigger crea su perfil y asigna el número automáticamente. Si Supabase requiere confirmar el correo y todavía no existe una sesión, el primer acceso puede hacerse con el correo. Después de entrar, MindCore muestra el número asignado y permite usarlo en futuros inicios de sesión.
 
-El correo sigue siendo necesario para confirmación y recuperación. Los números de usuario no son secretos ni sustituyen la contraseña.
+La web envía el identificador, la contraseña y el token CAPTCHA a `login-by-number`. El directorio de identidad se consulta exclusivamente en el servidor; el correo nunca se devuelve al navegador como resultado de una búsqueda por número. Los números de cuenta no sustituyen la contraseña.
 
 ## IA
 Se recomienda una clave por proveedor:
