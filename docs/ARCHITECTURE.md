@@ -1,13 +1,13 @@
 # Arquitectura de MindCore AI Programming
 
 ## Componentes
-- Frontend HTML5/CSS/JavaScript, servido por GitHub Pages.
+- Frontend HTML5/CSS/JavaScript, servido por Netlify.
 - Supabase Auth, PostgreSQL, Storage y Edge Functions.
 - Proveedores IA: Google AI Studio, Groq y OpenRouter.
 
 ## Estado desplegado
 Página pública:
-https://samuell-fb.github.io/Samuell-fb-MindCore-AI-Programming/
+https://mincoreaistudio.netlify.app/
 
 Edge Functions activas:
 - `ai-gateway` (JWT requerido): valida sesión Supabase y envía el prompt al proveedor seleccionado.
