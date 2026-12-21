@@ -1,59 +1,44 @@
-# Configuración de API keys y secretos
+# Configuración de API keys de MindCore
 
-Las claves de proveedores se guardan en **Supabase → Edge Functions → Secrets**, nunca en GitHub ni en `assets/js/config.js`.
+Las claves secretas de proveedores se guardan en **Supabase → Edge Functions → Secrets**. No las pegues en este chat y no las guardes en GitHub, HTML, CSS o JavaScript del navegador.
 
-## 1. Claves de los modelos de IA
+## Secretos que necesita el enrutador de IA
 
-En el Dashboard de Supabase abre el proyecto MindCore AI Programming, entra en **Edge Functions → Secrets** y agrega:
+Abre el panel de secretos de tu proyecto MindCore:
+
+https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/functions/secrets
+
+Agrega estos tres valores con el nombre exacto que aparece en la primera columna:
 
 | Nombre del secreto | Proveedor | Dónde obtenerlo |
-| --- | --- | --- |
-| `GEMINI_API_KEY` | Google AI Studio | En la sección API keys de Google AI Studio |
-| `GROQ_API_KEY` | Groq | En la sección API Keys de GroqCloud |
+|---|---|---|
+| `GEMINI_API_KEY` | Google AI Studio / Gemini API | https://aistudio.google.com/apikey |
+| `GROQ_API_KEY` | Groq | https://console.groq.com/keys |
+| `OPENROUTER_API_KEY` | OpenRouter | https://openrouter.ai/settings/keys |
 
-La función `ai-gateway` lee estos secretos en el servidor. No copies los valores en un archivo del repositorio ni los pegues en el código del navegador.
+Cada clave se pega directamente en Supabase como un secreto independiente. Las Edge Functions podrán leerlas mediante `Deno.env.get("GEMINI_API_KEY")`, `Deno.env.get("GROQ_API_KEY")` y `Deno.env.get("OPENROUTER_API_KEY")`.
 
-## 2. Secretos para sincronizar Skills desde GitHub
+## CAPTCHA de Cloudflare Turnstile
 
-Cuando `skills-catalog-sync` esté desplegada, configura un secreto propio llamado:
+Turnstile utiliza dos claves distintas:
 
-- `MINDCORE_SKILLS_SYNC_SECRET`: el mismo valor secreto en Supabase y en GitHub Actions.
+- **Site Key:** pública. Se añade a `assets/js/config.js`, en la propiedad `turnstileSiteKey`.
+- **Secret Key:** privada. Se configura directamente en Supabase, en Authentication → Bot and Abuse Protection → CAPTCHA, eligiendo Cloudflare Turnstile.
 
-En Supabase se agrega en **Edge Functions → Secrets**. En GitHub entra a **Settings → Secrets and variables → Actions → New repository secret** y crea el secreto con exactamente el mismo nombre.
+Panel de protección Auth:
 
-También agrega en GitHub Actions la dirección de la función como variable o secreto llamado:
+https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/auth/protection
 
-`MINDCORE_SKILLS_SYNC_URL=https://bgbbabwgmkkzpepymihe.supabase.co/functions/v1/skills-catalog-sync`
+El registro de cuentas está bloqueado en la web hasta que se configure Turnstile. La Site Key puede estar en la configuración pública; la Secret Key nunca debe estar en el frontend.
 
-No uses la clave de Gemini o Groq como secreto de sincronización. Son credenciales distintas.
+## Claves públicas y privadas de Supabase
 
-## 3. Cloudflare Turnstile para Auth
+La clave `sb_publishable_...` que ya está en `assets/js/config.js` está diseñada para uso público, siempre con RLS habilitado y políticas correctas. Una clave `sb_secret_...` o `service_role` tiene permisos elevados y debe quedarse exclusivamente en el servidor.
 
-Al crear el widget de Turnstile obtendrás dos valores distintos:
+## Estado real actual
 
-- **Site Key**: valor público del widget. Va en `assets/js/config.js`, propiedad `turnstileSiteKey`.
-- **Secret Key**: se configura en Supabase, dentro de **Authentication → Bot and Abuse Protection → CAPTCHA**. Nunca se sube a GitHub ni al navegador.
-
-El formulario de registro seguirá bloqueado hasta que exista el widget y Supabase tenga habilitada la validación CAPTCHA.
-
-## 4. Qué claves pueden estar en cada sitio
-
-| Dato | Ubicación correcta |
-| --- | --- |
-| Supabase URL | `assets/js/config.js` |
-| Supabase Publishable Key (`sb_publishable_...`) | `assets/js/config.js`, con RLS activo |
-| Gemini API Key | Supabase Edge Function Secrets |
-| Groq API Key | Supabase Edge Function Secrets |
-| Turnstile Site Key | `assets/js/config.js` |
-| Turnstile Secret Key | Supabase Auth CAPTCHA settings |
-| `MINDCORE_SKILLS_SYNC_SECRET` | Supabase Edge Function Secrets y GitHub Actions Secrets |
-| Supabase Secret Key / service_role | Solo servidor. Nunca GitHub, navegador ni HTML |
-
-## 5. Estado de las funciones
-
-- `ai-gateway`: el código está en GitHub, pero no está desplegada.
-- `skills-catalog-sync`: el código está en GitHub, pero no está desplegada.
-- Las API keys de Gemini y Groq todavía no están configuradas.
-- `aiGatewayEnabled` permanece en `false` hasta que la función esté desplegada y probada.
-
-El uso gratuito, las cuotas, los límites y las condiciones dependen del proveedor y del modelo. Una API key no garantiza uso ilimitado ni gratuito.
+- La URL de Supabase y su clave publicable ya están configuradas en el frontend.
+- **GEMINI_API_KEY, GROQ_API_KEY y OPENROUTER_API_KEY todavía no se han agregado.**
+- La función `ai-gateway` todavía no está desplegada.
+- Por eso, el selector muestra los modelos, pero el chat todavía no realiza llamadas reales a los proveedores.
+- No compartas ninguna clave secreta conmigo. Colócala directamente en el panel de secretos de Supabase.
