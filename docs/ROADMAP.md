@@ -39,8 +39,7 @@
 - [x] Manifiesto con cuatro Skills integradas.
 - [x] Edge Function `skills-catalog-sync` desplegada y activa.
 - [x] Workflow GitHub Actions de sincronización preparado.
-- [ ] Configurar `MINDCORE_SKILLS_SYNC_SECRET` en Supabase.
-- [ ] Configurar `MINDCORE_SKILLS_SYNC_URL` y `MINDCORE_SKILLS_SYNC_SECRET` en GitHub Actions.
+- [ ] Configurar el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions.
 - [ ] Ejecutar y verificar la sincronización de Skills integradas.
 - [ ] Implementar carga/descarga real de archivos y memoria persistente.
 
@@ -48,8 +47,7 @@
 
 - [x] Vista Complementos separada de Skills y modelos.
 - [x] Formulario para registrar metadatos de complementos propios.
-- [x] Migración SQL `0003_plugin_catalog.sql` preparada en GitHub.
-- [ ] Revisar y aprobar la migración antes de aplicarla en Supabase.
+- [x] Migración SQL `0003_plugin_catalog.sql` aplicada en Supabase; tabla con RLS y permisos limitados a usuarios autenticados.
 - [ ] Probar listado y registro de complementos con RLS.
 - [ ] Diseñar un proceso administrativo de aprobación y publicación.
 - [ ] Implementar adaptadores reales para integraciones aprobadas.
