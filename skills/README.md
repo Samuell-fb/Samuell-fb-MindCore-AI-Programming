@@ -1,36 +1,54 @@
-# Skills de MindCore
+# Skills y complementos de MindCore
 
-Este directorio es el punto de entrada para agregar Skills al catálogo de MindCore.
+MindCore organiza las Skills en dos grupos:
 
-## Agregar una Skill
+- **Catálogo predefinido:** instrucciones revisadas por el proyecto y visibles para las cuentas autenticadas.
+- **Biblioteca personal:** Skills creadas o importadas por cada usuario. Se almacenan como privadas y solo su propietario puede consultarlas.
 
-1. Copia `templates/SKILL.md`.
-2. Cambia el nombre, descripción e instrucciones.
-3. En la aplicación, inicia sesión y usa **Skills de IA → Importar SKILL.md**.
-4. MindCore valida el archivo y lo guarda en `public.skills` de Supabase como Skill personalizada privada.
-5. La aplicación vuelve a consultar Supabase y muestra la Skill en tu catálogo personal.
+## Agregar una Skill desde la web
 
-La tabla existente aplica RLS: una cuenta solo puede insertar, consultar, actualizar y borrar sus propias Skills. Las Skills predefinidas públicas se pueden consultar, pero las Skills importadas no se publican automáticamente para otras personas.
+1. Inicia sesión en MindCore.
+2. Abre **Skills de IA**.
+3. Pulsa **Crear Skill** o **Importar SKILL.md**.
+4. Escribe el nombre, la descripción y las instrucciones, o selecciona un archivo Markdown.
+5. MindCore envía esos campos a Supabase, tabla `public.skills`.
+6. El catálogo vuelve a consultar Supabase y muestra las Skills que RLS permite ver.
 
-## Formato
+Las Skills personales se guardan como `origin = custom`, `owner_id = auth.uid()` y `is_public = false`. No se publican automáticamente para todas las cuentas.
 
-Cada Skill debe tener un bloque YAML inicial simple:
+## Estructura de un paquete completo
 
-```md
----
-name: Mi Skill
-description: Qué tarea resuelve.
----
-
-# Instrucciones
-
-Describe el rol, el objetivo, el flujo de trabajo y las restricciones.
+```text
+mi-skill/
+├── SKILL.md                 # Obligatorio: nombre, descripción e instrucciones
+├── references/              # Documentación y guías complementarias
+├── assets/                  # Plantillas, imágenes y datos de ejemplo
+└── scripts/                 # Código fuente opcional, nunca autoejecutado
 ```
 
-El archivo se guarda como texto Markdown. MindCore no ejecuta scripts incluidos dentro de una Skill. No pongas contraseñas, tokens ni API keys en los archivos.
+La primera versión de MindCore guarda el contenido de `SKILL.md` en `public.skills.instructions_md`. La carga de paquetes ZIP y el almacenamiento de `references/`, `assets/` y `scripts/` en el bucket privado de Supabase todavía están pendientes.
 
-## Catálogo público y complementos
+## Formato de SKILL.md
 
-La tabla `public.skills` ya permite guardar Skills integradas y personales. Para publicar Skills de usuarios en un catálogo compartido hace falta un flujo separado de revisión y aprobación del servidor; no se publican automáticamente para evitar que instrucciones no revisadas lleguen a todas las cuentas.
+Usa el archivo `skills/templates/SKILL.md` como plantilla. El encabezado YAML inicial debe incluir:
 
-Los complementos externos (proveedores o conectores) son otra categoría. Se deben registrar como integraciones con permisos explícitos, no como Skills ni como código ejecutable importado.
+```yaml
+---
+name: Mi Skill
+description: Qué tarea ayuda a completar.
+---
+```
+
+Después describe objetivo, cuándo utilizarla, procedimiento, reglas y formato de salida.
+
+## Catálogo predefinido en Supabase
+
+Las Skills integradas usan `origin = builtin`, `owner_id = NULL` e `is_public = true`. Una migración SQL revisable carga las cuatro Skills iniciales desde el repositorio al catálogo. Esa migración debe aprobarse y aplicarse en Supabase para que el catálogo integrado se alimente desde la base de datos.
+
+## Seguridad
+
+- No incluyas contraseñas, tokens, API keys ni datos privados.
+- El contenido importado se considera no confiable y debe revisarse.
+- Los scripts y binarios no se ejecutan al importarse.
+- Publicar una Skill personal en el catálogo global requiere revisión y autorización por separado.
+- Los complementos externos o conectores son integraciones con permisos explícitos, no Skills ni código que deba ejecutarse automáticamente.
