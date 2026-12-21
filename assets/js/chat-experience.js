@@ -41,6 +41,7 @@
     if (mime.startsWith("audio/")) return "audio";
     if (mime.startsWith("video/")) return "video";
     if (mime === "application/pdf" || ext === "pdf") return "pdf";
+    if (["docx","pptx","xlsx","odt","ods","odp"].includes(ext)) return "document";
     if (ext === "zip" || mime.includes("zip") || mime.includes("compressed")) return "archive";
     if (ext === "html" || ext === "htm") return "html";
     if (textExt.has(ext) || mime.startsWith("text/") || mime.includes("json") || mime.includes("xml")) return "code";
@@ -62,6 +63,28 @@
       size += part.length;
     }
     return "[ZIP CONTENTS]\n" + names + "\n\n" + (snippets.length ? snippets.join("\n\n---\n\n") : "No text files found inside this archive.");
+  }
+  async function readOffice(file) {
+    if (!window.JSZip) return "[DOCUMENTO] Archivo de Office adjunto. No se pudo cargar el extractor de documentos.";
+    try {
+      const zip=await window.JSZip.loadAsync(await file.arrayBuffer(),{checkCRC32:false});
+      const names=Object.keys(zip.files);
+      const candidates=names.filter(name=>name==="word/document.xml"||name==="content.xml"||/^ppt\/slides\/slide\d+\.xml$/.test(name)||/^xl\/(sharedStrings|worksheets\/sheet\d+)\.xml$/.test(name)).sort();
+      const output=[];
+      let total=0;
+      for(const name of candidates){
+        if(total>=TEXT_LIMIT)break;
+        const fileEntry=zip.file(name);if(!fileEntry)continue;
+        const xml=await fileEntry.async("string");
+        const doc=new DOMParser().parseFromString(xml,"text/xml");
+        const text=(doc.documentElement?.textContent||"").replace(/\s+/g," ").trim();
+        const excerpt=text.slice(0,TEXT_LIMIT-total);
+        if(excerpt){output.push(name+"\n"+excerpt);total+=excerpt.length;}
+      }
+      return "[TEXTO EXTRAÍDO DE OFFICE: "+file.name+"]\n"+(output.join("\n\n")||"No se encontró texto extraíble.");
+    } catch {
+      return "[DOCUMENTO] No se pudo extraer el texto de este documento. El archivo original permanece disponible para descargar.";
+    }
   }
   async function readPdf(file) {
     if (!window.pdfjsLib) return "";
@@ -89,6 +112,7 @@
     const item = {id:id(),file,name:file.name,size:file.size,mimeType:mimeOf(file),kind,url:URL.createObjectURL(file),text:"",path:"",uploaded:false};
     if (kind === "archive") item.text = await readZip(file);
     if (kind === "pdf") item.text = await readPdf(file);
+    if (kind === "document") item.text = await readOffice(file);
     if ((kind === "code" || kind === "html") && file.size <= 400000) item.text = (await file.text()).slice(0,TEXT_LIMIT);
     return item;
   }
@@ -126,9 +150,9 @@
     const actions=document.createElement("div");actions.className="attachment-actions";
     const download=document.createElement("a");download.href=item.url;download.download=item.name;download.className="attachment-download";download.textContent="Descargar";
     actions.append(download);card.append(preview,copy,actions);
-    if (item.text && ["code","html","archive","pdf"].includes(item.kind)) {
+    if (item.text && ["code","html","archive","pdf","document"].includes(item.kind)) {
       const details=document.createElement("details");details.className="attachment-details";
-      const summary=document.createElement("summary");summary.textContent=item.kind==="archive"?"Ver archivos y texto extraído":item.kind==="pdf"?"Ver texto extraído":"Ver contenido del archivo";
+      const summary=document.createElement("summary");summary.textContent=item.kind==="archive"?"Ver archivos y texto extraído":item.kind==="pdf"?"Ver texto extraído":item.kind==="document"?"Ver texto del documento":"Ver contenido del archivo";
       const pre=document.createElement("pre");const code=document.createElement("code");code.textContent=item.text;pre.append(code);details.append(summary,pre);card.append(details);
     }
     if (item.kind==="html") {
