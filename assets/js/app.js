@@ -544,7 +544,7 @@
       if (sideName) sideName.textContent = display;
       if (sideMeta) sideMeta.textContent = number ? "Usuario #" + number : "Cuenta activa";
       if (topButton) topButton.textContent = "Mi cuenta";
-      $("#auth-switch").hidden = true;
+      $("#auth-mode-toggle").hidden = true;
       $("#auth-submit").hidden = true;
       $("#auth-signout").hidden = false;
       $("#account-email").value = state.user.email || "";
@@ -559,7 +559,7 @@
       if (sideName) sideName.textContent = "Invitado";
       if (sideMeta) sideMeta.textContent = "Inicia sesión";
       if (topButton) topButton.textContent = "Acceder";
-      $("#auth-switch").hidden = false;
+      $("#auth-mode-toggle").hidden = false;
       $("#auth-submit").hidden = false;
       $("#auth-signout").hidden = true;
       $("#account-email").disabled = false;
@@ -661,8 +661,6 @@
     });
   }
 
-  $("#auth-button")?.addEventListener("click", openAuth);
-  $("#top-auth-button")?.addEventListener("click", openAuth);
   $("#model-select").value = "auto";
   renderModels();
   updateSkillCount();
