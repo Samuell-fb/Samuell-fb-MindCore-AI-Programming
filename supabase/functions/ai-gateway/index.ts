@@ -296,7 +296,7 @@ Deno.serve(async(request:Request):Promise<Response>=>{
       const text=spec.provider==="gemini"
         ?await callGemini(spec,messages,loaded,key,fallback)
         :await callChatCompletions(spec.provider,spec,messages,loaded,key,fallback);
-      return reply({text,model:spec.model,provider:spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":"OpenRouter",fallback,fallbackReason:fallback?(failures[0]||"El modelo anterior no pudo responder."):"",attempts});
+      return reply({text,model:spec.model,provider:spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":"OpenRouter",fallback,fallbackReason:fallback?(failures[0]||(requested!=="auto"&&modelId!==requested?"El modelo seleccionado no admite este tipo de adjunto; se cambió a uno compatible.":"El modelo anterior no pudo responder.")):"",attempts});
     }catch(error){
       const message=error instanceof Error?error.message:"Error desconocido del proveedor";
       failures.push(spec.provider+" ("+spec.model+"): "+message);
