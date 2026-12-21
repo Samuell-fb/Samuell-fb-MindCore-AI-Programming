@@ -150,7 +150,8 @@ function candidateOrder(requested:string,messages:ChatMessage[],items:LoadedAtta
     return ["gemini-3.8-flash","gemini-4-hydrogen","gemini-3.5-flash-lite"];
   }
   if(requiresVision(items)){
-    return ["qwen/qwen3.8-27b","nvidia/nemotron-3.5-super-vl:free","gemini-3.8-flash","gemini-4-hydrogen"];
+    const imageCount=items.filter(item=>item.kind==="image").length;
+    return imageCount>3?["gemini-3.8-flash","gemini-4-hydrogen","nvidia/nemotron-3.5-super-vl:free","qwen/qwen3.8-27b"]:["qwen/qwen3.8-27b","nvidia/nemotron-3.5-super-vl:free","gemini-3.8-flash","gemini-4-hydrogen"];
   }
   const prompt=messages[messages.length-1]?.content.toLowerCase()||"";
   const complex=/arquitect|refactor|debug|depur|proyecto|multi.?archivo|seguridad|optimiza|analiza.*código|codebase/.test(prompt);
