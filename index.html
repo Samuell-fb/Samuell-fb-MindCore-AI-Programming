@@ -169,7 +169,7 @@
     <div class="dialog-logo">M</div><span class="section-kicker">CUENTA MINDCORE</span><h2 id="auth-title">Accede a tu espacio.</h2>
     <p id="auth-description">Usa el correo de tu cuenta y tu contraseña. El número de usuario aparecerá cuando tu perfil esté disponible.</p>
     <form id="account-form">
-      <label for="account-email">Correo electrónico</label><input id="account-email" type="email" autocomplete="email" placeholder="tu@correo.com" required>
+      <label id="account-identifier-label" for="account-email">Número de usuario</label><input id="account-email" type="text" inputmode="numeric" autocomplete="username" placeholder="Ej. 10000001" required>
       <label for="account-password">Contraseña</label><input id="account-password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres" required>
       <div id="display-name-wrap" hidden><label for="account-display-name">Nombre para mostrar</label><input id="account-display-name" type="text" maxlength="60" autocomplete="nickname" placeholder="Tu nombre"></div>
       <div id="turnstile-container" class="turnstile-slot"></div>
