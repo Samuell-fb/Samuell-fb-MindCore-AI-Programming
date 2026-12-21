@@ -40,8 +40,8 @@
 - [x] Manifiesto con cuatro Skills integradas.
 - [x] Edge Function `skills-catalog-sync` desplegada y activa.
 - [x] Workflow GitHub Actions de sincronización preparado.
-- [ ] Configurar el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions.
-- [ ] Ejecutar y verificar la sincronización de Skills integradas.
+- [x] Configurar el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions.
+- [x] Verificar cuatro Skills integradas sincronizadas en Supabase.
 - [ ] Implementar carga/descarga real de archivos y memoria persistente.
 
 ## Fase 5 · Catálogo independiente de complementos
