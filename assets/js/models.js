@@ -1,5 +1,16 @@
-/* Verified provider model IDs. "verified" means the API model ID was checked, not that the provider key is configured. */
+/* MindCore provider catalog. IDs are provider API identifiers, not display aliases. */
 window.MINDCORE_MODELS = Object.freeze([
+  {
+    key: "gemini-4-hydrogen",
+    name: "Gemini 4 Hydrogen",
+    provider: "Google AI Studio",
+    providerKey: "gemini",
+    apiModelId: "gemini-4-hydrogen",
+    status: "verified",
+    description: "Modelo Gemini que ya fue probado por el propietario del proyecto.",
+    useCase: "Programación y uso general",
+    contextLabel: "Según la ficha del proveedor"
+  },
   {
     key: "gemini-3.8-flash",
     name: "Gemini 3.8 Flash",
@@ -7,9 +18,9 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "gemini",
     apiModelId: "gemini-3.8-flash",
     status: "verified",
-    description: "Modelo Flash actual para ingeniería de software, agentes y tareas generales.",
+    description: "Modelo Flash para ingeniería de software, agentes y tareas generales.",
     useCase: "Programación, agentes y tareas generales",
-    contextLabel: "Según la ficha vigente de Google"
+    contextLabel: "Según la ficha del proveedor"
   },
   {
     key: "gemini-3.5-flash-lite",
@@ -20,7 +31,7 @@ window.MINDCORE_MODELS = Object.freeze([
     status: "verified",
     description: "Opción ligera para respuestas rápidas y cargas de trabajo de alto volumen.",
     useCase: "Velocidad y eficiencia",
-    contextLabel: "Según la ficha vigente de Google"
+    contextLabel: "Según la ficha del proveedor"
   },
   {
     key: "gpt-oss-20b",
@@ -40,9 +51,10 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "groq",
     apiModelId: "qwen/qwen3.8-27b",
     status: "verified",
-    description: "Modelo de 27B para programación y razonamiento general.",
+    description: "Modelo multimodal de 27B para programación, razonamiento y análisis visual.",
     useCase: "Programación y razonamiento",
-    contextLabel: "131,072 tokens"
+    contextLabel: "131,072 tokens",
+    modalities: ["text", "image"]
   },
   {
     key: "gpt-oss-120b",
@@ -51,7 +63,7 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "groq",
     apiModelId: "openai/gpt-oss-120b",
     status: "verified",
-    description: "Modelo abierto de razonamiento de 120B para solicitudes más complejas.",
+    description: "Modelo abierto de razonamiento de 120B para solicitudes complejas.",
     useCase: "Programación compleja y análisis",
     contextLabel: "131,072 tokens"
   },
@@ -62,7 +74,7 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "openrouter",
     apiModelId: "z-ai/glm-5.3:free",
     status: "verified",
-    description: "Modelo de razonamiento de Z.ai enfocado en ingeniería de software compleja y agentes de larga duración.",
+    description: "Razonamiento orientado a ingeniería de software compleja y agentes de larga duración.",
     useCase: "Programación compleja y agentes",
     contextLabel: "1,048,576 tokens",
     priceLabel: "Gratis con límites"
@@ -74,7 +86,7 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "openrouter",
     apiModelId: "nvidia/nemotron-3-ultra-550b-a55b:free",
     status: "verified",
-    description: "Modelo de razonamiento y orquestación para planificación, análisis y flujos de agentes.",
+    description: "Razonamiento y orquestación para planificación, análisis y flujos de agentes.",
     useCase: "Razonamiento profundo y análisis",
     contextLabel: "1,048,576 tokens",
     priceLabel: "Gratis con límites"
@@ -86,21 +98,22 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "openrouter",
     apiModelId: "nvidia/nemotron-3.5-super-vl:free",
     status: "verified",
-    description: "Modelo multimodal que acepta texto, imágenes, documentos, capturas y video.",
+    description: "Modelo multimodal que admite texto, imágenes, documentos, capturas y video.",
     useCase: "Imágenes, PDFs y capturas",
     contextLabel: "1,048,576 tokens",
     priceLabel: "Gratis con límites",
     modalities: ["text", "image", "video", "document"]
   },
   {
-    key: "gemini-4-hydrogen",
-    name: "Gemini 4 Hydrogen",
-    provider: "Google AI Studio",
-    providerKey: "gemini",
-    apiModelId: null,
-    status: "needs-verification",
-    description: "Nombre solicitado. No encontré una entrada oficial que confirme el identificador gemini-4-hydrogen; permanece desactivado hasta validarlo.",
-    useCase: "Pendiente de verificar",
-    contextLabel: "No verificado"
+    key: "deepseek-v4-flash-free",
+    name: "DeepSeek V4 Flash",
+    provider: "OpenRouter · Free",
+    providerKey: "openrouter",
+    apiModelId: "deepseek/deepseek-v4-flash:free",
+    status: "verified",
+    description: "Modelo eficiente para programación, razonamiento y tareas de agentes.",
+    useCase: "Programación y respuestas rápidas",
+    contextLabel: "1,048,576 tokens",
+    priceLabel: "Gratis con límites"
   }
 ]);
