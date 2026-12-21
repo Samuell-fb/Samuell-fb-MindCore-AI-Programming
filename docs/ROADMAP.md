@@ -5,7 +5,7 @@
 - [x] Interfaz responsive con chat, Skills, archivos, memoria, modelos y complementos.
 - [x] Catálogo de modelos multi-proveedor.
 - [x] Formularios de registro y acceso con UI Turnstile preparada.
-- [x] Publicación en Netlify con HTTPS.
+- [x] Configuración estática de Netlify preparada mediante `netlify.toml`.
 - [x] URL oficial indicada: https://mincoreaistudio.netlify.app/.
 - [ ] Despublicar la implementación existente de GitHub Pages desde Settings → Pages.
 
