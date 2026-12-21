@@ -4,64 +4,85 @@ Plataforma web de programación asistida por IA, con arquitectura multi-proveedo
 
 ## Estado actual
 
-**Fase 1: interfaz inicial publicada. Fase 2: esquema base aplicado.** La interfaz HTML5/CSS/JavaScript es responsive. El esquema de Supabase incluye perfiles con número de usuario, conversaciones, mensajes, memoria, metadatos de archivos y Skills. El chat aún no llama a modelos y la interfaz todavía no guarda conversaciones ni sube archivos.
+La interfaz HTML5/CSS/JavaScript está en el repositorio y es responsive. Supabase ya tiene el esquema base, políticas RLS y el bucket privado de archivos.
 
-- Repositorio: privado.
-- Backend: Supabase (proyecto activo; esquema inicial aplicado).
-- Interfaz: HTML5, CSS y JavaScript sin framework.
-- Modelos previstos: Gemini, Groq y OpenRouter.
-- Skills: predefinidas y personalizadas.
-- Idioma inicial: español.
+**Implementado en el repositorio:**
+- Interfaz web responsive: chat, Skills, archivos, memoria y catálogo de modelos.
+- UI de cuenta por correo y contraseña con Supabase Auth.
+- Importación de archivos `SKILL.md` y guardado de Skills personales en `public.skills`.
+- Catálogo de cuatro Skills integradas en `skills/catalog.json`.
+- Workflow de GitHub Actions que puede enviar las Skills del repositorio a Supabase cuando se configuren la función y sus secretos.
+- Catálogo de modelos de Gemini y Groq con IDs de API documentados.
+- Código fuente de las Edge Functions `ai-gateway` y `skills-catalog-sync`.
+- Workflow de GitHub Pages que prepara únicamente el frontend para publicar.
 
-## Ejecutar la interfaz
+**Todavía pendiente de activar o completar:**
+- Desplegar las Edge Functions de Supabase y configurar sus secretos.
+- Añadir la Site Key de Turnstile y activar CAPTCHA en Supabase Auth.
+- Probar registro, inicio de sesión y recuperación de cuenta.
+- Implementar inicio de sesión por número de usuario. Actualmente el número se muestra después de iniciar sesión con correo.
+- Añadir límites de uso y rate limiting al enrutador de IA.
+- Implementar carga y descarga real de archivos y memoria persistente.
+- Activar GitHub Pages y verificar la URL final.
 
-Abre **index.html** con un servidor estático local. También puedes desplegar el contenido en un hosting estático compatible. La comprobación de Supabase necesita conexión a internet.
+## Modelos configurados en el catálogo
+
+| Modelo | Proveedor | ID enviado a la API |
+| --- | --- | --- |
+| Gemini 3.8 Flash | Google AI Studio | `gemini-3.8-flash` |
+| Gemini 3.5 Flash-Lite | Google AI Studio | `gemini-3.5-flash-lite` |
+| GPT OSS 20B | Groq | `openai/gpt-oss-20b` |
+| GPT OSS 120B | Groq | `openai/gpt-oss-120b` |
+| Qwen 3.8 27B | Groq | `qwen/qwen3.8-27b` |
+| Gemini 4 Hydrogen | Google AI Studio | Pendiente de confirmar el ID oficial |
+
+El selector mantiene desactivados los modelos sin un identificador de API verificado.
 
 ## Estructura
 
-~~~text
+```text
 /
 ├── index.html
 ├── assets/
 │   ├── css/styles.css
 │   └── js/
 │       ├── config.js
+│       ├── models.js
 │       └── app.js
 ├── docs/
+│   ├── API_KEYS.md
 │   ├── ARCHITECTURE.md
+│   ├── PUBLISHING.md
 │   └── ROADMAP.md
 ├── skills/
-│   └── frontend-builder/SKILL.md
+│   ├── catalog.json
+│   ├── README.md
+│   ├── templates/SKILL.md
+│   ├── frontend-builder/SKILL.md
+│   ├── code-reviewer/SKILL.md
+│   ├── database-planner/SKILL.md
+│   └── programming-tutor/SKILL.md
 └── supabase/
-    └── migrations/0001_core_schema.sql
-~~~
+    ├── migrations/
+    └── functions/
+        ├── ai-gateway/index.ts
+        └── skills-catalog-sync/index.ts
+```
 
-## Seguridad importante
+## Skills y catálogo
 
-- La clave sb_publishable incluida en el frontend es una clave publicable de Supabase. No concede permisos por sí sola: la seguridad depende de RLS y de las políticas de Storage.
-- Nunca pongas claves secretas de proveedores de IA, service_role o claves sb_secret en assets/js/config.js.
-- Los proveedores de IA se invocarán mediante Supabase Edge Functions.
-- El bucket privado `user-files` está creado con políticas por carpeta de usuario; la carga real desde la interfaz aún está pendiente.
-- La migración `0001_core_schema.sql` se aplicó en el proyecto remoto el 21 de diciembre de 2026.
-- RLS está habilitado en `private.account_directory`; su política de lectura permite el rol `service_role`.
-- CAPTCHA requiere crear un sitio de Cloudflare Turnstile y configurar su clave secreta en Supabase.
+Consulta [skills/README.md](skills/README.md). Para agregar una Skill al catálogo integrado, crea una carpeta dentro de `skills/`, añade su `SKILL.md` y registra sus metadatos y ruta en `skills/catalog.json`.
 
-## Revisión de seguridad pendiente
+El workflow `.github/workflows/sync-skills-catalog.yml` lee el manifiesto y envía el contenido a `skills-catalog-sync`. Cuando la función esté desplegada y los secretos configurados, Supabase lo guardará como Skill integrada pública. Las Skills importadas desde la aplicación son privadas de la cuenta y no se publican automáticamente.
 
-El auditor de Supabase todavía señala la función preexistente `public.rls_auto_enable()` como `SECURITY DEFINER` ejecutable por `anon` y `authenticated`. Debe revisarse por separado antes de publicar funciones adicionales.
+Las Skills son instrucciones Markdown, no plugins ejecutables. Los complementos e integraciones externas necesitan permisos y conectores propios.
 
-## Catálogo de modelos y Skills
+## Configurar claves y publicar
 
-El catálogo de modelos está definido en `assets/js/models.js`; consulta `docs/MODEL_CATALOG.md` para los IDs verificados y los usos. La selección no significa que la inferencia esté conectada: falta desplegar `ai-gateway` y configurar los secretos.
+- Sigue [docs/API_KEYS.md](docs/API_KEYS.md) para configurar Gemini, Groq y Turnstile en los lugares correctos.
+- Sigue [docs/PUBLISHING.md](docs/PUBLISHING.md) para activar GitHub Pages sin cambiar la privacidad del repositorio principal.
+- Nunca pongas claves secretas, `service_role` o `sb_secret` en el frontend ni en Git.
 
-La creación e importación de Skills personales ya guarda el texto de `SKILL.md` en `public.skills` y consulta los registros del usuario autenticado, respetando RLS. La guía de paquetes está en `skills/README.md`. La primera versión guarda el Markdown; los archivos complementarios y paquetes ZIP aún están pendientes.
+## Seguridad pendiente
 
-Las claves API privadas se guardan exclusivamente en Supabase Edge Function Secrets. Revisa `docs/API_KEYS.md`; no las pegues en GitHub ni en el chat.
-
-## Siguientes pasos
-
-Consulta docs/ROADMAP.md y docs/ARCHITECTURE.md. Antes de publicar el sitio, conecta el hosting privado y completa las comprobaciones de seguridad y Turnstile.
-
-## Skills
-
-Las Skills siguen el formato abierto basado en carpetas con SKILL.md. Consulta skills/frontend-builder/SKILL.md como ejemplo inicial.
+El auditor de Supabase sigue señalando la función preexistente `public.rls_auto_enable()` como `SECURITY DEFINER` ejecutable por `anon` y `authenticated`. Debe revisarse por separado antes de considerar el backend listo para producción.
