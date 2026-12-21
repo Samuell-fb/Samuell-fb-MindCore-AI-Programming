@@ -16,7 +16,7 @@ El repositorio es público para permitir GitHub Pages en el plan actual. No se d
 - Registro por correo y contraseña preparado; login numérico implementado en frontend y función, pendiente de activar Turnstile.
 - Cuatro Skills integradas en GitHub y formulario de importación/guardado privado en Supabase.
 - Catálogo independiente de modelos Gemini, Groq y OpenRouter.
-- Apartado Complementos separado de Skills y modelos; migración de tabla pendiente de revisión/aprobación.
+- Apartado Complementos separado de Skills y modelos; tabla independiente creada en Supabase con RLS y acceso solo para cuentas autenticadas.
 
 ## Modelos
 
@@ -50,15 +50,15 @@ Consulta [skills/README.md](skills/README.md). Agrega Skills mediante `SKILL.md`
 
 ## Complementos
 
-El catálogo independiente está documentado en [plugins/README.md](plugins/README.md). La vista y formulario están preparados. La migración `supabase/migrations/0003_plugin_catalog.sql` se encuentra en GitHub para revisión y todavía no ha sido aplicada en la base de datos.
+El catálogo independiente está documentado en [plugins/README.md](plugins/README.md). La vista y el formulario están conectados a `public.plugins`, creada en Supabase con RLS. Los registros personales se guardan como privados y pendientes de revisión.
 
 ## Pendientes de configuración
 
 1. Guardar Site Key de Turnstile en `assets/js/config.js`.
 2. Configurar Secret Key de Turnstile en Supabase Authentication → Bot and Abuse Protection.
 3. Agregar las tres API keys de proveedores en Supabase Edge Function Secrets.
-4. Agregar `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y los secretos `MINDCORE_SKILLS_SYNC_URL` y `MINDCORE_SKILLS_SYNC_SECRET` en GitHub Actions.
-5. Revisar y aprobar la migración `0003_plugin_catalog.sql` antes de aplicarla.
+4. Agregar el mismo `MINDCORE_SKILLS_SYNC_SECRET` en Supabase y GitHub Actions para sincronizar las cuatro Skills integradas.
+5. Probar el registro y listado del catálogo de complementos con una cuenta autenticada.
 
 El AI gateway recibe actualmente texto. El flujo de carga de archivos e imágenes/PDFs todavía debe conectarse para aprovechar la entrada multimodal de Nemotron Super VL.
 
