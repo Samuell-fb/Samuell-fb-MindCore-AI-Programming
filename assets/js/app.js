@@ -1,10 +1,30 @@
 (() => {
   "use strict";
+
   const config = window.MINDCORE_CONFIG || {};
-  const state = { files: [], view: "workspace", toastTimer: null };
+  const modelCatalog = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
+  const state = {
+    files: [],
+    view: "workspace",
+    toastTimer: null,
+    supabase: null,
+    user: null,
+    authMode: "login",
+    captchaToken: "",
+    turnstileWidgetId: null,
+    selectedModel: "auto",
+    personalSkills: []
+  };
+
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
-  const viewNames = { workspace: "Espacio de trabajo", skills: "Skills de IA", files: "Mis archivos", memory: "Memoria", models: "Modelos de IA" };
+  const viewNames = {
+    workspace: "Espacio de trabajo",
+    skills: "Skills de IA",
+    files: "Mis archivos",
+    memory: "Memoria",
+    models: "Modelos de IA"
+  };
 
   function toast(message) {
     const element = $("#toast");
@@ -12,7 +32,7 @@
     element.textContent = message;
     element.classList.add("visible");
     window.clearTimeout(state.toastTimer);
-    state.toastTimer = window.setTimeout(() => element.classList.remove("visible"), 3000);
+    state.toastTimer = window.setTimeout(() => element.classList.remove("visible"), 3200);
   }
 
   function navigate(view) {
@@ -29,17 +49,15 @@
       panel.hidden = !active;
       panel.classList.toggle("active", active);
     });
-    $("#breadcrumb-current").textContent = viewNames[view];
-    $("#sidebar").classList.remove("sidebar-open");
+    const crumb = $("#breadcrumb-current");
+    if (crumb) crumb.textContent = viewNames[view];
+    $("#sidebar")?.classList.remove("sidebar-open");
+    if (view === "skills") loadPersonalSkills();
   }
+
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
-  $("#menu-button").addEventListener("click", () => $("#sidebar").classList.toggle("sidebar-open"));
-  $("#help-button").addEventListener("click", () => toast("La documentación inicial está en el README del repositorio."));
-  $("#create-skill").addEventListener("click", () => toast("El editor de Skills personalizadas se habilitará en la fase 4."));
-  $("#clear-chat").addEventListener("click", () => {
-    $("#chat-log").replaceChildren();
-    toast("Vista de conversación reiniciada. No se había guardado información.");
-  });
+  $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
+  $("#help-button")?.addEventListener("click", () => toast("Consulta README.md y docs/ para ver la arquitectura y la configuración."));
 
   function formatBytes(bytes) {
     if (!Number.isFinite(bytes) || bytes < 0) return "Tamaño desconocido";
@@ -50,6 +68,7 @@
 
   function renderAttachmentTray() {
     const tray = $("#file-tray");
+    if (!tray) return;
     tray.replaceChildren();
     tray.hidden = state.files.length === 0;
     state.files.forEach((file, index) => {
@@ -77,36 +96,49 @@
     state.files.push(...incoming);
     renderAttachmentTray();
     renderFileList();
-    toast(incoming.length + " archivo(s) añadido(s) a la vista previa local.");
+    toast(incoming.length + " archivo(s) añadido(s) a la vista previa local. Todavía no se han subido.");
   }
-  $("#attach-button").addEventListener("click", () => $("#file-picker").click());
-  $("#file-picker").addEventListener("change", (event) => { addFiles(event.target.files); event.target.value = ""; });
-  $("#files-add-button").addEventListener("click", () => $("#files-picker").click());
-  $("#files-browse-button").addEventListener("click", () => $("#files-picker").click());
-  $("#files-picker").addEventListener("change", (event) => { addFiles(event.target.files); event.target.value = ""; });
+
+  $("#attach-button")?.addEventListener("click", () => $("#file-picker")?.click());
+  $("#file-picker")?.addEventListener("change", (event) => {
+    addFiles(event.target.files);
+    event.target.value = "";
+  });
+  $("#files-add-button")?.addEventListener("click", () => $("#files-picker")?.click());
+  $("#files-browse-button")?.addEventListener("click", () => $("#files-picker")?.click());
+  $("#files-picker")?.addEventListener("change", (event) => {
+    addFiles(event.target.files);
+    event.target.value = "";
+  });
 
   const uploadZone = $("#upload-zone");
-  ["dragenter", "dragover"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    uploadZone.classList.add("dragging");
-  }));
-  ["dragleave", "drop"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
-    event.preventDefault();
-    uploadZone.classList.remove("dragging");
-  }));
-  uploadZone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
+  if (uploadZone) {
+    ["dragenter", "dragover"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      uploadZone.classList.add("dragging");
+    }));
+    ["dragleave", "drop"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
+      event.preventDefault();
+      uploadZone.classList.remove("dragging");
+    }));
+    uploadZone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
+  }
 
   function renderFileList() {
     const list = $("#file-list");
-    $("#file-count").textContent = state.files.length + (state.files.length === 1 ? " elemento" : " elementos");
+    const count = $("#file-count");
+    if (!list || !count) return;
+    count.textContent = state.files.length + (state.files.length === 1 ? " elemento" : " elementos");
     list.replaceChildren();
     if (!state.files.length) {
       const empty = document.createElement("div");
       empty.className = "empty-files";
       const symbol = document.createElement("span"); symbol.textContent = "▤";
       const title = document.createElement("strong"); title.textContent = "Aún no hay archivos";
-      const description = document.createElement("p"); description.textContent = "Los archivos que selecciones aparecerán aquí durante esta sesión.";
-      empty.append(symbol, title, description); list.append(empty); return;
+      const description = document.createElement("p"); description.textContent = "Los archivos seleccionados aparecerán aquí durante esta sesión.";
+      empty.append(symbol, title, description);
+      list.append(empty);
+      return;
     }
     state.files.forEach((file, index) => {
       const row = document.createElement("div"); row.className = "file-row";
@@ -116,28 +148,142 @@
       const detail = document.createElement("small"); detail.textContent = (file.type || "Tipo no especificado") + " · " + formatBytes(file.size);
       copy.append(name, detail);
       const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Quitar";
-      remove.addEventListener("click", () => { state.files.splice(index, 1); renderFileList(); renderAttachmentTray(); });
-      row.append(icon, copy, remove); list.append(row);
+      remove.addEventListener("click", () => {
+        state.files.splice(index, 1);
+        renderFileList();
+        renderAttachmentTray();
+      });
+      row.append(icon, copy, remove);
+      list.append(row);
     });
   }
 
-  function appendMessage(kind, text, attachments) {
-    const wrapper = document.createElement("div"); wrapper.className = "chat-message " + kind;
-    const bubble = document.createElement("div"); bubble.className = "message-bubble"; bubble.textContent = text;
-    if (attachments && attachments.length) bubble.textContent += "\n\nAdjuntos locales: " + attachments.map((file) => file.name).join(", ");
-    wrapper.append(bubble); $("#chat-log").append(wrapper);
+  function appendMessage(kind, message, attachments) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "chat-message " + kind;
+    const bubble = document.createElement("div");
+    bubble.className = "message-bubble";
+    bubble.textContent = message;
+    if (attachments && attachments.length) {
+      bubble.textContent += "\n\nAdjuntos locales: " + attachments.map((file) => file.name).join(", ");
+    }
+    wrapper.append(bubble);
+    $("#chat-log")?.append(wrapper);
     wrapper.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return wrapper;
   }
 
-  $("#composer-form").addEventListener("submit", (event) => {
+  function verifiedModels() {
+    return modelCatalog.filter((model) => model.status === "verified" && model.apiModelId);
+  }
+
+  function chosenModel() {
+    if (state.selectedModel === "auto") return verifiedModels()[0] || null;
+    return modelCatalog.find((model) => model.key === state.selectedModel && model.apiModelId) || null;
+  }
+
+  function renderModels() {
+    const select = $("#model-select");
+    const grid = $("#models-grid");
+    if (!select || !grid) return;
+
+    select.replaceChildren();
+    const auto = document.createElement("option");
+    auto.value = "auto";
+    auto.textContent = "Auto · Gemini 3.8 Flash";
+    select.append(auto);
+
+    modelCatalog.forEach((model) => {
+      const option = document.createElement("option");
+      option.value = model.key;
+      option.textContent = model.name + " · " + model.provider;
+      option.disabled = !model.apiModelId;
+      select.append(option);
+    });
+    select.value = state.selectedModel;
+
+    grid.replaceChildren();
+    modelCatalog.forEach((model) => {
+      const card = document.createElement("article");
+      card.className = "model-card";
+      const brand = document.createElement("div");
+      brand.className = "model-brand " + (model.providerKey === "gemini" ? "gemini-brand" : "groq-brand");
+      brand.textContent = model.providerKey === "gemini" ? "G" : "ϟ";
+      const copy = document.createElement("div");
+      copy.className = "model-card-copy";
+      const title = document.createElement("h3"); title.textContent = model.name;
+      const description = document.createElement("p"); description.textContent = model.description;
+      const status = document.createElement("span");
+      status.className = "model-state";
+      status.textContent = model.status === "verified" ? model.provider + " · ID verificado" : "Pendiente de verificar";
+      card.append(brand, copy);
+      copy.append(title, description, status);
+      if (!model.apiModelId) card.classList.add("model-unavailable");
+      grid.append(card);
+    });
+    const count = $("#model-count");
+    if (count) count.textContent = verifiedModels().length + " MODELOS VERIFICADOS";
+  }
+
+  $("#model-select")?.addEventListener("change", (event) => {
+    state.selectedModel = event.target.value;
+    const model = chosenModel();
+    const chip = $(".model-chip");
+    if (chip) chip.textContent = model ? model.name : "Sin modelo válido";
+    toast(model ? model.name + " seleccionado." : "Selecciona un modelo verificado.");
+  });
+
+  $("#clear-chat")?.addEventListener("click", () => {
+    const log = $("#chat-log");
+    if (log) log.replaceChildren();
+    toast("Vista de conversación reiniciada. El historial aún no se guarda.");
+  });
+
+  async function sendToAiGateway(message) {
+    if (!config.aiGatewayEnabled) {
+      return "El enrutador de IA todavía no está activado. El código de ai-gateway ya está en GitHub, pero falta configurar sus secretos y desplegar la función en Supabase.";
+    }
+    if (!state.supabase || !state.user) {
+      openAuth();
+      throw new Error("Inicia sesión antes de usar el asistente.");
+    }
+    const model = chosenModel();
+    if (!model) throw new Error("El modelo seleccionado todavía no tiene un ID API verificado.");
+    const { data, error } = await state.supabase.functions.invoke("ai-gateway", {
+      body: { model: model.apiModelId, messages: [{ role: "user", content: message }] }
+    });
+    if (error) throw new Error(error.message || "No se pudo contactar con ai-gateway.");
+    if (!data || typeof data.text !== "string") throw new Error(data?.error || "Respuesta no válida del proveedor.");
+    return data.text;
+  }
+
+  $("#composer-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const input = $("#prompt-input");
     const message = input.value.trim();
-    if (!message && state.files.length === 0) { toast("Escribe un mensaje o adjunta un archivo primero."); input.focus(); return; }
+    if (!message && state.files.length === 0) {
+      toast("Escribe un mensaje o adjunta un archivo primero.");
+      input.focus();
+      return;
+    }
+    if (!message) {
+      toast("La carga real de archivos todavía está pendiente. Escribe una instrucción para continuar.");
+      return;
+    }
     const attached = state.files.slice();
-    appendMessage("user", message || "He adjuntado archivos para este proyecto.", attached);
-    appendMessage("assistant", "Tu mensaje quedó registrado en esta vista previa local. La respuesta de Gemini, Groq u OpenRouter se activará cuando conectemos el enrutador seguro de IA en la fase 3. No se ha enviado ningún contenido a un proveedor.");
-    input.value = ""; state.files = []; renderAttachmentTray(); renderFileList();
+    appendMessage("user", message, attached);
+    input.value = "";
+    state.files = [];
+    renderAttachmentTray();
+    renderFileList();
+
+    const pending = appendMessage("assistant", "Procesando solicitud...");
+    try {
+      const response = await sendToAiGateway(message);
+      pending.querySelector(".message-bubble").textContent = response;
+    } catch (error) {
+      pending.querySelector(".message-bubble").textContent = "No se pudo completar la solicitud: " + error.message;
+    }
   });
 
   $$("[data-prompt]").forEach((button) => button.addEventListener("click", () => {
@@ -145,48 +291,383 @@
     $("#prompt-input").focus();
   }));
 
-  $("#model-select").addEventListener("change", (event) => {
-    const labels = { auto: "Enrutador automático", gemini: "Gemini", groq: "Groq", openrouter: "OpenRouter" };
-    toast(labels[event.target.value] + " seleccionado. El conector real se añadirá en la fase 3.");
-  });
-
-  $("#skills-search").addEventListener("input", (event) => {
-    const query = event.target.value.trim().toLowerCase();
-    $$(".skill-card").forEach((card) => { card.hidden = !card.textContent.toLowerCase().includes(query); });
-  });
-  $$(".skill-open").forEach((button) => button.addEventListener("click", () => {
-    toast(button.dataset.skill + ": paquete de ejemplo. Su archivo SKILL.md está en el repositorio.");
-  }));
-
-  const authDialog = $("#auth-dialog");
-  function openAuth() {
-    if (typeof authDialog.showModal === "function") authDialog.showModal();
-    else toast("El acceso estará disponible al configurar Supabase Auth.");
+  function slugify(value) {
+    return String(value || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+      .slice(0, 80) || "skill-personalizada";
   }
-  $("#auth-button").addEventListener("click", openAuth);
-  $("#top-auth-button").addEventListener("click", openAuth);
-  $("#close-auth").addEventListener("click", () => authDialog.close());
-  $("#model-select").value = "auto";
 
-  async function checkSupabase() {
-    const pill = $("#connection-pill");
-    const label = $("#connection-label");
-    if (!config.supabaseUrl || !config.supabasePublishableKey) {
-      label.textContent = "Falta configurar Supabase";
+  function parseSkillMarkdown(markdown) {
+    const source = String(markdown || "").replace(/^\uFEFF/, "").trim();
+    let name = "";
+    let description = "";
+    let instructions = source;
+    const match = source.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+    if (match) {
+      const frontmatter = match[1];
+      instructions = match[2].trim();
+      const nameMatch = frontmatter.match(/^name:\s*["']?(.+?)["']?\s*$/m);
+      const descMatch = frontmatter.match(/^description:\s*["']?(.+?)["']?\s*$/m);
+      name = nameMatch ? nameMatch[1].trim() : "";
+      description = descMatch ? descMatch[1].trim() : "";
+    }
+    if (!name) {
+      const heading = instructions.match(/^#\s+(.+)$/m);
+      name = heading ? heading[1].trim() : "";
+    }
+    if (!description) {
+      const firstParagraph = instructions.split(/\n\s*\n/).find((part) => part.trim() && !part.trim().startsWith("#"));
+      description = firstParagraph ? firstParagraph.replace(/\s+/g, " ").trim().slice(0, 500) : "Skill importada desde Markdown.";
+    }
+    return { name: name.slice(0, 100), description: description.slice(0, 500), instructions };
+  }
+
+  function buildSkillCard(skill) {
+    const card = document.createElement("article");
+    card.className = "skill-card personal-skill-card";
+    card.dataset.customSkill = "true";
+    const top = document.createElement("div"); top.className = "skill-card-top";
+    const icon = document.createElement("span"); icon.className = "skill-large-icon purple"; icon.textContent = "✳";
+    const category = document.createElement("span"); category.className = "skill-category"; category.textContent = "MI BIBLIOTECA";
+    top.append(icon, category);
+    const title = document.createElement("h3"); title.textContent = skill.name;
+    const description = document.createElement("p"); description.textContent = skill.description || "Skill personalizada.";
+    const tags = document.createElement("div"); tags.className = "skill-tags";
+    ["Personal", "Supabase", "Markdown"].forEach((tag) => {
+      const item = document.createElement("span"); item.textContent = tag; tags.append(item);
+    });
+    const footer = document.createElement("div"); footer.className = "skill-card-footer";
+    const label = document.createElement("span"); label.className = "built-in-label"; label.textContent = "● GUARDADA EN SUPABASE";
+    const details = document.createElement("button"); details.type = "button"; details.className = "text-action";
+    details.textContent = "Ver instrucciones ↗";
+    details.addEventListener("click", () => {
+      const dialog = document.createElement("dialog");
+      dialog.className = "auth-dialog";
+      const close = document.createElement("button"); close.type = "button"; close.className = "icon-button"; close.textContent = "×";
+      close.addEventListener("click", () => dialog.close());
+      const titleNode = document.createElement("h2"); titleNode.textContent = skill.name;
+      const pre = document.createElement("pre"); pre.className = "skill-preview"; pre.textContent = skill.instructions_md || "";
+      dialog.append(close, titleNode, pre);
+      document.body.append(dialog);
+      dialog.addEventListener("close", () => dialog.remove(), { once: true });
+      dialog.showModal();
+    });
+    footer.append(label, details);
+    card.append(top, title, description, tags, footer);
+    return card;
+  }
+
+  async function loadPersonalSkills() {
+    const grid = $("#skills-grid");
+    if (!grid) return;
+    $$("[data-custom-skill='true']", grid).forEach((item) => item.remove());
+    if (!state.supabase || !state.user) {
+      updateSkillCount();
+      return;
+    }
+    const { data, error } = await state.supabase
+      .from("skills")
+      .select("id,slug,name,description,instructions_md,created_at")
+      .eq("owner_id", state.user.id)
+      .eq("origin", "custom")
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast("No se pudo cargar tu catálogo personal de Skills: " + error.message);
+      return;
+    }
+    state.personalSkills = data || [];
+    state.personalSkills.forEach((skill) => grid.append(buildSkillCard(skill)));
+    updateSkillCount();
+  }
+
+  function updateSkillCount() {
+    const count = $("#skill-count");
+    if (count) count.textContent = (4 + state.personalSkills.length) + " SKILLS";
+  }
+
+  async function saveSkill(name, description, instructions) {
+    if (!state.supabase || !state.user) {
+      openAuth();
+      throw new Error("Inicia sesión para guardar Skills en tu cuenta.");
+    }
+    const cleanName = String(name || "").trim().slice(0, 100);
+    const cleanDescription = String(description || "").trim().slice(0, 500);
+    const cleanInstructions = String(instructions || "").trim();
+    if (!cleanName || !cleanDescription || cleanInstructions.length < 20) {
+      throw new Error("Completa nombre, descripción e instrucciones (mínimo 20 caracteres).");
+    }
+    if (cleanInstructions.length > 30000) throw new Error("Las instrucciones superan el máximo de 30 KB.");
+    const { error } = await state.supabase.from("skills").insert({
+      owner_id: state.user.id,
+      slug: slugify(cleanName),
+      name: cleanName,
+      description: cleanDescription,
+      instructions_md: cleanInstructions,
+      origin: "custom",
+      is_public: false
+    });
+    if (error) throw new Error(error.message);
+    await loadPersonalSkills();
+    return true;
+  }
+
+  const skillDialog = $("#skill-dialog");
+  $("#create-skill")?.addEventListener("click", () => {
+    if (typeof skillDialog?.showModal === "function") skillDialog.showModal();
+  });
+
+  $("#skill-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submit = $("#skill-form button[type='submit']");
+    submit.disabled = true;
+    try {
+      await saveSkill($("#skill-name").value, $("#skill-description").value, $("#skill-instructions").value);
+      skillDialog.close();
+      $("#skill-form").reset();
+      toast("Skill guardada en tu catálogo personal de Supabase.");
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  $("#import-skill-button")?.addEventListener("click", () => $("#skill-file-picker")?.click());
+  $("#skill-file-picker")?.addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 30000) {
+      toast("El archivo SKILL.md no puede superar 30 KB.");
       return;
     }
     try {
-      const response = await fetch(config.supabaseUrl + "/auth/v1/settings", {
-        method: "GET", headers: { apikey: config.supabasePublishableKey }
-      });
-      if (!response.ok) throw new Error("Supabase respondió " + response.status);
-      pill.classList.add("online");
-      label.textContent = "Supabase conectado";
+      const parsed = parseSkillMarkdown(await file.text());
+      if (!parsed.name || parsed.instructions.length < 20) {
+        throw new Error("El archivo debe incluir name, description e instrucciones Markdown.");
+      }
+      $("#skill-name").value = parsed.name;
+      $("#skill-description").value = parsed.description;
+      $("#skill-instructions").value = parsed.instructions;
+      skillDialog.showModal();
     } catch (error) {
-      label.textContent = "Supabase configurado";
-      pill.title = "No se pudo verificar la conexión: " + error.message;
+      toast(error.message);
+    }
+  });
+
+  $("#skills-search")?.addEventListener("input", (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    $$(".skill-card", $("#skills-grid")).forEach((card) => {
+      card.hidden = !card.textContent.toLowerCase().includes(query);
+    });
+  });
+
+  const authDialog = $("#auth-dialog");
+  function openAuth() {
+    if (typeof authDialog?.showModal === "function") authDialog.showModal();
+    else toast("El acceso se configura con Supabase Auth.");
+  }
+  $("#auth-button")?.addEventListener("click", openAuth);
+  $("#top-auth-button")?.addEventListener("click", openAuth);
+  $("#close-auth")?.addEventListener("click", () => authDialog.close());
+
+  function updateAuthMode() {
+    const isSignup = state.authMode === "signup";
+    $("#auth-title").textContent = isSignup ? "Crea tu cuenta." : "Accede a tu espacio.";
+    $("#auth-description").textContent = isSignup
+      ? "Regístrate con correo y contraseña. Supabase asignará tu número de usuario al crear el perfil."
+      : "Usa el correo de tu cuenta y tu contraseña. El número de usuario aparecerá al iniciar sesión.";
+    $("#display-name-wrap").hidden = !isSignup;
+    $("#auth-submit").textContent = isSignup ? "Crear cuenta" : "Iniciar sesión";
+    $("#auth-mode-toggle").textContent = isSignup ? "¿Ya tienes cuenta? Iniciar sesión" : "¿Aún no tienes cuenta? Crear una";
+    $("#account-password").setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    if (isSignup && !config.turnstileSiteKey) {
+      $("#auth-message").textContent = "El registro permanece bloqueado hasta configurar Cloudflare Turnstile en Supabase y añadir la Site Key aquí.";
+    } else {
+      $("#auth-message").textContent = "Tu correo se usa para verificar y recuperar la cuenta. No se publica en tu perfil.";
     }
   }
+
+  $("#auth-mode-toggle")?.addEventListener("click", () => {
+    state.authMode = state.authMode === "login" ? "signup" : "login";
+    updateAuthMode();
+  });
+
+  function renderTurnstile() {
+    const container = $("#turnstile-container");
+    if (!container || !config.turnstileSiteKey) return;
+    if (!window.turnstile) {
+      container.textContent = "Cargando verificación CAPTCHA…";
+      return;
+    }
+    if (state.turnstileWidgetId !== null) return;
+    container.replaceChildren();
+    state.turnstileWidgetId = window.turnstile.render(container, {
+      sitekey: config.turnstileSiteKey,
+      callback: (token) => { state.captchaToken = token; },
+      "expired-callback": () => { state.captchaToken = ""; },
+      "error-callback": () => { state.captchaToken = ""; toast("No se pudo completar Turnstile."); }
+    });
+  }
+
+  function loadTurnstileScript() {
+    if (!config.turnstileSiteKey) return;
+    if (window.turnstile) {
+      renderTurnstile();
+      return;
+    }
+    const script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = renderTurnstile;
+    script.onerror = () => toast("No se pudo cargar Cloudflare Turnstile.");
+    document.head.append(script);
+  }
+
+  async function refreshUser() {
+    if (!state.supabase) return;
+    const { data } = await state.supabase.auth.getUser();
+    state.user = data?.user || null;
+    const sideName = $(".sidebar-user-copy strong");
+    const sideMeta = $(".sidebar-user-copy small");
+    const topButton = $("#top-auth-button span:last-child");
+    if (state.user) {
+      let display = state.user.email || "Cuenta MindCore";
+      let number = "";
+      const { data: profile } = await state.supabase.from("profiles").select("user_number,display_name").eq("id", state.user.id).maybeSingle();
+      if (profile) {
+        number = String(profile.user_number || "");
+        display = profile.display_name || display;
+      }
+      if (sideName) sideName.textContent = display;
+      if (sideMeta) sideMeta.textContent = number ? "Usuario #" + number : "Cuenta activa";
+      if (topButton) topButton.textContent = "Mi cuenta";
+      $("#auth-switch").hidden = true;
+      $("#auth-submit").hidden = true;
+      $("#auth-signout").hidden = false;
+      $("#account-email").value = state.user.email || "";
+      $("#account-email").disabled = true;
+      $("#account-password").hidden = true;
+      $("#account-number-note").hidden = false;
+      $("#account-number-note").textContent = number ? "Tu número de usuario MindCore: " + number : "Tu perfil está sincronizándose.";
+      $("#auth-title").textContent = "Tu cuenta está activa.";
+      $("#auth-description").textContent = "Tu sesión está protegida por Supabase Auth.";
+      await loadPersonalSkills();
+    } else {
+      if (sideName) sideName.textContent = "Invitado";
+      if (sideMeta) sideMeta.textContent = "Inicia sesión";
+      if (topButton) topButton.textContent = "Acceder";
+      $("#auth-switch").hidden = false;
+      $("#auth-submit").hidden = false;
+      $("#auth-signout").hidden = true;
+      $("#account-email").disabled = false;
+      $("#account-password").hidden = false;
+      $("#account-number-note").hidden = true;
+      updateAuthMode();
+    }
+  }
+
+  $("#account-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!state.supabase) {
+      toast("No se pudo inicializar Supabase.");
+      return;
+    }
+    const button = $("#auth-submit");
+    button.disabled = true;
+    const email = $("#account-email").value.trim();
+    const password = $("#account-password").value;
+    try {
+      if (state.authMode === "signup") {
+        if (!config.turnstileSiteKey || !state.captchaToken) {
+          throw new Error("Primero configura la Site Key de Turnstile y completa el CAPTCHA.");
+        }
+        const { data, error } = await state.supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { display_name: $("#account-display-name").value.trim() },
+            captchaToken: state.captchaToken
+          }
+        });
+        if (error) throw error;
+        if (data.session) {
+          await refreshUser();
+          toast("Cuenta creada correctamente.");
+        } else {
+          $("#auth-message").textContent = "Cuenta creada. Revisa tu correo y confirma la dirección antes de iniciar sesión.";
+          toast("Te enviamos un correo de confirmación.");
+        }
+      } else {
+        const { error } = await state.supabase.auth.signInWithPassword({
+          email,
+          password,
+          options: state.captchaToken ? { captchaToken: state.captchaToken } : undefined
+        });
+        if (error) throw error;
+        await refreshUser();
+        toast("Sesión iniciada.");
+      }
+      if (window.turnstile && state.turnstileWidgetId !== null) {
+        window.turnstile.reset(state.turnstileWidgetId);
+        state.captchaToken = "";
+      }
+    } catch (error) {
+      toast(error.message || "No se pudo completar la autenticación.");
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  $("#auth-signout")?.addEventListener("click", async () => {
+    const { error } = await state.supabase.auth.signOut();
+    if (error) {
+      toast(error.message);
+      return;
+    }
+    state.user = null;
+    await refreshUser();
+    authDialog.close();
+    toast("Sesión cerrada.");
+  });
+
+  function initSupabase() {
+    const sdk = window.supabase;
+    if (!sdk || typeof sdk.createClient !== "function" || !config.supabaseUrl || !config.supabasePublishableKey) {
+      $("#connection-label").textContent = "Supabase sin inicializar";
+      return;
+    }
+    state.supabase = sdk.createClient(config.supabaseUrl, config.supabasePublishableKey);
+    $("#connection-label").textContent = "Supabase configurado";
+    state.supabase.auth.getSession().then(({ data }) => {
+      if (data?.session) refreshUser();
+    }).catch(() => {
+      $("#connection-label").textContent = "Supabase configurado";
+    });
+    state.supabase.auth.onAuthStateChange((_event, session) => {
+      state.user = session?.user || null;
+      refreshUser().catch(() => {});
+    });
+    fetch(config.supabaseUrl + "/auth/v1/settings", {
+      headers: { apikey: config.supabasePublishableKey }
+    }).then((response) => {
+      if (!response.ok) throw new Error("Supabase respondió " + response.status);
+      $("#connection-pill")?.classList.add("online");
+      $("#connection-label").textContent = "Supabase conectado";
+    }).catch(() => {
+      $("#connection-label").textContent = "Supabase configurado";
+    });
+  }
+
+  $("#auth-button")?.addEventListener("click", openAuth);
+  $("#top-auth-button")?.addEventListener("click", openAuth);
+  $("#model-select").value = "auto";
+  renderModels();
+  updateSkillCount();
   renderFileList();
-  checkSupabase();
+  updateAuthMode();
+  loadTurnstileScript();
+  initSupabase();
 })();
