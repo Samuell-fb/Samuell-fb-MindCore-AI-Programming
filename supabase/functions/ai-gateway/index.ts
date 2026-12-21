@@ -5,6 +5,7 @@ type Provider = "gemini" | "groq" | "openrouter";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
 const MODELS: Record<string, { provider: Provider; model: string }> = {
+  "gemini-4-hydrogen": { provider: "gemini", model: "gemini-4-hydrogen" },
   "gemini-3.8-flash": { provider: "gemini", model: "gemini-3.8-flash" },
   "gemini-3.5-flash-lite": { provider: "gemini", model: "gemini-3.5-flash-lite" },
   "openai/gpt-oss-20b": { provider: "groq", model: "openai/gpt-oss-20b" },
@@ -18,6 +19,10 @@ const MODELS: Record<string, { provider: Provider; model: string }> = {
   "nvidia/nemotron-3.5-super-vl:free": {
     provider: "openrouter",
     model: "nvidia/nemotron-3.5-super-vl:free",
+  },
+  "deepseek/deepseek-v4-flash:free": {
+    provider: "openrouter",
+    model: "deepseek/deepseek-v4-flash:free",
   },
 };
 
