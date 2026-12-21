@@ -527,9 +527,17 @@
       .order("name", { ascending: true });
 
     if (error) {
-      if (status) status.textContent = "MIGRACIÓN PENDIENTE";
-      if (count) count.textContent = "CATÁLOGO PREPARADO";
-      pluginEmpty("La tabla public.plugins aún no está creada en Supabase. El SQL de creación está preparado en GitHub en supabase/migrations/0003_plugin_catalog.sql y necesita revisión antes de aplicarse.", "Falta activar la tabla de complementos");
+      const missingSchema = error.code === "42P01" || error.code === "PGRST205" ||
+        /relation .*plugins.* does not exist|plugins.*schema cache/i.test(error.message || "");
+      const permissionDenied = error.code === "42501" || /permission denied/i.test(error.message || "");
+      if (status) status.textContent = missingSchema ? "ESQUEMA POR ACTUALIZAR" : permissionDenied ? "PERMISOS PENDIENTES" : "ERROR DEL CATÁLOGO";
+      if (count) count.textContent = "NO SE PUDO CARGAR";
+      const message = missingSchema
+        ? "Supabase todavía no reconoce public.plugins desde su API. Comprueba que la migración esté aplicada y recarga la página."
+        : permissionDenied
+        ? "La cuenta no tiene permisos para consultar el catálogo. Revisa la sesión y las políticas RLS."
+        : "No se pudo cargar el catálogo. Detalle: " + String(error.message || "error desconocido");
+      pluginEmpty(message, "No se pudo conectar al catálogo de complementos");
       return;
     }
 
