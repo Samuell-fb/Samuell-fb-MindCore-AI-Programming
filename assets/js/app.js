@@ -946,7 +946,7 @@
         },
         "error-callback": () => {
           state.captchaToken = "";
-          setAuthFeedback("No se pudo completar Turnstile. Comprueba que mincoreaistudio.netlify.app esté autorizado en Cloudflare.", "error");
+          setAuthFeedback(`No se pudo completar Turnstile. Comprueba que ${window.location.host} esté autorizado en Cloudflare.`, "error");
         }
       });
     } catch {
@@ -1101,7 +1101,7 @@
       options: {
         data: { display_name: displayName },
         captchaToken,
-        emailRedirectTo: "https://mincoreaistudio.netlify.app/"
+        emailRedirectTo: window.location.origin + "/"
       }
     });
     if (error) {
@@ -1144,7 +1144,7 @@
     const captchaToken = requireCaptcha();
     const { error } = await state.supabase.auth.resetPasswordForEmail(email, {
       captchaToken,
-      redirectTo: "https://mincoreaistudio.netlify.app/"
+      redirectTo: window.location.origin + "/"
     });
     if (error) {
       if (/captcha/i.test(error.message || "")) throw new Error("Supabase rechazó la verificación. Comprueba la configuración de Turnstile.");
