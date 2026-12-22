@@ -94,7 +94,7 @@ async function authenticate(request:Request):Promise<{userId:string;client:Retur
   const token=header.startsWith("Bearer ")?header.slice(7):"";
   if(!token)return null;
   const url=Deno.env.get("SUPABASE_URL");
-  const publishable=parsePublishableKey(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"));
+  const publishable=parsePublishableKey(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS")||null);
   if(!url||!publishable)return null;
   const client=createClient(url,publishable,{
     global:{headers:{Authorization:"Bearer "+token}},
@@ -102,7 +102,7 @@ async function authenticate(request:Request):Promise<{userId:string;client:Retur
   });
   const {data,error}=await client.auth.getUser(token);
   if(error||!data.user)return null;
-  return {userId:data.user.id,client};
+  return {userId:data.user.id,client:client as ReturnType<typeof createClient>};
 }
 function validateAttachments(value:unknown,userId:string):Attachment[]|null {
   if(value===undefined)return [];
