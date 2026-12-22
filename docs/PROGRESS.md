@@ -74,3 +74,15 @@ Pendiente: probar manualmente con dos cuentas, revisar que recuerdos de una cuen
 - Aplicar la migración de historial tras respaldo y revisión.
 - Desplegar la Edge Function después de compilarla/revisarla.
 - E2E de memoria y adjuntos con dos usuarios diferentes.
+
+
+## Razonamiento configurable — 22 de diciembre de 2026
+- Añadido selector de cuatro niveles en el composer.
+- El frontend envía `reasoningLevel` al gateway.
+- Gemini 3.8 Flash y 3.5 Flash-Lite reciben `thinkingConfig.thinkingLevel` con los niveles documentados.
+- Groq GPT-OSS 20B/120B y Qwen 3.8 27B reciben `reasoning_effort`; Qwen usa `reasoning_format=hidden`; GPT-OSS usa `include_reasoning=false`.
+- Para Hugging Face y OpenRouter sin metadatos de soporte verificados, se conserva el default y el UI lo indica.
+- "Máximo" se mapea al nivel más alto que cada proveedor admite, normalmente "high"; no implica capacidad ilimitada ni respuesta garantizada.
+- El gateway devuelve nivel solicitado y aplicado. No se exponen cadenas de pensamiento privadas.
+
+Pendiente: probar solicitudes reales con claves de proveedor y medir latencia/costo antes de considerar el control validado en producción.
