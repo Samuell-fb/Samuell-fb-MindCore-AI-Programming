@@ -4,13 +4,13 @@ Plataforma web de programación asistida por IA con Skills reutilizables, memori
 
 ## Página publicada
 
-**https://mincoreaistudio.netlify.app/**
+**https://mincoreaistudio.samugithub.workers.dev/**
 
-Netlify es el alojamiento público del frontend. El repositorio de código sigue siendo público; no se deben subir secretos ni credenciales.
+Cloudflare Workers es el alojamiento público del frontend. El repositorio de código sigue siendo público; no se deben subir secretos ni credenciales.
 
 ## Estado
 
-- Frontend responsive HTML5/CSS/JavaScript publicado con Netlify.
+- Frontend responsive HTML5/CSS/JavaScript publicado con Cloudflare Workers.
 - Backend Supabase activo con esquema inicial, RLS y bucket privado `user-files`.
 - Tres Edge Functions desplegadas: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
 - Registro por correo y contraseña con número de cuenta automático; primer acceso por correo o número y CAPTCHA Turnstile integrado en el frontend.
@@ -44,9 +44,9 @@ Una clave por proveedor:
 
 Configúralas en Supabase → Edge Functions → Secrets. Guía: [docs/API_KEYS.md](docs/API_KEYS.md).
 
-## Publicación en Netlify
+## Publicación en Cloudflare Workers
 
-La URL oficial es https://mincoreaistudio.netlify.app/. El archivo `netlify.toml` configura un build estático que copia únicamente `index.html` y `assets/` a `dist/`. Con el repositorio conectado a la rama `main`, Netlify puede desplegar los cambios de frontend automáticamente.
+La URL oficial es https://mincoreaistudio.samugithub.workers.dev/ El proyecto está conectado al repositorio de GitHub y a la rama `main` mediante Cloudflare Workers Builds. Cuando se publica un nuevo commit en esa rama, Cloudflare puede construir y desplegar la nueva versión conservando la misma URL pública.
 
 ## Skills
 
@@ -73,4 +73,4 @@ Security Advisor sigue señalando la función preexistente `public.rls_auto_enab
 ## Nuevas guías de desarrollo
 
 - [Chat multimodal y adjuntos](docs/CHAT_ATTACHMENTS.md)
-- [Publicación manual en Netlify](docs/MANUAL_NETLIFY_RELEASE.md)
+- [Guía histórica de publicación manual en Netlify](docs/MANUAL_NETLIFY_RELEASE.md)
