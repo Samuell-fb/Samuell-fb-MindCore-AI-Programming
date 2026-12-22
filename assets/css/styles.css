@@ -1361,3 +1361,13 @@ body{
 .memory-delete-button:hover{color:#ffc0c0;text-decoration:underline}
 @media(max-width:980px){.memory-workspace{grid-template-columns:1fr}.memory-list{max-height:500px}}
 @media(max-width:650px){.memory-list-toolbar{align-items:stretch;flex-direction:column}.memory-list-toolbar .search-box{width:100%}.memory-editor-actions{flex-direction:column-reverse}.memory-editor-actions button{width:100%}.memory-item-actions{gap:11px}}
+
+
+/* Provider-aware reasoning selector */
+.reasoning-select{min-height:34px;max-width:128px;padding:0 9px;border:1px solid rgba(109,165,213,.2);border-radius:9px;color:#b8c9df;background:rgba(10,18,34,.92);font-size:9px;outline:none}
+.reasoning-select:focus{border-color:rgba(111,218,238,.65);box-shadow:0 0 0 2px rgba(111,218,238,.1)}
+.reasoning-select option{color:#dce8f7;background:#101a2c}
+.reasoning-help{margin-top:12px;padding:10px 12px;border:1px solid rgba(113,148,197,.13);border-radius:8px;background:rgba(8,17,31,.35)}
+.reasoning-help strong{display:block;color:#b8cbe1;font-size:9px}
+.reasoning-help p{margin:5px 0 0;color:#788ca5;font-size:8px;line-height:1.55}
+@media(max-width:650px){.composer-send-area{flex-wrap:wrap}.reasoning-select{max-width:112px;min-height:38px}}
