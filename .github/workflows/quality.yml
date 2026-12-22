@@ -1,0 +1,44 @@
+name: MindCore quality checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches:
+      - main
+      - feature/mindcore-next-phase
+
+permissions:
+  contents: read
+
+jobs:
+  javascript-syntax:
+    name: JavaScript syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check frontend JavaScript syntax
+        run: |
+          node --check assets/js/config.js
+          node --check assets/js/app.js
+          node --check assets/js/models.js
+          node --check assets/js/brand-logos.js
+          node --check assets/js/chat-experience.js
+
+  edge-function-types:
+    name: Supabase Edge Function type check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Check ai-gateway TypeScript
+        run: deno check supabase/functions/ai-gateway/index.ts
