@@ -122,3 +122,26 @@ En la rama `feature/mindcore-next-phase`:
 - `ai-gateway` carga hasta 12 recuerdos activos del mismo usuario, con un límite agregado de contexto, y los añade como información contextual no confiable a los proveedores.
 
 No existe captura automática de recuerdos, ni inferencia que guarde datos por sí sola. No se almacenan automáticamente datos sensibles. Falta prueba E2E con dos cuentas y probar el comportamiento con una Edge Function desplegada.
+
+
+## Memoria controlada y pipeline de adjuntos (continuación)
+
+### Memoria
+La tabla `public.memories` fue consultada directamente en el proyecto Supabase activo:
+- columnas: `id`, `user_id`, `label`, `content`, `category`, `is_active`, `created_at`, `updated_at`;
+- RLS habilitado;
+- políticas `memories_select_own`, `memories_insert_own`, `memories_update_own`, `memories_delete_own`, restringidas a `auth.uid() = user_id`.
+
+En `feature/mindcore-next-phase` el panel incluye crear, editar, pausar/reactivar, buscar y eliminar recuerdos. El gateway consulta hasta 12 recuerdos activos del usuario autenticado y limita el contexto agregado. La memoria solo se guarda por acción explícita del usuario y se trata como contexto no confiable.
+
+### Adjuntos
+El chat ahora realiza dos operaciones:
+1. Sube al gateway solo el subconjunto seleccionado por límite de contexto/modelo.
+2. Sube y registra también cualquier otro adjunto de ese mismo mensaje para que la tarjeta pueda persistirse y asociarse al mensaje.
+
+La segunda carga omite los archivos ya subidos y usa su metadata existente; evita que se muestren archivos locales que nunca llegaron a Storage.
+
+### Validación actualizada
+- V8 parse: app.js, chat-experience.js, models.js, brand-logos.js — PASS.
+- Comprobaciones estáticas: vistas nuevas, CRUD de memoria, consulta de recuerdos activos, adaptador Hugging Face y retirada de DeepSeek de OpenRouter — PASS.
+- No realizado: pruebas de navegador, llamada real a HF, compilación Deno/TypeScript del gateway, migración de historial, despliegue de Edge Function, pruebas E2E con dos cuentas.
