@@ -16,7 +16,10 @@
     selectedModel: "auto",
     personalSkills: [],
     catalogSkills: [],
-    plugins: []
+    plugins: [],
+    memories: [],
+    editingMemoryId: null,
+    memoryBusy: false
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -61,6 +64,7 @@
     $("#sidebar")?.classList.remove("sidebar-open");
     if (view === "skills") loadPersonalSkills();
     if (view === "plugins") loadPlugins();
+    if (view === "memory") loadMemories();
   }
 
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
@@ -80,6 +84,210 @@
     input.focus();
     form.requestSubmit();
   }
+
+  function resetMemoryForm() {
+    state.editingMemoryId = null;
+    const form = $("#memory-form");
+    if (form) form.reset();
+    const title = $("#memory-form-title");
+    if (title) title.textContent = "Guardar un recuerdo";
+    const submit = $("#memory-submit");
+    if (submit) submit.textContent = "Guardar recuerdo";
+    const cancel = $("#memory-cancel-edit");
+    if (cancel) cancel.hidden = true;
+  }
+
+  function memoryDate(value) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "";
+    return date.toLocaleDateString("es-GT", {year:"numeric",month:"short",day:"numeric"});
+  }
+
+  function renderMemories() {
+    const list = $("#memory-list");
+    const count = $("#memory-count");
+    if (!list || !count) return;
+    const query = ($("#memory-search")?.value || "").trim().toLowerCase();
+    const visible = state.memories.filter(item =>
+      !query || (item.label + " " + item.content + " " + item.category).toLowerCase().includes(query)
+    );
+    count.textContent = state.memories.length + (state.memories.length === 1 ? " RECUERDO" : " RECUERDOS");
+    list.replaceChildren();
+    if (!state.user) {
+      const empty = document.createElement("p");
+      empty.className = "memory-empty";
+      empty.textContent = "Inicia sesión para consultar tu memoria privada.";
+      list.append(empty);
+      return;
+    }
+    if (!visible.length) {
+      const empty = document.createElement("p");
+      empty.className = "memory-empty";
+      empty.textContent = query ? "No hay recuerdos que coincidan con la búsqueda." : "Todavía no guardaste recuerdos. Añade uno usando el formulario.";
+      list.append(empty);
+      return;
+    }
+    visible.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "memory-item" + (item.is_active ? "" : " memory-item-paused");
+      const top = document.createElement("div");
+      top.className = "memory-item-top";
+      const copy = document.createElement("div");
+      copy.className = "memory-item-copy";
+      const label = document.createElement("strong");
+      label.textContent = item.label;
+      const meta = document.createElement("small");
+      meta.textContent = (item.category || "general") + " · " + memoryDate(item.updated_at || item.created_at);
+      copy.append(label, meta);
+      const status = document.createElement("span");
+      status.className = "memory-item-status" + (item.is_active ? " active" : "");
+      status.textContent = item.is_active ? "ACTIVA" : "PAUSADA";
+      top.append(copy, status);
+      const content = document.createElement("p");
+      content.className = "memory-item-content";
+      content.textContent = item.content;
+      const actions = document.createElement("div");
+      actions.className = "memory-item-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "text-action";
+      edit.dataset.memoryAction = "edit";
+      edit.dataset.memoryId = item.id;
+      edit.textContent = "Editar";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "text-action";
+      toggle.dataset.memoryAction = "toggle";
+      toggle.dataset.memoryId = item.id;
+      toggle.textContent = item.is_active ? "Pausar" : "Activar";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "memory-delete-button";
+      remove.dataset.memoryAction = "delete";
+      remove.dataset.memoryId = item.id;
+      remove.textContent = "Eliminar";
+      actions.append(edit, toggle, remove);
+      card.append(top, content, actions);
+      list.append(card);
+    });
+  }
+
+  async function loadMemories() {
+    const list = $("#memory-list");
+    if (!list) return;
+    if (!state.supabase || !state.user) {
+      state.memories = [];
+      renderMemories();
+      return;
+    }
+    const loading = document.createElement("p");
+    loading.className = "memory-empty";
+    loading.textContent = "Cargando tus recuerdos privados…";
+    list.replaceChildren(loading);
+    const {data,error} = await state.supabase.from("memories")
+      .select("id,label,content,category,is_active,created_at,updated_at")
+      .eq("user_id", state.user.id)
+      .order("updated_at", {ascending:false})
+      .limit(100);
+    if (error) {
+      state.memories = [];
+      renderMemories();
+      toast("No se pudo cargar la memoria: " + error.message);
+      return;
+    }
+    state.memories = data || [];
+    renderMemories();
+  }
+
+  $("#memory-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!state.supabase || !state.user) {
+      toast("Inicia sesión para guardar recuerdos privados.");
+      openAuth();
+      return;
+    }
+    const label = $("#memory-label")?.value.trim() || "";
+    const content = $("#memory-content")?.value.trim() || "";
+    const category = $("#memory-category")?.value || "general";
+    if (!label || !content) {
+      toast("Completa el título y el contenido del recuerdo.");
+      return;
+    }
+    if (content.length > 5000 || label.length > 100) {
+      toast("El título o el contenido supera el límite permitido.");
+      return;
+    }
+    const submit = $("#memory-submit");
+    if (state.memoryBusy) return;
+    state.memoryBusy = true;
+    if (submit) { submit.disabled = true; submit.textContent = state.editingMemoryId ? "Actualizando…" : "Guardando…"; }
+    try {
+      let result;
+      if (state.editingMemoryId) {
+        result = await state.supabase.from("memories").update({
+          label, content, category, updated_at: new Date().toISOString()
+        }).eq("id", state.editingMemoryId).eq("user_id", state.user.id);
+      } else {
+        result = await state.supabase.from("memories").insert({
+          user_id: state.user.id, label, content, category, is_active: true
+        });
+      }
+      if (result.error) throw result.error;
+      resetMemoryForm();
+      await loadMemories();
+      toast(state.editingMemoryId ? "Recuerdo actualizado." : "Recuerdo guardado en tu cuenta.");
+    } catch (error) {
+      toast("No se pudo guardar el recuerdo: " + (error.message || "error desconocido"));
+    } finally {
+      state.memoryBusy = false;
+      if (submit) submit.disabled = false;
+      if (!state.editingMemoryId && submit) submit.textContent = "Guardar recuerdo";
+    }
+  });
+
+  $("#memory-cancel-edit")?.addEventListener("click", resetMemoryForm);
+  $("#memory-search")?.addEventListener("input", renderMemories);
+  $("#memory-refresh")?.addEventListener("click", () => loadMemories());
+
+  $("#memory-list")?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-memory-action]");
+    if (!button || !state.supabase || !state.user) return;
+    const item = state.memories.find(row => row.id === button.dataset.memoryId);
+    if (!item) return;
+    const action = button.dataset.memoryAction;
+    if (action === "edit") {
+      state.editingMemoryId = item.id;
+      $("#memory-label").value = item.label;
+      $("#memory-content").value = item.content;
+      $("#memory-category").value = item.category || "general";
+      $("#memory-form-title").textContent = "Editar recuerdo";
+      $("#memory-submit").textContent = "Guardar cambios";
+      $("#memory-cancel-edit").hidden = false;
+      $("#memory-label").focus();
+      return;
+    }
+    if (action === "delete" && !window.confirm("¿Eliminar este recuerdo de forma permanente?")) return;
+    button.disabled = true;
+    try {
+      let result;
+      if (action === "toggle") {
+        result = await state.supabase.from("memories").update({
+          is_active: !item.is_active, updated_at: new Date().toISOString()
+        }).eq("id", item.id).eq("user_id", state.user.id);
+      } else if (action === "delete") {
+        result = await state.supabase.from("memories").delete()
+          .eq("id", item.id).eq("user_id", state.user.id);
+      }
+      if (result?.error) throw result.error;
+      if (state.editingMemoryId === item.id) resetMemoryForm();
+      await loadMemories();
+      toast(action === "toggle" ? (item.is_active ? "Recuerdo pausado." : "Recuerdo activado.") : "Recuerdo eliminado.");
+    } catch (error) {
+      toast("No se pudo actualizar el recuerdo: " + (error.message || "error desconocido"));
+    } finally {
+      button.disabled = false;
+    }
+  });
 
   const studioCodeInput = $("#studio-code-input");
   const studioFrame = $("#studio-preview-frame");
@@ -1078,7 +1286,13 @@
   async function refreshUser() {
     if (!state.supabase) return null;
     const { data } = await state.supabase.auth.getUser();
+    const previousUserId = state.user?.id || null;
     state.user = data?.user || null;
+    if (previousUserId && previousUserId !== state.user?.id) {
+      state.memories = [];
+      resetMemoryForm();
+      renderMemories();
+    }
     state.accountNumber = "";
     const sideName = $(".sidebar-user-copy strong");
     const sideMeta = $(".sidebar-user-copy small");
@@ -1314,7 +1528,10 @@
 
     state.supabase.auth.getSession().then(async ({ data, error }) => {
       if (error) throw error;
-      if (data?.session) await refreshUser();
+      if (data?.session) {
+        await refreshUser();
+        if (state.view === "memory") await loadMemories();
+      }
     }).catch(() => {
       $("#connection-label").textContent = "Supabase configurado";
     });
@@ -1323,6 +1540,7 @@
       state.user = session?.user || null;
       window.setTimeout(async () => {
         await refreshUser().catch(() => {});
+        if (state.view === "memory") await loadMemories().catch(() => {});
         if (event === "PASSWORD_RECOVERY") {
           state.authMode = "reset";
           updateAuthMode();
