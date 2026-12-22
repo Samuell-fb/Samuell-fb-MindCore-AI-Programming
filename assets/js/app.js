@@ -114,8 +114,8 @@
       "; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
     const meta = '<meta http-equiv="Content-Security-Policy" content="' + csp + '">';
     let documentHtml = code;
-    if (/<head(?:\\s[^>]*)?>/i.test(documentHtml)) {
-      documentHtml = documentHtml.replace(/<head(?:\\s[^>]*)?>/i, match => match + meta);
+    if (/<head(?:\s[^>]*)?>/i.test(documentHtml)) {
+      documentHtml = documentHtml.replace(/<head(?:\s[^>]*)?>/i, match => match + meta);
     } else {
       documentHtml = "<!doctype html><html lang='es'><head><meta charset='utf-8'>" + meta +
         "</head><body>" + documentHtml + "</body></html>";
@@ -301,8 +301,8 @@
     });
     select.value = state.selectedModel;
 
-    const brandClass = { gemini: "gemini-brand", groq: "groq-brand", openrouter: "openrouter-brand" };
-    const brandLetter = { gemini: "G", groq: "ϟ", openrouter: "O" };
+    const brandClass = { gemini: "gemini-brand", groq: "groq-brand", openrouter: "openrouter-brand", huggingface: "hf-brand" };
+    const brandLetter = { gemini: "G", groq: "ϟ", openrouter: "O", huggingface: "H" };
     grid.replaceChildren();
     modelCatalog.forEach((model) => {
       const card = document.createElement("article");
