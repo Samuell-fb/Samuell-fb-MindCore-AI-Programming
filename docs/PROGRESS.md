@@ -27,3 +27,23 @@ Fase 3: historial de chat y continuidad.
 
 ## No declarado como terminado
 La persistencia no se considera probada en producción hasta completar la migración, el despliegue de la función y la prueba E2E.
+
+
+## Continuación actual — 22 de diciembre de 2026
+
+### Entregado en la rama de trabajo
+- Navegación y vistas nuevas para Code Studio, AI Agents y 3D Studio.
+- Code Studio incorpora editor HTML local, actualización de preview en iframe sandbox y descarga del documento.
+- AI Agents envía objetivos al chat para planificación; no finge ejecutar terminal, navegador o subagentes.
+- 3D Studio expone modalidades y candidatos oficiales; generación real sigue bloqueada hasta integrar y probar cada Space.
+- DeepSeek V4.1 Flash-1214 sale del catálogo OpenRouter y se enruta mediante Hugging Face Inference Providers / DeepInfra desde Supabase Edge Function.
+- Documentación de configuración de `HF_TOKEN` y costos actualizada.
+
+### Pendiente antes de desplegar
+- Ejecutar pruebas de navegador para Code Studio, navegación y chat.
+- Configurar `HF_TOKEN` en Supabase Edge Function Secrets y realizar una llamada de prueba controlada.
+- Revisar/compilar TypeScript de `ai-gateway` en el entorno Supabase antes de desplegar.
+- Revisar el PR y actualizarlo con los tres commits nuevos que avanzaron en `main`.
+- Aplicar la migración de historial con respaldo y autorización, si aún no se aplicó.
+- Implementar cada adapter 3D desde `agents.md` y `gradio_api/info`; no asumir parámetros comunes.
+- No fusionar ni desplegar automáticamente desde esta rama.
