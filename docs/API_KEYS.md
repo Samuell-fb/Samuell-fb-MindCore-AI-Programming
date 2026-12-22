@@ -1,69 +1,99 @@
-# Configuración de claves de MindCore
+# Configuración de claves de MindCore AI Programming
 
-Las claves privadas se guardan en **Supabase → Edge Functions → Secrets**, nunca en GitHub, HTML, CSS, JavaScript del navegador ni en este chat.
+Las claves privadas se guardan en **Supabase → Edge Functions → Secrets**. Nunca deben estar en GitHub, HTML, JavaScript del navegador, archivos de configuración públicos ni en este chat.
 
-Abre:
+Panel de secretos:
 https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/functions/secrets
 
-## Una clave por proveedor
+## Claves por proveedor
 
-No necesitas una API key por cada modelo. Una clave de cuenta/proyecto por proveedor sirve para los modelos de ese mismo proveedor:
-
-| Secreto | Proveedor | Modelos que utiliza |
+| Secreto | Proveedor | Uso en MindCore |
 |---|---|---|
-| `GEMINI_API_KEY` | Google AI Studio | Gemini 4 Hydrogen, Gemini 3.8 Flash y Gemini 3.5 Flash-Lite |
-| `GROQ_API_KEY` | Groq | GPT OSS 20B, Qwen 3.8 27B y GPT OSS 120B |
-| `OPENROUTER_API_KEY` | OpenRouter | GLM 5.3, Nemotron 3 Ultra, Nemotron 3.5 Super VL y DeepSeek V4 Flash |
+| `GEMINI_API_KEY` | Google AI Studio | Modelos Gemini listados en `assets/js/models.js`. |
+| `GROQ_API_KEY` | Groq | GPT OSS y Qwen cuando los IDs estén activos en Groq. |
+| `OPENROUTER_API_KEY` | OpenRouter | GLM y Nemotron del catálogo OpenRouter. DeepSeek ya no se enruta por OpenRouter. |
+| `HF_TOKEN` | Hugging Face Inference Providers | DeepSeek V4.1 Flash-1214 servido por DeepInfra a través del router de Hugging Face. |
+| `MINDCORE_SKILLS_SYNC_SECRET` | Sincronización Skills | Secreto compartido entre Supabase y GitHub Actions. |
 
-Crea las claves desde:
+Crea credenciales únicamente en sus portales oficiales:
 - Google AI Studio: https://aistudio.google.com/apikey
 - GroqCloud: https://console.groq.com/keys
 - OpenRouter: https://openrouter.ai/settings/keys
+- Hugging Face: https://huggingface.co/settings/tokens
 
-Pega cada valor directamente en Supabase con el nombre exacto de la tabla. No lo guardes en el repositorio.
+Configura el secreto `HF_TOKEN` con permiso de inferencia. El valor nunca debe enviarse al frontend ni guardarse en la rama de GitHub.
 
-## Sincronización de Skills: GitHub Actions
+## DeepSeek con Hugging Face
 
-La función `skills-catalog-sync` está desplegada, pero la sincronización real necesita secretos.
+El adaptador de esta rama utiliza:
+- Modelo: `deepseek-ai/DeepSeek-V4.1-Flash-1214`
+- Proveedor de inferencia: `deepinfra`
+- Endpoint: `https://router.huggingface.co/v1/chat/completions`
+- ID público del catálogo MindCore: `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`
 
-En Supabase Edge Functions → Secrets agrega:
-- `MINDCORE_SKILLS_SYNC_SECRET`: una cadena aleatoria larga y exclusiva para esta tarea.
+Hugging Face Inference Providers cobra según el proveedor. La documentación de precios consultada indica que las cuentas Free no tienen créditos mensuales incluidos. El precio listado para este modelo/proveedor puede cambiar; verifica el precio actual antes de permitir que usuarios consuman inferencia.
 
-En GitHub entra a **Settings → Secrets and variables → Actions → New repository secret** y agrega solo:
-- `MINDCORE_SKILLS_SYNC_SECRET` = exactamente el mismo valor que guardaste en Supabase.
+**No marques este modelo como gratuito.** Antes de desplegar `ai-gateway`, configura `HF_TOKEN` y realiza una llamada de prueba desde el backend. No envíes el token por chat.
 
-La URL de la función ya está configurada en el workflow, así que no necesitas crear `MINDCORE_SKILLS_SYNC_URL`. No reutilices una API key de Gemini, Groq u OpenRouter para esta sincronización. Después, abre Actions → **Sync built-in Skills to Supabase** → Run workflow.
+## Sincronización de Skills
 
-## Cloudflare Turnstile para Auth
+La función `skills-catalog-sync` requiere el secreto:
+- `MINDCORE_SKILLS_SYNC_SECRET`
 
-Crea un widget Turnstile y autoriza los dominios:
-- `mincoreaistudio.netlify.app`
-- `localhost` (solo para pruebas locales)
+Guarda el mismo valor en:
+1. Supabase → Edge Functions → Secrets.
+2. GitHub → Settings → Secrets and variables → Actions.
 
-Obtendrás dos claves distintas:
-- **Site Key:** pública. Va en `assets/js/config.js`, en `turnstileSiteKey`.
-- **Secret Key:** privada. Se configura en Supabase → Authentication → Bot and Abuse Protection → CAPTCHA; selecciona Cloudflare Turnstile y guarda el secreto.
+El workflow del repositorio ya contiene la URL de la Edge Function. Nunca reutilices una API key de proveedor para esta sincronización.
 
-Panel de protección Auth:
+## Cloudflare Turnstile y Supabase Auth
+
+Dominio de producción:
+- `mincoreaistudio.samugithub.workers.dev`
+
+En el widget de Turnstile, autoriza:
+- `mincoreaistudio.samugithub.workers.dev`
+- `localhost` solo si haces pruebas locales.
+
+Obtendrás dos claves:
+- **Site Key:** pública. Se coloca en `assets/js/config.js`, en `turnstileSiteKey`.
+- **Secret Key:** privada. Se configura en Supabase → Authentication → Bot and Abuse Protection → CAPTCHA como Cloudflare Turnstile.
+
+Panel de Supabase Auth:
 https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/auth/protection
 
-En **Authentication → URL Configuration** configura:
-- **Site URL:** `https://mincoreaistudio.netlify.app/`
-- **Additional Redirect URLs:** agrega esa misma dirección. Para desarrollo local, agrega la URL de localhost que uses.
+En Supabase → Authentication → URL Configuration:
+- **Site URL:** `https://mincoreaistudio.samugithub.workers.dev/`
+- **Additional Redirect URLs:** añade `https://mincoreaistudio.samugithub.workers.dev/**`.
 
-Esto permite que el enlace de recuperación regrese a la página publicada, donde el formulario detecta el evento de recuperación y permite establecer la contraseña nueva.
+No pongas la Secret Key en GitHub ni en el navegador. Después de guardar la Site Key y el hostname, prueba registro, login, recuperación de contraseña y cierre de sesión.
 
-No pongas la Secret Key en GitHub ni en el navegador. Después de guardar la Site Key en `assets/js/config.js`, Netlify debe publicar el nuevo commit. Comprueba que el sitio esté conectado al repositorio GitHub y que la rama de producción sea `main`.
+## Publicación en Cloudflare Workers
+
+- Rama de producción: `main`.
+- Comando de despliegue: `npx wrangler deploy`.
+- Comando de Preview: `npx wrangler preview`.
+- Directorio raíz: `/`.
+- El archivo `wrangler.jsonc` declara `assets.directory` y `previews: {}`.
+- `.assetsignore` excluye los archivos internos del repositorio.
+
+No cambies comandos ni root directory en el dashboard mientras coincidan con el repositorio. Las modificaciones realizadas en la rama feature solo aparecerán en producción después de revisar y fusionar el PR.
 
 ## Claves de Supabase
 
-- `sb_publishable_...`: puede estar en el frontend con RLS y políticas correctas.
-- `sb_secret_...` o `service_role`: solo servidor, nunca cliente web.
+- Publishable key: permitida en frontend solo con RLS correctamente configurado.
+- Secret key o `service_role`: exclusivamente servidor. Nunca cliente web.
 
-## Estado real
+## Estado y advertencias
 
-- `ai-gateway`: desplegada y activa. Espera las tres claves de proveedor.
-- `skills-catalog-sync`: desplegada y activa. Se verificaron cuatro Skills integradas en Supabase. Conserva el mismo `MINDCORE_SKILLS_SYNC_SECRET` en ambos servicios para futuras sincronizaciones.
-- `login-by-number`: desplegada y activa. Espera que Auth tenga CAPTCHA activo y la Site Key en el cliente.
-- Página oficial indicada: https://mincoreaistudio.netlify.app/
-- Tener una API key no garantiza uso gratuito o ilimitado. Respeta cuotas y límites de cada proveedor.
+- `ai-gateway`: desplegada en producción antes de esta rama; el adapter Hugging Face de esta rama aún no está desplegado ni probado con `HF_TOKEN`.
+- `skills-catalog-sync`: Edge Function existente; conserva el secreto compartido si las GitHub Actions ya lo utilizan.
+- `login-by-number`: Edge Function existente; CAPTCHA debe verificarse también en Supabase Auth.
+- Hugging Face ZeroGPU tiene cuotas diarias por cuenta; no es una capacidad ilimitada para todos los usuarios.
+- Tener una API key no garantiza uso gratuito ni disponibilidad permanente. Respeta cuotas, precios y límites por proveedor.
+
+Fuentes oficiales:
+- https://huggingface.co/docs/inference-providers/pricing
+- https://huggingface.co/docs/inference-providers/providers
+- https://huggingface.co/docs/hub/spaces-agents
+- https://developers.cloudflare.com/workers/static-assets/
