@@ -43,7 +43,18 @@ La persistencia no se considera probada en producción hasta completar la migrac
 - Ejecutar pruebas de navegador para Code Studio, navegación y chat.
 - Configurar `HF_TOKEN` en Supabase Edge Function Secrets y realizar una llamada de prueba controlada.
 - Revisar/compilar TypeScript de `ai-gateway` en el entorno Supabase antes de desplegar.
-- Revisar el PR y actualizarlo con los tres commits nuevos que avanzaron en `main`.
+- Revisar el PR y usar la rama `feature/mindcore-next-phase`, creada desde el `main` actualizado.
 - Aplicar la migración de historial con respaldo y autorización, si aún no se aplicó.
 - Implementar cada adapter 3D desde `agents.md` y `gradio_api/info`; no asumir parámetros comunes.
 - No fusionar ni desplegar automáticamente desde esta rama.
+
+
+## Memoria controlada por el usuario — 22 de diciembre de 2026
+
+- Conectado el CRUD de recuerdos a la tabla existente `public.memories`: alta, edición, pausa/reactivación, búsqueda y borrado.
+- El listado filtra por usuario y depende de RLS; el estado local se limpia al cambiar de cuenta.
+- El gateway carga solo recuerdos activos del propietario autenticado, limita el contexto y lo etiqueta como datos contextuales no confiables.
+- La memoria no se crea automáticamente; el usuario decide qué guardar.
+- No se creó una migración de memoria porque el esquema y las cuatro políticas RLS ya existen en Supabase.
+
+Pendiente: probar manualmente con dos cuentas, revisar que recuerdos de una cuenta nunca aparezcan en otra y comprobar su inclusión en solicitudes reales tras desplegar ai-gateway.
