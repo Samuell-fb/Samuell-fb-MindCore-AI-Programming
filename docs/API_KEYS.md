@@ -13,14 +13,15 @@ No necesitas una API key por cada modelo. Una clave de cuenta/proyecto por prove
 |---|---|---|
 | `GEMINI_API_KEY` | Google AI Studio | Gemini 4 Hydrogen, Gemini 3.8 Flash y Gemini 3.5 Flash-Lite |
 | `GROQ_API_KEY` | Groq | GPT OSS 20B, Qwen 3.8 27B y GPT OSS 120B |
-| `OPENROUTER_API_KEY` | OpenRouter | GLM 5.3, Nemotron 3 Ultra, Nemotron 3.5 Super VL y DeepSeek V4 Flash |
+| `OPENROUTER_API_KEY` | OpenRouter | GLM 5.3, Nemotron 3 Ultra y Nemotron 3.5 Super VL |
+| `HF_TOKEN` | Hugging Face Inference Providers | DeepSeek V4.1 Flash servido por DeepInfra mediante el router de Hugging Face |
 
 Crea las claves desde:
 - Google AI Studio: https://aistudio.google.com/apikey
 - GroqCloud: https://console.groq.com/keys
 - OpenRouter: https://openrouter.ai/settings/keys
 
-Pega cada valor directamente en Supabase con el nombre exacto de la tabla. No lo guardes en el repositorio.
+Pega cada valor directamente en Supabase → Edge Functions → Secrets con el nombre exacto de la tabla. No lo guardes en el repositorio. La integración DeepSeek usa el endpoint oficial de Hugging Face Inference Providers y selecciona el proveedor DeepInfra; la clave permanece solo en el servidor.
 
 ## Sincronización de Skills: GitHub Actions
 
@@ -67,3 +68,22 @@ No pongas la Secret Key en GitHub ni en el navegador. Después de guardar la Sit
 - `login-by-number`: desplegada y activa. Espera que Auth tenga CAPTCHA activo y la Site Key en el cliente.
 - Página oficial indicada: https://mincoreaistudio.netlify.app/
 - Tener una API key no garantiza uso gratuito o ilimitado. Respeta cuotas y límites de cada proveedor.
+
+
+## Hugging Face Inference Providers
+
+Añade el secreto:
+- `HF_TOKEN`: token de acceso de Hugging Face con permiso de inferencia. Guárdalo exclusivamente en Supabase Edge Functions → Secrets.
+
+El modelo integrado en el gateway es `deepseek-ai/DeepSeek-V4.1-Flash-1214` con el proveedor `deepinfra`. La solicitud se envía a `https://router.huggingface.co/v1/chat/completions` usando el sufijo de proveedor documentado `:deepinfra`.
+
+**Costos:** la tabla oficial actual de Hugging Face indica que las cuentas Free no reciben créditos mensuales incluidos para Inference Providers. DeepSeek V4.1 Flash-1214 vía DeepInfra aparece con precio de referencia de US$0.10 por 1 millón de tokens de entrada y US$0.29 por 1 millón de tokens de salida, sujetos a cambios del proveedor. No lo marques como gratuito ni habilites consumo compartido sin límites. Deshabilita el modelo en el frontend hasta configurar `HF_TOKEN` y probar una llamada real.
+
+Fuentes oficiales:
+- https://huggingface.co/docs/inference-providers/pricing
+- https://huggingface.co/docs/inference-providers/providers
+- https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214?inference_api=true&inference_provider=deepinfra
+
+## Cloudflare Workers
+
+La publicación principal usa `main` con `npx wrangler deploy`. Las ramas de preview usan `npx wrangler preview` y requieren que `wrangler.jsonc` incluya `previews: {}`. El directorio de assets queda filtrado por `.assetsignore`. No cambies los comandos en el panel de Cloudflare mientras esas opciones coincidan con el repositorio.
