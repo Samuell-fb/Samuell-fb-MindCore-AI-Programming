@@ -595,6 +595,8 @@
       const items=state.files.slice();
       const contextItems=selectContextAttachments(items);
       const uploaded=await uploadAttachments(contextItems);
+      // Keep every attachment as a real private file, even when only a subset fits the model context.
+      await uploadAttachments(items);
       const messageId=await persistUserMessage(userText);
       await linkMessageAttachments(items,messageId);
       state.messages.push({role:"user",content:userText});
