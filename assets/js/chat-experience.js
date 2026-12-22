@@ -4,7 +4,7 @@
   const models = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
   const logos = window.MINDCORE_BRAND_LOGOS || {};
   const $ = (selector, root = document) => root.querySelector(selector);
-  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], contextAttachments:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
+  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], contextAttachments:[], messages:[], conversationId:"", conversationTitle:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
   const MAX_FILE = 20 * 1024 * 1024;
   const MAX_TOTAL = 24 * 1024 * 1024;
   const MAX_ATTACHMENTS = 8;
@@ -164,12 +164,14 @@
       const video=document.createElement("video");video.src=item.url;video.controls=true;video.preload="metadata";video.playsInline=true;preview.append(video);
     } else {
       const symbol=document.createElement("span");symbol.className="attachment-file-symbol";
-      symbol.textContent=item.kind==="pdf"?"PDF":item.kind==="archive"?"ZIP":item.kind==="html"?"</>":item.kind==="code"?"{ }":"▤";
+      symbol.textContent=item.kind==="pdf"?"PDF":item.kind==="archive"?"ZIP":item.kind==="html"?"</>":item.kind==="code"?"{ }":item.kind==="document"?extOf(item.name).toUpperCase().slice(0,4):(extOf(item.name).toUpperCase().slice(0,5)||"FILE");
       preview.append(symbol);
     }
     const copy=document.createElement("div");copy.className="attachment-copy";
     const name=document.createElement("strong");name.textContent=item.name;
-    const meta=document.createElement("small");meta.textContent=item.mimeType+" · "+formatSize(item.size)+(item.uploaded?" · Guardado privado":"");
+    const meta=document.createElement("small");
+    const readReady=["image","audio","video","pdf","document","archive","html","code"].includes(item.kind);
+    meta.textContent=item.mimeType+" · "+formatSize(item.size)+(item.uploaded?" · Guardado privado":" · Pendiente de envío")+(readReady?" · Lectura preparada":" · Solo almacenamiento/descarga");
     copy.append(name,meta);
     const actions=document.createElement("div");actions.className="attachment-actions";
     const download=document.createElement("a");download.href=item.url;download.download=item.name;download.className="attachment-download";download.textContent="Descargar";
@@ -224,6 +226,7 @@
   function appendMessage(role,text,attachments,meta) {
     const wrap=document.createElement("article");
     wrap.className="chat-message "+role;
+    if(role==="assistant"&&/preparando|analizando|seleccionando modelo/i.test(String(text||"")))wrap.classList.add("message-pending");
     const avatar=document.createElement("div");
     avatar.className="message-avatar "+(role==="assistant"?"message-avatar-ai":"message-avatar-user");
     avatar.setAttribute("aria-hidden","true");
@@ -236,6 +239,10 @@
     rich.className="message-rich-content";
     renderText(rich,text);
     bubble.append(rich);
+    if(wrap.classList.contains("message-pending")){
+      const dots=document.createElement("span");dots.className="typing-dots";dots.setAttribute("aria-label","MindCore está trabajando");
+      dots.innerHTML="<i></i><i></i><i></i>";bubble.append(dots);
+    }
     column.append(bubble);
     if(attachments&&attachments.length){
       const grid=document.createElement("div");
@@ -285,12 +292,31 @@
     return first.length>52?first.slice(0,49)+"…":first;
   }
   function expandChat(prompt) {
-    state.expanded=true;$(".app-shell")?.classList.add("chat-mode");$("#chat-panel")?.classList.add("chat-expanded");
+    state.expanded=true;
+    $(".app-shell")?.classList.add("chat-mode");
+    $("#chat-panel")?.classList.add("chat-expanded");
     const bar=$("#chat-session-bar"),title=$("#chat-session-title"),cursor=$("#chat-title-cursor");
     if(bar)bar.hidden=false;
-    if(title){title.textContent="";const final=makeTitle(prompt);let i=0;cursor?.classList.add("typing");clearTimeout(state.titleTimer);
-      const type=()=>{title.textContent=final.slice(0,i++);if(i<=final.length)state.titleTimer=setTimeout(type,28);else cursor?.classList.remove("typing");};type();}
-    const badge=$("#chat-state-badge");if(badge)badge.textContent="CONVERSACIÓN ACTIVA";
+    if(title&&!state.conversationTitle){
+      state.conversationTitle=makeTitle(prompt);
+      title.textContent="";
+      const final=state.conversationTitle;
+      let i=0;
+      cursor?.classList.add("typing");
+      clearTimeout(state.titleTimer);
+      const type=()=>{
+        title.textContent=final.slice(0,i++);
+        if(i<=final.length)state.titleTimer=setTimeout(type,28);
+        else cursor?.classList.remove("typing");
+      };
+      type();
+    } else if(title && state.conversationTitle) {
+      title.textContent=state.conversationTitle;
+    }
+    const subtitle=$("#chat-session-subtitle");
+    if(subtitle)subtitle.textContent="Asistente multi-IA · archivos privados y contexto activo";
+    const badge=$("#chat-state-badge");
+    if(badge)badge.textContent="CONVERSACIÓN ACTIVA";
   }
   function collapseChat() {
     state.expanded=false;$(".app-shell")?.classList.remove("chat-mode");$("#chat-panel")?.classList.remove("chat-expanded");
@@ -298,7 +324,7 @@
   $("#chat-back-button")?.addEventListener("click",collapseChat);
   $("#chat-new-button")?.addEventListener("click",startNewChat);
   function startNewChat() {
-    state.messages=[];state.conversationId=id();state.contextAttachments=[];
+    state.messages=[];state.conversationId=id();state.conversationTitle="";state.contextAttachments=[];
     state.files.forEach(item=>URL.revokeObjectURL(item.url));state.files=[];state.sentAttachments.forEach(item=>URL.revokeObjectURL(item.url));state.sentAttachments=[];renderTray();
     const log=$("#chat-log");if(log)log.replaceChildren();
     const welcome=document.createElement("div");welcome.className="assistant-welcome";
