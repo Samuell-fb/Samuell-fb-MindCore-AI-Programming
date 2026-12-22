@@ -4,7 +4,7 @@
   const models = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
   const logos = window.MINDCORE_BRAND_LOGOS || {};
   const $ = (selector, root = document) => root.querySelector(selector);
-  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], contextAttachments:[], messages:[], conversationId:"", conversationTitle:"", conversationSaved:false, expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
+  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], contextAttachments:[], messages:[], conversationId:"", conversationTitle:"", conversationSaved:false, expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null, reasoningLevel:"medium" };
   const MAX_FILE = 20 * 1024 * 1024;
   const MAX_TOTAL = 24 * 1024 * 1024;
   const MAX_ATTACHMENTS = 8;
@@ -393,6 +393,11 @@
     models.filter(model=>model.apiModelId).forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
     select.value=state.selectedModel;updateModelBadge(currentModel(),state.selectedModel==="auto");
   }
+  $("#reasoning-level")?.addEventListener("change",event=>{
+    state.reasoningLevel=event.target.value||"medium";
+    const labels={low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"};
+    toast("Razonamiento solicitado: "+(labels[state.reasoningLevel]||"Equilibrado")+". El proveedor aplicará su nivel compatible.");
+  });
   $("#model-picker-trigger")?.addEventListener("click",()=>{
     const menu=$("#model-picker-menu");if(!menu)return;menu.hidden=!menu.hidden;
     $("#model-picker-trigger").setAttribute("aria-expanded",String(!menu.hidden));
@@ -564,10 +569,10 @@
     return selected.reverse();
   }
 
-  async function callGateway(messages,attachments,conversationId) {
+  async function callGateway(messages,attachments,conversationId,reasoningLevel) {
     const requested=state.selectedModel==="auto"?"auto":(currentModel()?.apiModelId||"");
     if(!requested)throw new Error("No se encontró el identificador API del modelo seleccionado.");
-    const response=await state.supabase.functions.invoke("ai-gateway",{body:{model:requested,messages:messages.slice(-20),attachments:attachments,conversationId:conversationId}});
+    const response=await state.supabase.functions.invoke("ai-gateway",{body:{model:requested,messages:messages.slice(-20),attachments:attachments,conversationId:conversationId,reasoningLevel:reasoningLevel||"medium"}});
     if(response.error){
       let message="";
       try{if(response.error.context&&typeof response.error.context.json==="function"){const data=await response.error.context.json();message=data.message||data.error||"";}}catch{}
@@ -605,11 +610,15 @@
       state.contextAttachments=contextItems;
       waiting.remove();input.value="";state.files=[];renderTray();
       const pending=appendMessage("assistant","Analizando archivos y eligiendo modelo compatible…");
-      const result=await callGateway(state.messages,uploaded,state.conversationId);
+      state.reasoningLevel=$("#reasoning-level")?.value||state.reasoningLevel||"medium";
+      const result=await callGateway(state.messages,uploaded,state.conversationId,state.reasoningLevel);
       pending.remove();
       state.messages.push({role:"assistant",content:result.text});
       const used=modelForId(result.model)||currentModel()||{name:result.model||"Modelo",logoKey:result.provider==="Google AI Studio"?"gemini":""};
-      appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      const reasoningLabel={low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"};
+      const reasoningMeta=result.reasoningApplied==="default"?"Razonamiento predeterminado":
+        ((reasoningLabel[result.reasoningRequested]||"Razonamiento")+" · "+(result.reasoningApplied||"según proveedor"));
+      appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name+" · "+reasoningMeta,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
       if(result.fallback && used.key){state.selectedModel=used.key;const select=$("#model-select");if(select)select.value=used.key;}
       updateModelBadge(used,state.selectedModel==="auto");
       if(result.persisted===false)toast("La respuesta llegó, pero no se pudo guardar el mensaje del asistente. "+(result.persistError||"Revisa la configuración de Supabase."));
