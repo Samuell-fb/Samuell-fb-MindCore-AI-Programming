@@ -63,8 +63,7 @@ window.MINDCORE_MODELS = Object.freeze([
     status: "verified",
     description: "Modelo multimodal de 27B para programación, razonamiento y análisis visual.",
     useCase: "Programación y razonamiento",
-    contextLabel: "131,072 tokens",
-    modalities: ["text", "image"]
+    contextLabel: "131,072 tokens"
   },
   {
     logoKey: "openai",
@@ -119,8 +118,7 @@ window.MINDCORE_MODELS = Object.freeze([
     description: "Modelo multimodal que admite texto, imágenes, documentos, capturas y video.",
     useCase: "Imágenes, PDFs y capturas",
     contextLabel: "1,048,576 tokens",
-    priceLabel: "Gratis con límites",
-    modalities: ["text", "image", "video", "document"]
+    priceLabel: "Gratis con límites"
   },
   {
     logoKey: "openrouter",
