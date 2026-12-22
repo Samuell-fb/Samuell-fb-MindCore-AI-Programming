@@ -358,6 +358,7 @@
 
   async function handleSubmit(event) {
     event.preventDefault();
+    event.stopImmediatePropagation();
     const input=$("#prompt-input"),prompt=input.value.trim();
     if(!prompt&&!state.files.length){toast("Escribe un mensaje o adjunta archivos.");input.focus();return;}
     if(!state.supabase){$("#top-auth-button")?.click();toast("No se pudo conectar con Supabase.");return;}
@@ -397,11 +398,7 @@
   picker?.addEventListener("change",async event=>{
     event.preventDefault();event.stopImmediatePropagation();await addFiles(event.target.files);event.target.value="";
   },true);
-  $("#files-picker")?.addEventListener("change",async event=>{
-    event.preventDefault();event.stopImmediatePropagation();await addFiles(event.target.files);event.target.value="";
-  },true);
   $("#composer-form")?.addEventListener("submit",handleSubmit,true);
-  $("#upload-zone")?.addEventListener("drop",async event=>{event.preventDefault();event.stopImmediatePropagation();await addFiles(event.dataTransfer.files);},true);
   if(window.supabase&&typeof window.supabase.createClient==="function"&&config.supabaseUrl&&config.supabasePublishableKey){
     state.supabase=window.MINDCORE_SUPABASE||window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey);
     state.ready=state.supabase.auth.getUser().then(({data})=>{state.user=data?.user||null;}).catch(()=>{state.user=null;});
