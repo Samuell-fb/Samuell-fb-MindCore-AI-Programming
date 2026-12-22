@@ -4,7 +4,7 @@
   const models = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
   const logos = window.MINDCORE_BRAND_LOGOS || {};
   const $ = (selector, root = document) => root.querySelector(selector);
-  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
+  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], contextAttachments:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
   const MAX_FILE = 20 * 1024 * 1024;
   const MAX_TOTAL = 24 * 1024 * 1024;
   const MAX_ATTACHMENTS = 8;
@@ -222,21 +222,61 @@
     }
   }
   function appendMessage(role,text,attachments,meta) {
-    const wrap=document.createElement("div");wrap.className="chat-message "+role;
-    const bubble=document.createElement("div");bubble.className="message-bubble";
-    const rich=document.createElement("div");rich.className="message-rich-content";renderText(rich,text);bubble.append(rich);
+    const wrap=document.createElement("article");
+    wrap.className="chat-message "+role;
+    const avatar=document.createElement("div");
+    avatar.className="message-avatar "+(role==="assistant"?"message-avatar-ai":"message-avatar-user");
+    avatar.setAttribute("aria-hidden","true");
+    avatar.textContent=role==="assistant"?"✦":"S";
+    const column=document.createElement("div");
+    column.className="message-column";
+    const bubble=document.createElement("div");
+    bubble.className="message-bubble";
+    const rich=document.createElement("div");
+    rich.className="message-rich-content";
+    renderText(rich,text);
+    bubble.append(rich);
+    column.append(bubble);
     if(attachments&&attachments.length){
-      const grid=document.createElement("div");grid.className="message-attachments";
+      const grid=document.createElement("div");
+      grid.className="message-attachments";
       attachments.forEach(item=>grid.append(cardFor(item,true)));
-      wrap.append(bubble,grid);
-    } else wrap.append(bubble);
-    if(role==="assistant"&&meta){
-      const bar=document.createElement("div");bar.className="message-model-meta";bar.append(logo(meta.logoKey,"AI","message-model-logo"));
-      const label=document.createElement("span");label.textContent=(meta.provider||"IA")+" · "+(meta.modelName||"Modelo");bar.append(label);
-      if(meta.fallback){const note=document.createElement("small");note.className="fallback-notice";note.textContent="Cambio automático por límite · contexto conservado";bar.append(note);}
-      wrap.append(bar);
+      column.append(grid);
     }
-    $("#chat-log")?.append(wrap);wrap.scrollIntoView({behavior:"smooth",block:"nearest"});return wrap;
+    const footer=document.createElement("div");
+    footer.className="message-footer";
+    const time=document.createElement("time");
+    const now=new Date();
+    time.dateTime=now.toISOString();
+    time.textContent=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    footer.append(time);
+    if(role==="user"){
+      const ticks=document.createElement("span");
+      ticks.className="message-ticks";
+      ticks.setAttribute("aria-label","Mensaje enviado");
+      ticks.textContent="✓✓";
+      footer.append(ticks);
+    }
+    bubble.append(footer);
+    if(role==="assistant"&&meta){
+      const bar=document.createElement("div");
+      bar.className="message-model-meta";
+      bar.append(logo(meta.logoKey,"AI","message-model-logo"));
+      const label=document.createElement("span");
+      label.textContent=(meta.provider||"IA")+" · "+(meta.modelName||"Modelo");
+      bar.append(label);
+      if(meta.fallback){
+        const note=document.createElement("small");
+        note.className="fallback-notice";
+        note.textContent="Cambio automático por límite · contexto conservado";
+        bar.append(note);
+      }
+      column.append(bar);
+    }
+    wrap.append(avatar,column);
+    $("#chat-log")?.append(wrap);
+    wrap.scrollIntoView({behavior:"smooth",block:"nearest"});
+    return wrap;
   }
 
   function makeTitle(prompt) {
@@ -256,8 +296,9 @@
     state.expanded=false;$(".app-shell")?.classList.remove("chat-mode");$("#chat-panel")?.classList.remove("chat-expanded");
   }
   $("#chat-back-button")?.addEventListener("click",collapseChat);
+  $("#chat-new-button")?.addEventListener("click",startNewChat);
   function startNewChat() {
-    state.messages=[];state.conversationId=id();
+    state.messages=[];state.conversationId=id();state.contextAttachments=[];
     state.files.forEach(item=>URL.revokeObjectURL(item.url));state.files=[];state.sentAttachments.forEach(item=>URL.revokeObjectURL(item.url));state.sentAttachments=[];renderTray();
     const log=$("#chat-log");if(log)log.replaceChildren();
     const welcome=document.createElement("div");welcome.className="assistant-welcome";
@@ -343,6 +384,22 @@
     return result;
   }
 
+  function selectContextAttachments(currentItems) {
+    const selected=currentItems.slice();
+    const selectedIds=new Set(selected.map(item=>item.id));
+    let total=selected.reduce((sum,item)=>sum+item.size,0);
+    const previous=state.contextAttachments.slice().reverse();
+    for(const item of previous){
+      if(selected.length>=MAX_ATTACHMENTS)break;
+      if(selectedIds.has(item.id))continue;
+      if(total+item.size>MAX_TOTAL)continue;
+      selected.push(item);
+      selectedIds.add(item.id);
+      total+=item.size;
+    }
+    return selected.reverse();
+  }
+
   async function callGateway(messages,attachments) {
     const requested=state.selectedModel==="auto"?"auto":(currentModel()?.apiModelId||"");
     if(!requested)throw new Error("No se encontró el identificador API del modelo seleccionado.");
@@ -370,11 +427,13 @@
       expandChat(prompt||"Analizar archivos adjuntos");
       if(!state.conversationId)state.conversationId=id();
       const items=state.files.slice();
-      const uploaded=await uploadAttachments(items);
+      const contextItems=selectContextAttachments(items);
+      const uploaded=await uploadAttachments(contextItems);
       const userText=prompt||"Analiza los archivos adjuntos. Describe el contenido que puedas leer y cualquier límite de formato.";
       state.messages.push({role:"user",content:userText});
       appendMessage("user",userText,items);
       state.sentAttachments.push(...items);
+      state.contextAttachments=contextItems;
       waiting.remove();input.value="";state.files=[];renderTray();
       const pending=appendMessage("assistant","Analizando archivos y eligiendo modelo compatible…");
       const result=await callGateway(state.messages,uploaded);
