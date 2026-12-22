@@ -4,7 +4,7 @@
   const models = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
   const logos = window.MINDCORE_BRAND_LOGOS || {};
   const $ = (selector, root = document) => root.querySelector(selector);
-  const state = { supabase:null, user:null, files:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
+  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
   const MAX_FILE = 20 * 1024 * 1024;
   const MAX_TOTAL = 24 * 1024 * 1024;
   const MAX_ATTACHMENTS = 8;
@@ -49,8 +49,22 @@
     if (textExt.has(ext) || mime.startsWith("text/") || mime.includes("json") || mime.includes("xml")) return "code";
     return "file";
   }
+  function loadBrowserLibrary(globalName, sourceUrl) {
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (libraryPromises[globalName]) return libraryPromises[globalName];
+    libraryPromises[globalName] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = sourceUrl;
+      script.async = true;
+      script.onload = () => window[globalName] ? resolve(window[globalName]) : reject(new Error("No se pudo iniciar " + globalName));
+      script.onerror = () => reject(new Error("No se pudo cargar el lector " + globalName));
+      document.head.append(script);
+    });
+    return libraryPromises[globalName];
+  }
   async function readZip(file) {
-    if (!window.JSZip) return "[ZIP] Archivo comprimido adjunto. No se pudo cargar el lector ZIP en el navegador; se enviará la ficha del archivo.";
+    try { await loadBrowserLibrary("JSZip", "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"); }
+    catch { return "[ZIP] No se pudo cargar el lector ZIP. El archivo original está adjunto y descargable, pero no se extrajo el contenido."; }
     const zip = await window.JSZip.loadAsync(await file.arrayBuffer(), {checkCRC32:false});
     const entries = Object.values(zip.files).filter(x => !x.dir);
     const names = entries.slice(0,70).map(x => x.name).join("\n");
@@ -97,8 +111,8 @@
     }
   }
   async function readPdf(file) {
-    if (!window.pdfjsLib) return "";
     try {
+      await loadBrowserLibrary("pdfjsLib", "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");
       window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
       const pdf = await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
       const pages = [];
@@ -388,7 +402,7 @@
   $("#upload-zone")?.addEventListener("drop",async event=>{event.preventDefault();event.stopImmediatePropagation();await addFiles(event.dataTransfer.files);},true);
   if(window.supabase&&typeof window.supabase.createClient==="function"&&config.supabaseUrl&&config.supabasePublishableKey){
     state.supabase=window.MINDCORE_SUPABASE||window.supabase.createClient(config.supabaseUrl,config.supabasePublishableKey);
-    state.supabase.auth.getUser().then(({data})=>{state.user=data?.user||null;}).catch(()=>{});
+    state.ready=state.supabase.auth.getUser().then(({data})=>{state.user=data?.user||null;}).catch(()=>{state.user=null;});
     state.supabase.auth.onAuthStateChange((_event,session)=>{state.user=session?.user||null;});
   }
   state.conversationId=id();
