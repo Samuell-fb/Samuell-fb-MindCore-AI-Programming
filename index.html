@@ -26,6 +26,10 @@
         <button class="nav-link" type="button" data-view="files"><span class="nav-icon">▤</span><span>Mis archivos</span></button>
         <button class="nav-link" type="button" data-view="memory"><span class="nav-icon">◉</span><span>Memoria</span></button>
         <button class="nav-link" type="button" data-view="models"><span class="nav-icon">◇</span><span>Modelos de IA</span></button>
+        <div class="workspace-label nav-section-label">CREACIÓN</div>
+        <button class="nav-link" type="button" data-view="code-studio"><span class="nav-icon">⌘</span><span>Code Studio</span></button>
+        <button class="nav-link" type="button" data-view="ai-agents"><span class="nav-icon">✧</span><span>AI Agents</span></button>
+        <button class="nav-link" type="button" data-view="3d-studio"><span class="nav-icon">◈</span><span>3D Studio</span></button>
       </nav>
       <div class="sidebar-divider"></div>
       <div class="workspace-label">PROYECTO</div>
@@ -38,9 +42,9 @@
       <div class="phase-card">
         <div class="phase-card-top"><span class="tiny-live"></span><span>DESARROLLO ACTIVO</span></div>
         <strong>Construyendo MindCore</strong>
-        <p>La base visual está lista. Las conexiones reales se activarán por fases.</p>
+        <p>Chat, cuentas y recursos conectados progresivamente. Los módulos nuevos muestran su estado real.</p>
         <div class="phase-progress"><span></span></div>
-        <div class="phase-footer"><span>Fase 1 de 5</span><span>Interfaz</span></div>
+        <div class="phase-footer"><span>Fase 1 de 10</span><span>Fundación</span></div>
       </div>
       <div class="sidebar-user">
         <div class="avatar">MC</div><div class="sidebar-user-copy"><strong>Invitado</strong><small>Vista previa</small></div>
@@ -109,7 +113,7 @@
 
           <div class="workspace-heading">
             <div><span class="section-kicker">TU ESTUDIO DIGITAL</span><h2>Espacio de trabajo</h2></div>
-            <div class="workspace-heading-right"><span class="preview-badge">VISTA PREVIA</span><span class="date-label">PRIMERA VERSIÓN</span></div>
+            <div class="workspace-heading-right"><span class="preview-badge">MÓDULOS POR FASES</span><span class="date-label">MINDCORE WORKSPACE</span></div>
           </div>
 
           <div class="workspace-grid">
@@ -214,6 +218,99 @@
           <div class="page-title-row"><div><span class="section-kicker">ENRUTAMIENTO INTELIGENTE</span><h1>Modelos de IA</h1><p>Una interfaz para elegir el proveedor y el modelo adecuado para cada tarea.</p></div><span class="preview-badge" id="model-count">IDs DE MODELO VERIFICADOS · CONECTORES PENDIENTES</span></div>
           <div class="models-grid model-catalog-grid" id="models-grid" aria-live="polite"></div>
           <div class="info-strip"><span class="info-symbol">◇</span><div><strong>Las claves nunca estarán en el navegador.</strong><p>Las solicitudes pasarán por una Edge Function de Supabase. Los secretos de cada proveedor vivirán exclusivamente en el servidor.</p></div></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="code-studio" hidden>
+          <div class="page-title-row">
+            <div><span class="section-kicker">ENTORNO DE DESARROLLO</span><h1>Code Studio</h1><p>Edita HTML y comprueba una vista previa aislada directamente en tu navegador.</p></div>
+            <span class="preview-badge">EDITOR LOCAL</span>
+          </div>
+          <div class="studio-toolbar">
+            <div class="studio-file-tab"><span class="studio-file-dot"></span><strong>index.html</strong><small>HTML5</small></div>
+            <div class="studio-toolbar-actions">
+              <button class="secondary-button" id="studio-preview-button" type="button">↻ Actualizar vista</button>
+              <button class="secondary-button" id="studio-download-button" type="button">↓ Descargar HTML</button>
+            </div>
+          </div>
+          <div class="studio-layout">
+            <section class="glass-card studio-editor-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">EDITOR</span><h2>index.html</h2></div><span class="studio-local-state"><i></i> SOLO ESTE NAVEGADOR</span></div>
+              <label class="sr-only" for="studio-code-input">Código HTML</label>
+              <textarea id="studio-code-input" class="studio-code-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor HTML" wrap="off"></textarea>
+              <div class="studio-editor-footer"><label class="studio-toggle"><input id="studio-allow-scripts" type="checkbox"><span>Permitir JavaScript inline en la vista previa</span></label><span>Sin acceso al dominio principal</span></div>
+            </section>
+            <section class="glass-card studio-preview-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">VISTA PREVIA</span><h2>Resultado</h2></div><span class="studio-preview-state">SANDBOX</span></div>
+              <iframe id="studio-preview-frame" class="studio-preview-frame" title="Vista previa aislada del proyecto HTML" sandbox=""></iframe>
+              <p class="studio-footnote">La vista previa se ejecuta en un iframe aislado. No hay terminal ni ejecución de proyectos en un servidor.</p>
+            </section>
+          </div>
+          <div class="studio-bottom-actions">
+            <div><strong>¿Quieres que MindCore trabaje sobre este código?</strong><span>Envía el contenido al chat para pedir una revisión, explicación o mejora.</span></div>
+            <button class="primary-button" id="studio-send-chat" type="button">Consultar a MindCore ↗</button>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view-panel="ai-agents" hidden>
+          <div class="page-title-row">
+            <div><span class="section-kicker">PLANIFICACIÓN Y ORQUESTACIÓN</span><h1>AI Agents</h1><p>Define un objetivo y prepara un plan verificable con el asistente de MindCore.</p></div>
+            <span class="preview-badge">PLANIFICACIÓN ASISTIDA</span>
+          </div>
+          <div class="agent-hero glass-card">
+            <div class="agent-orb">✧</div>
+            <div><span class="section-kicker">MINDCORE TASK MANAGER</span><h2>Convierte una idea en un plan de trabajo.</h2><p>MindCore puede ayudarte a descomponer un objetivo, definir entregables y criterios de aceptación. La ejecución autónoma de herramientas y subagentes todavía no está habilitada.</p></div>
+          </div>
+          <div class="studio-layout agent-layout">
+            <section class="glass-card agent-plan-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA TAREA</span><h2>¿Qué quieres conseguir?</h2></div><span class="studio-preview-state">BORRADOR</span></div>
+              <label class="sr-only" for="agent-goal-input">Objetivo de la tarea</label>
+              <textarea id="agent-goal-input" class="agent-goal-input" maxlength="6000" placeholder="Ej. Analiza mi proyecto, identifica errores, propón una arquitectura y crea un plan de pruebas..."></textarea>
+              <div class="agent-plan-footer"><span>Se enviará como solicitud de planificación al chat.</span><button class="primary-button" id="agent-plan-button" type="button">Preparar plan ↗</button></div>
+            </section>
+            <section class="glass-card agent-status-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">CAPACIDADES</span><h2>Estado de los agentes</h2></div></div>
+              <div class="agent-status-row"><span class="agent-status-icon cyan">✓</span><div><strong>Planificación con IA</strong><small>Disponible a través del chat conectado.</small></div><badge class="agent-state-ready">Disponible</badge></div>
+              <div class="agent-status-row"><span class="agent-status-icon purple">⌘</span><div><strong>Edición de repositorios</strong><small>Requiere un adaptador de herramientas con permisos.</small></div><span class="agent-state-pending">Pendiente</span></div>
+              <div class="agent-status-row"><span class="agent-status-icon orange">▣</span><div><strong>Terminal y navegador</strong><small>Necesitan un sandbox y conectores seguros.</small></div><span class="agent-state-pending">Pendiente</span></div>
+              <div class="agent-status-row"><span class="agent-status-icon green">◷</span><div><strong>Tareas persistentes</strong><small>Requieren cola, eventos y recuperación en backend.</small></div><span class="agent-state-pending">Pendiente</span></div>
+            </section>
+          </div>
+          <div class="info-strip"><span class="info-symbol">i</span><div><strong>Sin agentes ficticios.</strong><p>Esta vista no afirma que haya tareas en ejecución ni muestra porcentajes simulados. Los estados cambiarán cuando exista un orquestador real.</p></div></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="3d-studio" hidden>
+          <div class="page-title-row">
+            <div><span class="section-kicker">GENERACIÓN DE ACTIVOS</span><h1>3D Studio</h1><p>Un taller para preparar modelos 3D desde texto o imágenes, con una cola de tareas y visor como siguiente integración.</p></div>
+            <span class="preview-badge">INTEGRACIÓN EN PREPARACIÓN</span>
+          </div>
+          <div class="three-d-hero glass-card">
+            <div class="three-d-orb">◈</div>
+            <div><span class="section-kicker">MINDCORE / 3D WORKSHOP</span><h2>De una descripción a un activo tridimensional.</h2><p>La interfaz prepara los flujos. Antes de activar la generación se deben validar los endpoints, parámetros, licencias y cuotas de cada Space.</p></div>
+          </div>
+          <div class="three-d-workflow glass-card">
+            <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA GENERACIÓN</span><h2>Configura tu modelo</h2></div><span class="studio-preview-state">SIN EJECUTAR</span></div>
+            <label for="three-d-mode">Tipo de creación</label>
+            <select id="three-d-mode" class="model-select">
+              <option value="text">Texto a 3D</option>
+              <option value="image">Imagen a 3D</option>
+              <option value="multi-image">Varias imágenes a 3D</option>
+            </select>
+            <label for="three-d-model">Modelo candidato</label>
+            <select id="three-d-model" class="model-select">
+              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2</option>
+              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1</option>
+              <option value="stabilityai/stable-fast-3d">Stable Fast 3D</option>
+            </select>
+            <label for="three-d-prompt">Describe el objeto o personaje</label>
+            <textarea id="three-d-prompt" class="three-d-prompt" maxlength="3000" placeholder="Ej. Un robot explorador de estilo low-poly, con paneles de energía azules..."></textarea>
+            <div class="three-d-actions"><span>La generación y la subida de imágenes aún no están conectadas.</span><button class="secondary-button" id="three-d-send-chat" type="button">Pedir ayuda al chat ↗</button></div>
+          </div>
+          <div class="three-d-model-grid">
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">MICROSOFT</span><h3>TRELLIS.2</h3><p>Conversión de imagen a 3D; consultar esquema y licencia del Space.</p><a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">TENCENT</span><h3>Hunyuan3D 2.1</h3><p>Flujo de imagen o texto a 3D sujeto a los endpoints reales del Space.</p><a href="https://huggingface.co/spaces/tencent/Hunyuan3D-2.1" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">STABILITY AI</span><h3>Stable Fast 3D</h3><p>Candidato para reconstrucción rápida desde una imagen.</p><a href="https://huggingface.co/spaces/stabilityai/stable-fast-3d" target="_blank" rel="noopener noreferrer">Revisar Space ↗</a><span class="three-d-model-state">Pendiente de verificación</span></article>
+          </div>
+          <div class="info-strip"><span class="info-symbol">i</span><div><strong>La cuota de GPU depende del token utilizado.</strong><p>Hugging Face ZeroGPU aplica límites diarios por cuenta. No se anuncia una generación gratuita ilimitada ni se comparte un token de propietario sin límites por usuario.</p></div></div>
         </section>
       </div>
       <footer class="app-footer"><span>© 2026 MindCore AI Programming</span><span><i class="footer-pulse"></i> CONSTRUYENDO EL FUTURO DEL CÓDIGO</span></footer>
