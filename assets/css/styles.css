@@ -1239,3 +1239,17 @@ body{
 @media(prefers-reduced-motion:reduce){
   .chat-mode .chat-expanded .chat-message,.typing-dots i{animation:none!important}
 }
+
+
+/* Persistent conversation sidebar */
+.conversations-label{margin-top:18px}
+.conversation-list{display:flex;flex-direction:column;gap:5px;max-height:min(38vh,340px);overflow:auto;padding:0 7px 10px}
+.conversation-list-empty{margin:0;padding:9px 8px;color:#71829f;font-size:10px;line-height:1.6}
+.conversation-item{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:9px 10px;border:1px solid transparent;border-radius:9px;color:#aebbd3;background:transparent;text-align:left;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.conversation-item:hover{border-color:rgba(105,177,223,.16);color:#e5f5ff;background:rgba(91,139,190,.09)}
+.conversation-item.active{border-color:rgba(117,108,255,.27);color:#f0edff;background:linear-gradient(100deg,rgba(104,74,201,.2),rgba(36,127,175,.1))}
+.conversation-item-icon{display:grid;flex:0 0 25px;width:25px;height:25px;place-items:center;border:1px solid rgba(113,166,223,.16);border-radius:8px;color:#7eddf2;background:rgba(51,130,175,.1);font-size:11px}
+.conversation-item-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.conversation-item-copy strong{overflow:hidden;font-size:10px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.conversation-item-copy small{color:#788ca9;font-size:8px}
+@media(max-width:760px){.conversation-list{max-height:27vh}.conversation-item{min-height:42px}}
