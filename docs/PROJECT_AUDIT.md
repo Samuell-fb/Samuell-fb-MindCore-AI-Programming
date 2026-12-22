@@ -109,3 +109,16 @@ No realizado:
 | Cloudflare | `wrangler.jsonc` y `.assetsignore` están presentes en la rama. | Raíz del repositorio | Producción main ya desplegó configuración anterior; el siguiente despliegue depende de merge autorizado. |
 
 No se considera probado en producción ningún módulo de esta continuación. La generación 3D sigue pendiente de adapters Space específicos y prueba real de cada esquema.
+
+
+## Memoria manual conectada (22 de diciembre de 2026)
+
+La tabla `public.memories` fue inspeccionada directamente en Supabase. Contiene `label`, `content`, `category`, `is_active`, `created_at` y `updated_at`, con RLS de SELECT/INSERT/UPDATE/DELETE limitada al propietario mediante `auth.uid() = user_id`.
+
+En la rama `feature/mindcore-next-phase`:
+- El panel permite crear y editar recuerdos explícitamente.
+- Cada recuerdo se puede pausar/reactivar y eliminar.
+- La lista tiene búsqueda y se limpia al cambiar de cuenta.
+- `ai-gateway` carga hasta 12 recuerdos activos del mismo usuario, con un límite agregado de contexto, y los añade como información contextual no confiable a los proveedores.
+
+No existe captura automática de recuerdos, ni inferencia que guarde datos por sí sola. No se almacenan automáticamente datos sensibles. Falta prueba E2E con dos cuentas y probar el comportamiento con una Edge Function desplegada.
