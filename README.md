@@ -1,6 +1,6 @@
 # MindCore AI Programming
 
-Plataforma web de programación asistida por IA, con chat multimodelo, Skills, almacenamiento privado y módulos de creación.
+Plataforma web de programación asistida por IA, con chat multimodelo, Skills, gestión privada de archivos y módulos de creación. La memoria de largo plazo y varios módulos avanzados están en desarrollo por fases.
 
 ## Página publicada
 
