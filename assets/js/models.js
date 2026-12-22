@@ -128,8 +128,8 @@ window.MINDCORE_MODELS = Object.freeze([
     provider: "Hugging Face · DeepInfra",
     providerKey: "huggingface",
     apiModelId: "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
-    status: "verified",
-    description: "Modelo de DeepSeek servido mediante Hugging Face Inference Providers; requiere HF_TOKEN y créditos del proveedor.",
+    status: "pending",
+    description: "Integración de servidor preparada; requiere HF_TOKEN y una prueba de inferencia correcta antes de habilitar la selección manual.",
     useCase: "Programación, análisis de código y razonamiento",
     contextLabel: "1,048,576 tokens",
     priceLabel: "Pago según uso"
