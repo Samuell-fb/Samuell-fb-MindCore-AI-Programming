@@ -1538,7 +1538,14 @@
     });
 
     state.supabase.auth.onAuthStateChange((event, session) => {
-      state.user = session?.user || null;
+      const previousUserId = state.user?.id || null;
+      const nextUser = session?.user || null;
+      state.user = nextUser;
+      if (previousUserId !== (nextUser?.id || null)) {
+        state.memories = [];
+        resetMemoryForm();
+        renderMemories();
+      }
       window.setTimeout(async () => {
         await refreshUser().catch(() => {});
         if (state.view === "memory") await loadMemories().catch(() => {});
