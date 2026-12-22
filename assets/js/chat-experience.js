@@ -4,7 +4,7 @@
   const models = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
   const logos = window.MINDCORE_BRAND_LOGOS || {};
   const $ = (selector, root = document) => root.querySelector(selector);
-  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
+  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], messages:[], conversationId:"", expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
   const MAX_FILE = 20 * 1024 * 1024;
   const MAX_TOTAL = 24 * 1024 * 1024;
   const MAX_ATTACHMENTS = 8;
@@ -258,7 +258,7 @@
   $("#chat-back-button")?.addEventListener("click",collapseChat);
   function startNewChat() {
     state.messages=[];state.conversationId=id();
-    state.files.forEach(item=>URL.revokeObjectURL(item.url));state.files=[];renderTray();
+    state.files.forEach(item=>URL.revokeObjectURL(item.url));state.files=[];state.sentAttachments.forEach(item=>URL.revokeObjectURL(item.url));state.sentAttachments=[];renderTray();
     const log=$("#chat-log");if(log)log.replaceChildren();
     const welcome=document.createElement("div");welcome.className="assistant-welcome";
     const avatar=document.createElement("div");avatar.className="assistant-avatar";avatar.textContent="✦";
@@ -330,6 +330,7 @@
     if(!state.conversationId)state.conversationId=id();
     const result=[];
     for(const item of items){
+      if(item.uploaded && item.path){result.push({path:item.path,name:item.name,mimeType:item.mimeType,size:item.size,kind:item.kind,extractedText:item.text||""});continue;}
       const safeName=item.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g,"_").slice(0,100)||"adjunto";
       const path=state.user.id+"/chats/"+state.conversationId+"/"+item.id+"-"+safeName;
       const upload=await state.supabase.storage.from("user-files").upload(path,item.file,{upsert:false,contentType:item.mimeType,cacheControl:"3600"});
@@ -372,6 +373,7 @@
       const userText=prompt||"Analiza los archivos adjuntos. Describe el contenido que puedas leer y cualquier límite de formato.";
       state.messages.push({role:"user",content:userText});
       appendMessage("user",userText,items);
+      state.sentAttachments.push(...items);
       waiting.remove();input.value="";state.files=[];renderTray();
       const pending=appendMessage("assistant","Analizando archivos y eligiendo modelo compatible…");
       const result=await callGateway(state.messages,uploaded);
