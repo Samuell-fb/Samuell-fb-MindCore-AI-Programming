@@ -27,7 +27,10 @@
     files: "Mis archivos",
     memory: "Memoria",
     models: "Modelos de IA",
-    plugins: "Complementos"
+    plugins: "Complementos",
+    "code-studio": "Code Studio",
+    "ai-agents": "AI Agents",
+    "3d-studio": "3D Studio"
   };
 
   function toast(message) {
@@ -63,6 +66,97 @@
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
   $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
   $("#help-button")?.addEventListener("click", () => toast("Consulta README.md y docs/ para ver la arquitectura y la configuración."));
+
+  function sendPromptToMindCore(prompt) {
+    const text = String(prompt || "").trim();
+    const input = $("#prompt-input");
+    const form = $("#composer-form");
+    if (!text || !input || !form) {
+      toast("No se pudo preparar la solicitud. Abre el chat e inténtalo de nuevo.");
+      return;
+    }
+    navigate("workspace");
+    input.value = text;
+    input.focus();
+    form.requestSubmit();
+  }
+
+  const studioCodeInput = $("#studio-code-input");
+  const studioFrame = $("#studio-preview-frame");
+  const studioDefaultCode = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi primer proyecto</title>
+  <style>
+    body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1424;color:#eef4ff}
+    main{max-width:560px;padding:36px;border:1px solid #34445e;border-radius:18px;background:#121f34}
+    h1{margin-top:0;color:#7ce7f4}p{line-height:1.6;color:#bac9dd}
+    button{padding:10px 15px;border:0;border-radius:9px;background:#79dff0;color:#07111b;font-weight:700}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hola, MindCore.</h1>
+    <p>Este es tu espacio de vista previa. Edita el HTML y actualiza la vista para ver los cambios.</p>
+    <button type="button">Botón de ejemplo</button>
+  </main>
+</body>
+</html>`;
+
+  function renderStudioPreview() {
+    if (!studioCodeInput || !studioFrame) return;
+    const code = studioCodeInput.value;
+    const allowScripts = Boolean($("#studio-allow-scripts")?.checked);
+    const csp = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; script-src " +
+      (allowScripts ? "'unsafe-inline'" : "'none'") +
+      "; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
+    const meta = '<meta http-equiv="Content-Security-Policy" content="' + csp + '">';
+    let documentHtml = code;
+    if (/<head(?:\s[^>]*)?>/i.test(documentHtml)) {
+      documentHtml = documentHtml.replace(/<head(?:\s[^>]*)?>/i, match => match + meta);
+    } else {
+      documentHtml = "<!doctype html><html lang='es'><head><meta charset='utf-8'>" + meta +
+        "</head><body>" + documentHtml + "</body></html>";
+    }
+    studioFrame.setAttribute("sandbox", allowScripts ? "allow-scripts" : "");
+    studioFrame.srcdoc = documentHtml;
+  }
+
+  if (studioCodeInput) {
+    studioCodeInput.value = studioDefaultCode;
+    renderStudioPreview();
+  }
+  $("#studio-preview-button")?.addEventListener("click", renderStudioPreview);
+  $("#studio-allow-scripts")?.addEventListener("change", renderStudioPreview);
+  $("#studio-download-button")?.addEventListener("click", () => {
+    if (!studioCodeInput) return;
+    const blob = new Blob([studioCodeInput.value], {type:"text/html;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "index.html";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $("#studio-send-chat")?.addEventListener("click", () => {
+    sendPromptToMindCore("Revisa este código HTML de mi Code Studio. Identifica errores, problemas de accesibilidad y mejoras visuales. Propón cambios concretos y devuelve el código actualizado en un bloque completo:\n\n" + (studioCodeInput?.value || ""));
+  });
+  $("#agent-plan-button")?.addEventListener("click", () => {
+    const goal = $("#agent-goal-input")?.value.trim() || "";
+    if (!goal) { toast("Describe el objetivo antes de preparar el plan."); return; }
+    sendPromptToMindCore("Actúa como planificador de MindCore. No afirmes ejecutar herramientas. Convierte este objetivo en un plan de trabajo con subtareas, dependencias, criterios de aceptación, riesgos y pruebas verificables.\n\nOBJETIVO:\n" + goal);
+  });
+  $("#three-d-send-chat")?.addEventListener("click", () => {
+    const prompt = $("#three-d-prompt")?.value.trim() || "";
+    const mode = $("#three-d-mode")?.value || "text";
+    const model = $("#three-d-model")?.value || "microsoft/TRELLIS.2";
+    if (!prompt) { toast("Describe el modelo 3D que quieres crear."); return; }
+    sendPromptToMindCore("Ayúdame a preparar una solicitud de generación 3D. Tipo de flujo: " + mode + ". Modelo candidato: " + model + ". Describe un prompt optimizado, los parámetros que debo comprobar en la API oficial y un checklist de calidad. No afirmes que ya se creó un modelo.\n\nDESCRIPCIÓN:\n" + prompt);
+  });
 
   function formatBytes(bytes) {
     if (!Number.isFinite(bytes) || bytes < 0) return "Tamaño desconocido";
@@ -207,8 +301,8 @@
     });
     select.value = state.selectedModel;
 
-    const brandClass = { gemini: "gemini-brand", groq: "groq-brand", openrouter: "openrouter-brand" };
-    const brandLetter = { gemini: "G", groq: "ϟ", openrouter: "O" };
+    const brandClass = { gemini: "gemini-brand", groq: "groq-brand", openrouter: "openrouter-brand", huggingface: "hf-brand" };
+    const brandLetter = { gemini: "G", groq: "ϟ", openrouter: "O", huggingface: "H" };
     grid.replaceChildren();
     modelCatalog.forEach((model) => {
       const card = document.createElement("article");
