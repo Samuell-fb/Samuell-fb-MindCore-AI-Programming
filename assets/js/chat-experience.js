@@ -295,7 +295,7 @@
     state.expanded=true;
     $(".app-shell")?.classList.add("chat-mode");
     $("#chat-panel")?.classList.add("chat-expanded");
-    const bar=$("#chat-session-bar"),title=$("#chat-session-title"),cursor=$("#chat-title-cursor");
+    const bar=$("#chat-session-bar"),title=$("#chat-session-title-text"),cursor=$("#chat-title-cursor");
     if(bar)bar.hidden=false;
     if(title&&!state.conversationTitle){
       state.conversationTitle=makeTitle(prompt);
@@ -338,7 +338,7 @@
       const strong=document.createElement("strong");strong.textContent=entry[0];const small=document.createElement("small");small.textContent="Preparar solicitud";
       button.append(strong,small);button.addEventListener("click",()=>{$("#prompt-input").value=entry[1];$("#prompt-input").focus();});prompts.append(button);
     });
-    log?.append(prompts);$("#chat-session-bar").hidden=true;$("#chat-panel-title").textContent="Nuevo chat";$("#chat-state-badge").textContent="LISTO";collapseChat();toast("Conversación nueva.");
+    log?.append(prompts);$("#chat-session-bar").hidden=true;$("#chat-panel-title").textContent="Nuevo chat";$("#chat-state-badge").textContent="LISTO";const titleText=$("#chat-session-title-text");if(titleText)titleText.textContent="Nueva conversación";collapseChat();toast("Conversación nueva.");
   }
   $("#clear-chat")?.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();startNewChat();},true);
 
