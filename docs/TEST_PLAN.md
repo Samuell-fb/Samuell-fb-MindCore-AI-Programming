@@ -57,3 +57,13 @@
 - Enviar más adjuntos que los que caben en el contexto del modelo, pero todos dentro de límites de carga.
 - Confirmar que todos se suben al bucket privado, cada registro tiene user_id y message_id, y solo el subconjunto permitido se envía al gateway.
 - Recargar el chat y verificar que todas las tarjetas se restauran con URL firmada, aunque algún archivo no haya sido enviado al modelo.
+
+
+## Razonamiento por modelo
+- Verificar que el selector conserva la preferencia al enviar.
+- Gemini 3.8 Flash: confirmar que el gateway envía `thinkingConfig.thinkingLevel` para low/medium/high y high cuando se solicita max.
+- Gemini 3.5 Flash-Lite: confirmar que low se traduce a minimal y max a high.
+- Groq GPT-OSS 20B/120B y Qwen 3.8 27B: confirmar `reasoning_effort` low/medium/high; para Qwen confirmar `reasoning_format=hidden`, para GPT-OSS `include_reasoning=false`.
+- OpenRouter/Hugging Face: comprobar que el UI indica modo predeterminado cuando el soporte del modelo aún no se ha verificado.
+- Confirmar que no se muestran cadenas de pensamiento internas; solo nivel solicitado/aplicado.
+- Probar costo, latencia, cancelación y límites para cada proveedor con cuotas reales.
