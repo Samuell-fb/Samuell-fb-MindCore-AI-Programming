@@ -325,6 +325,9 @@
   $("#chat-back-button")?.addEventListener("click",collapseChat);
   $("#chat-new-button")?.addEventListener("click",startNewChat);
   function startNewChat() {
+    if(state.titleTimer)clearTimeout(state.titleTimer);
+    state.titleTimer=null;
+    $("#chat-title-cursor")?.classList.remove("typing");
     state.messages=[];state.conversationId=id();state.conversationTitle="";state.contextAttachments=[];
     state.files.forEach(item=>URL.revokeObjectURL(item.url));state.files=[];state.sentAttachments.forEach(item=>URL.revokeObjectURL(item.url));state.sentAttachments=[];renderTray();
     const log=$("#chat-log");if(log)log.replaceChildren();
