@@ -206,6 +206,7 @@
       openAuth();
       return;
     }
+    const wasEditing = Boolean(state.editingMemoryId);
     const label = $("#memory-label")?.value.trim() || "";
     const content = $("#memory-content")?.value.trim() || "";
     const category = $("#memory-category")?.value || "general";
@@ -235,7 +236,7 @@
       if (result.error) throw result.error;
       resetMemoryForm();
       await loadMemories();
-      toast(state.editingMemoryId ? "Recuerdo actualizado." : "Recuerdo guardado en tu cuenta.");
+      toast(wasEditing ? "Recuerdo actualizado." : "Recuerdo guardado en tu cuenta.");
     } catch (error) {
       toast("No se pudo guardar el recuerdo: " + (error.message || "error desconocido"));
     } finally {
