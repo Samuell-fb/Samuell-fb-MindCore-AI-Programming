@@ -319,14 +319,15 @@ Deno.serve(async(request:Request):Promise<Response>=>{
       const text=spec.provider==="gemini"
         ?await callGemini(spec,messages,loaded,key,fallback)
         :await callChatCompletions(spec.provider,spec,messages,loaded,key,fallback);
+      const displayProvider=spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":"OpenRouter";
       let persisted=false,persistError="";
       try{
-        persisted=await persistAssistantMessage(conversationId,auth.userId,text,spec.provider,spec.model);
+        persisted=await persistAssistantMessage(conversationId,auth.userId,text,displayProvider,spec.model);
         if(!persisted)persistError="Falta la clave de servicio de Supabase en el entorno de ai-gateway.";
       }catch(error){
         persistError=error instanceof Error?error.message:"Error al guardar la respuesta.";
       }
-      return reply({text,model:spec.model,provider:spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":"OpenRouter",fallback,fallbackReason:fallback?(failures[0]||(requested!=="auto"&&modelId!==requested?"El modelo seleccionado no admite este tipo de adjunto; se cambió a uno compatible.":"El modelo anterior no pudo responder.")):"",attempts,persisted,persistError});
+      return reply({text,model:spec.model,provider:displayProvider,fallback,fallbackReason:fallback?(failures[0]||(requested!=="auto"&&modelId!==requested?"El modelo seleccionado no admite este tipo de adjunto; se cambió a uno compatible.":"El modelo anterior no pudo responder.")):"",attempts,persisted,persistError});
     }catch(error){
       const message=error instanceof Error?error.message:"Error desconocido del proveedor";
       failures.push(spec.provider+" ("+spec.model+"): "+message);
