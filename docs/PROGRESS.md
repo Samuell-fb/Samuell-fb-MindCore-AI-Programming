@@ -1,0 +1,49 @@
+# Progreso de MindCore AI Programming
+
+## Punto de partida auditado
+- Rama de producción: main.
+- Alojamiento detectado: Cloudflare Worker mincoreaistudio.
+- Backend Supabase: proyecto bgbbabwgmkkzpepymihe.
+- Claude dejó mejoras importantes en chat móvil, tarjetas de adjuntos, extracción de contenido, selección de modelos, estados de carga y prevención de envíos duplicados.
+- La rama ChatGPT está 152 commits detrás de main; no usar como base de integración.
+
+## Fase activa
+Fase 3: historial de chat y continuidad.
+
+### Este cambio
+- Añade persistencia de conversaciones y mensajes.
+- Añade listado y restauración de chats en la barra lateral.
+- Vincula adjuntos privados a conversación y mensaje.
+- Guarda la respuesta del asistente desde ai-gateway con la clave de servicio del backend.
+- Añade URL firmada al restaurar archivos del bucket privado.
+
+### Pendiente antes de producción
+- Revisar y fusionar el PR.
+- Aplicar la migración SQL indicada.
+- Desplegar ai-gateway actualizada.
+- Confirmar el secreto de servicio en la función.
+- Realizar prueba E2E con dos cuentas para verificar aislamiento RLS.
+- Verificar la restauración de imágenes, documentos, audio, vídeo y código en móvil y escritorio.
+
+## No declarado como terminado
+La persistencia no se considera probada en producción hasta completar la migración, el despliegue de la función y la prueba E2E.
+
+
+## Continuación actual — 22 de diciembre de 2026
+
+### Entregado en la rama de trabajo
+- Navegación y vistas nuevas para Code Studio, AI Agents y 3D Studio.
+- Code Studio incorpora editor HTML local, actualización de preview en iframe sandbox y descarga del documento.
+- AI Agents envía objetivos al chat para planificación; no finge ejecutar terminal, navegador o subagentes.
+- 3D Studio expone modalidades y candidatos oficiales; generación real sigue bloqueada hasta integrar y probar cada Space.
+- DeepSeek V4.1 Flash-1214 sale del catálogo OpenRouter y se enruta mediante Hugging Face Inference Providers / DeepInfra desde Supabase Edge Function.
+- Documentación de configuración de `HF_TOKEN` y costos actualizada.
+
+### Pendiente antes de desplegar
+- Ejecutar pruebas de navegador para Code Studio, navegación y chat.
+- Configurar `HF_TOKEN` en Supabase Edge Function Secrets y realizar una llamada de prueba controlada.
+- Revisar/compilar TypeScript de `ai-gateway` en el entorno Supabase antes de desplegar.
+- Revisar el PR y actualizarlo con los tres commits nuevos que avanzaron en `main`.
+- Aplicar la migración de historial con respaldo y autorización, si aún no se aplicó.
+- Implementar cada adapter 3D desde `agents.md` y `gradio_api/info`; no asumir parámetros comunes.
+- No fusionar ni desplegar automáticamente desde esta rama.
