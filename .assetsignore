@@ -1,0 +1,10 @@
+# Keep the deployed Worker limited to the public HTML5 frontend.
+.github/
+docs/
+supabase/
+skills/
+plugins/
+README.md
+.gitignore
+netlify.toml
+wrangler.jsonc
