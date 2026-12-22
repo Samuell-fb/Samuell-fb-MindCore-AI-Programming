@@ -68,3 +68,9 @@ El AI gateway recibe actualmente texto. El flujo de carga de archivos e imágene
 ## Seguridad pendiente
 
 Security Advisor sigue señalando la función preexistente `public.rls_auto_enable()` como SECURITY DEFINER ejecutable por `anon` y `authenticated`. Debe revisarse antes de dar por cerrado el hardening de producción.
+
+
+## Nuevas guías de desarrollo
+
+- [Chat multimodal y adjuntos](docs/CHAT_ATTACHMENTS.md)
+- [Publicación manual en Netlify](docs/MANUAL_NETLIFY_RELEASE.md)
