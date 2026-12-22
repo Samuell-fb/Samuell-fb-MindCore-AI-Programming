@@ -11,7 +11,8 @@
 
 ## Límites actuales
 
-- Máximo 8 adjuntos por mensaje.
+- Máximo 8 adjuntos en el contexto enviado al gateway por turno.
+- En la misma conversación se vuelven a incluir los adjuntos recientes, dentro de los límites de cantidad y tamaño, para que la IA pueda contestar preguntas de seguimiento sobre ellos.
 - Máximo 20 MB por archivo.
 - Máximo 24 MB combinados por solicitud multimodal.
 - El bucket de Supabase es privado y tiene un límite de 20 MB por objeto.
@@ -43,9 +44,9 @@ Los formatos no compatibles con un modelo no se fuerzan. El enrutador busca un m
 
 ## Contexto y cambio automático de modelo
 
-El navegador conserva los mensajes de la conversación activa y envía el historial reciente al gateway. Cuando un proveedor devuelve un error recuperable (por ejemplo, límite o cuota), el gateway intenta otro modelo compatible y envía el mismo historial junto con una instrucción de continuidad. La respuesta identifica el modelo que terminó la solicitud.
+El navegador conserva los mensajes de la conversación activa y envía el historial reciente al gateway. También mantiene referencias a los adjuntos recientes y vuelve a incluirlos en los siguientes turnos mientras quepan en el límite de 8 archivos y 24 MB, de modo que las preguntas de seguimiento puedan hacer referencia a imágenes y documentos ya enviados. Cuando un proveedor devuelve un error recuperable (por ejemplo, límite o cuota), el gateway intenta otro modelo compatible y envía el mismo historial junto con una instrucción de continuidad. La respuesta identifica el modelo que terminó la solicitud.
 
-**Alcance actual:** el historial de chat se mantiene en la memoria de la página durante esa sesión. Esta ruta todavía no restaura conversaciones después de recargar el navegador; la persistencia de conversaciones y mensajes es una fase aparte.
+**Alcance actual:** el historial de chat y las referencias a los archivos se mantienen en la memoria de la página durante esa sesión. Esta ruta todavía no restaura conversaciones después de recargar el navegador; la persistencia de conversaciones y mensajes es una fase aparte.
 
 ## Dependencias del navegador
 
