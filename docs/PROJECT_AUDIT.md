@@ -96,3 +96,16 @@ No realizado:
 5. Probar con dos cuentas: crear chat, adjuntar archivo, recargar, reabrir y confirmar aislamiento.
 6. Conectar memoria persistente y pipeline de archivos reales generados por IA.
 7. Después integrar Hugging Face y 3D Studio con pruebas de APIs vigentes.
+
+
+## Continuación de interfaz y modelos (22 de diciembre de 2026)
+
+| Área | Estado actualizado | Archivos | Verificación |
+|---|---|---|---|
+| Code Studio | Implementación local: editor HTML, preview aislado y descarga. No existe terminal ni sandbox de servidor. | `index.html`, `assets/css/styles.css`, `assets/js/app.js` | Pendiente de prueba en navegador real. |
+| AI Agents | Planificación asistida desde el chat. No se presentan subagentes ni ejecución autónoma como activados. | `index.html`, `assets/js/app.js` | La acción abre el chat y envía el objetivo al gateway existente; requiere cuenta y proveedor configurado. |
+| 3D Studio | UI de workflows y catálogo de Spaces candidatos. No hay generación 3D activada. | `index.html`, `assets/css/styles.css`, `assets/js/app.js` | Links oficiales y estado pendiente; no se envían jobs a Spaces desde esta vista. |
+| DeepSeek por Hugging Face | Adaptador de chat server-side añadido a `ai-gateway`; sustituye el identificador DeepSeek de OpenRouter. | `assets/js/models.js`, `supabase/functions/ai-gateway/index.ts` | Código no desplegado ni probado con token real. Requiere `HF_TOKEN`. |
+| Cloudflare | `wrangler.jsonc` y `.assetsignore` están presentes en la rama. | Raíz del repositorio | Producción main ya desplegó configuración anterior; el siguiente despliegue depende de merge autorizado. |
+
+No se considera probado en producción ningún módulo de esta continuación. La generación 3D sigue pendiente de adapters Space específicos y prueba real de cada esquema.
