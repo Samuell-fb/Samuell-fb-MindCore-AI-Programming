@@ -58,3 +58,19 @@ La persistencia no se considera probada en producción hasta completar la migrac
 - No se creó una migración de memoria porque el esquema y las cuatro políticas RLS ya existen en Supabase.
 
 Pendiente: probar manualmente con dos cuentas, revisar que recuerdos de una cuenta nunca aparezcan en otra y comprobar su inclusión en solicitudes reales tras desplegar ai-gateway.
+
+
+## Continuación: memoria y adjuntos — 22 de diciembre de 2026
+
+- Implementado CRUD de recuerdos personales usando la tabla Supabase existente y RLS: crear, editar, pausar/reactivar, buscar y eliminar.
+- El gateway carga solo recuerdos activos de la cuenta propietaria, con límites de cantidad y longitud, y los añade como contexto no confiable a las tres rutas de proveedor.
+- El estado local de memoria se limpia cuando cambia la cuenta.
+- El chat ahora guarda todos los archivos adjuntos del mensaje en Storage aunque solo un subconjunto se envíe al proveedor por límites de contexto.
+- DeepSeek HF queda marcado como pendiente de credenciales/prueba; no es seleccionable manualmente hasta verificarlo. El fallback automático solo lo considera si el secreto existe y el proveedor responde.
+
+### Pendiente de producción
+- Añadir `HF_TOKEN` a Supabase Edge Function Secrets y probar el adapter con una solicitud de bajo costo.
+- Verificar el secreto de servicio de Supabase utilizado para persistir respuestas assistant.
+- Aplicar la migración de historial tras respaldo y revisión.
+- Desplegar la Edge Function después de compilarla/revisarla.
+- E2E de memoria y adjuntos con dos usuarios diferentes.
