@@ -22,7 +22,13 @@
     el._mindcoreTimer = setTimeout(() => el.classList.remove("visible"), 3600);
   }
   function id() {
-    return crypto.randomUUID ? crypto.randomUUID() : "mc-" + Date.now().toString(36) + Math.random().toString(36).slice(2,9);
+    if(crypto.randomUUID)return crypto.randomUUID();
+    const bytes=new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6]=(bytes[6]&0x0f)|0x40;
+    bytes[8]=(bytes[8]&0x3f)|0x80;
+    const hex=Array.from(bytes,value=>value.toString(16).padStart(2,"0")).join("");
+    return hex.slice(0,8)+"-"+hex.slice(8,12)+"-"+hex.slice(12,16)+"-"+hex.slice(16,20)+"-"+hex.slice(20);
   }
   function formatSize(n) {
     if (n < 1024) return n + " B";
@@ -604,8 +610,8 @@
       appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
       if(result.fallback && used.key){state.selectedModel=used.key;const select=$("#model-select");if(select)select.value=used.key;}
       updateModelBadge(used,state.selectedModel==="auto");
-      if(result.persisted===false)toast("La respuesta llegó, pero no se pudo guardar el mensaje del asistente. Revisa la configuración de Supabase.");
-      else await refreshConversationList(state.conversationId);
+      if(result.persisted===false)toast("La respuesta llegó, pero no se pudo guardar el mensaje del asistente. "+(result.persistError||"Revisa la configuración de Supabase."));
+      await refreshConversationList(state.conversationId);
       if(result.fallback)toast("MindCore cambió a "+used.name+" y continuará desde el contexto actual.");
     }catch(error){
       waiting.remove();
