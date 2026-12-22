@@ -250,6 +250,31 @@ async function callChatCompletions(provider:"groq"|"openrouter",spec:ModelSpec,m
   if(!text.trim())throw new Error(provider+" devolvió una respuesta vacía.");
   return text;
 }
+function serviceRoleKey():string|null {
+  const raw=Deno.env.get("SUPABASE_SECRET_KEYS");
+  if(raw){
+    try{
+      const parsed=JSON.parse(raw);
+      if(typeof parsed.default==="string"&&parsed.default)return parsed.default;
+    }catch{}
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||null;
+}
+async function persistAssistantMessage(
+  conversationId:string,userId:string,text:string,provider:string,model:string
+):Promise<boolean>{
+  const url=Deno.env.get("SUPABASE_URL"),key=serviceRoleKey();
+  if(!url||!key)return false;
+  const admin=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const {error}=await admin.from("messages").insert({
+    conversation_id:conversationId,user_id:userId,role:"assistant",content:text,provider,model
+  });
+  if(error)throw new Error("No se pudo guardar la respuesta del asistente: "+error.message);
+  const update=await admin.from("conversations").update({updated_at:new Date().toISOString()})
+    .eq("id",conversationId).eq("user_id",userId);
+  if(update.error)throw new Error("El mensaje se guardó, pero no se actualizó la fecha del chat.");
+  return true;
+}
 function shouldFallback(error:unknown):boolean {
   const status=errorStatus(error);
   const message=error instanceof Error?error.message.toLowerCase():String(error).toLowerCase();
@@ -261,7 +286,7 @@ Deno.serve(async(request:Request):Promise<Response>=>{
   if(request.method!=="POST")return reply({error:"method_not_allowed"},405);
   const auth=await authenticate(request);
   if(!auth)return reply({error:"unauthorized",message:"Inicia sesión para usar el asistente."},401);
-  let body:{model?:unknown;messages?:unknown;attachments?:unknown};
+  let body:{model?:unknown;messages?:unknown;attachments?:unknown;conversationId?:unknown};
   try{body=await request.json();}catch{return reply({error:"invalid_json",message:"La solicitud no contiene JSON válido."},400);}
   const requested=typeof body.model==="string"?body.model:"auto";
   if(requested!=="auto"&&!MODELS[requested])return reply({error:"model_not_allowed",message:"El modelo seleccionado no está habilitado."},400);
@@ -269,6 +294,13 @@ Deno.serve(async(request:Request):Promise<Response>=>{
   if(!messages)return reply({error:"invalid_messages",message:"Envía entre 1 y 20 mensajes de texto; cada uno hasta 12,000 caracteres y 40,000 en total."},400);
   const attachments=validateAttachments(body.attachments,auth.userId);
   if(!attachments)return reply({error:"invalid_attachments",message:"Los adjuntos no son válidos, exceden los límites o no pertenecen a tu cuenta."},400);
+  const conversationId=typeof body.conversationId==="string"?body.conversationId:"";
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)){
+    return reply({error:"invalid_conversation",message:"La conversación no es válida. Crea o selecciona un chat guardado."},400);
+  }
+  const {data:ownedConversation,error:conversationError}=await auth.client.from("conversations")
+    .select("id").eq("id",conversationId).eq("user_id",auth.userId).maybeSingle();
+  if(conversationError||!ownedConversation)return reply({error:"conversation_not_found",message:"No se encontró una conversación de tu cuenta."},404);
   let loaded:LoadedAttachment[];
   try{loaded=await loadAttachments(auth.client,attachments);}catch(error){return reply({error:"attachment_access",message:error instanceof Error?error.message:"No se pudieron leer los adjuntos privados."},403);}
   if(loaded.reduce((sum,item)=>sum+(item.bytes?.byteLength||0),0)>MAX_TOTAL_MEDIA_BYTES)return reply({error:"media_too_large",message:"Los adjuntos que se envían para lectura de IA superan el límite conjunto de 24 MB."},413);
@@ -287,7 +319,14 @@ Deno.serve(async(request:Request):Promise<Response>=>{
       const text=spec.provider==="gemini"
         ?await callGemini(spec,messages,loaded,key,fallback)
         :await callChatCompletions(spec.provider,spec,messages,loaded,key,fallback);
-      return reply({text,model:spec.model,provider:spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":"OpenRouter",fallback,fallbackReason:fallback?(failures[0]||(requested!=="auto"&&modelId!==requested?"El modelo seleccionado no admite este tipo de adjunto; se cambió a uno compatible.":"El modelo anterior no pudo responder.")):"",attempts});
+      let persisted=false,persistError="";
+      try{
+        persisted=await persistAssistantMessage(conversationId,auth.userId,text,spec.provider,spec.model);
+        if(!persisted)persistError="Falta la clave de servicio de Supabase en el entorno de ai-gateway.";
+      }catch(error){
+        persistError=error instanceof Error?error.message:"Error al guardar la respuesta.";
+      }
+      return reply({text,model:spec.model,provider:spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":"OpenRouter",fallback,fallbackReason:fallback?(failures[0]||(requested!=="auto"&&modelId!==requested?"El modelo seleccionado no admite este tipo de adjunto; se cambió a uno compatible.":"El modelo anterior no pudo responder.")):"",attempts,persisted,persistError});
     }catch(error){
       const message=error instanceof Error?error.message:"Error desconocido del proveedor";
       failures.push(spec.provider+" ("+spec.model+"): "+message);
