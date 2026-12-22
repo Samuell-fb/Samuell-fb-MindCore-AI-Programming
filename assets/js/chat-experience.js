@@ -230,7 +230,8 @@
     const avatar=document.createElement("div");
     avatar.className="message-avatar "+(role==="assistant"?"message-avatar-ai":"message-avatar-user");
     avatar.setAttribute("aria-hidden","true");
-    avatar.textContent=role==="assistant"?"✦":"S";
+    const profileName=state.user?.user_metadata?.display_name||state.user?.email||"Usuario";
+    avatar.textContent=role==="assistant"?"✦":String(profileName).trim().charAt(0).toUpperCase()||"U";
     const column=document.createElement("div");
     column.className="message-column";
     const bubble=document.createElement("div");
