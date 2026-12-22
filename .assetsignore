@@ -1,4 +1,8 @@
 # Keep the deployed Worker limited to the public HTML5 frontend.
+.git/
+.wrangler/
+**/.git/**
+**/.wrangler/**
 .github/
 docs/
 supabase/
