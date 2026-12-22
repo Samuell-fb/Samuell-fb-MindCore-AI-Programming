@@ -121,17 +121,17 @@ window.MINDCORE_MODELS = Object.freeze([
     priceLabel: "Gratis con límites"
   },
   {
-    logoKey: "openrouter",
-    modalities: ["text"],
-    key: "deepseek-v4-flash-free",
-    name: "DeepSeek V4 Flash",
-    provider: "OpenRouter · Free",
-    providerKey: "openrouter",
-    apiModelId: "deepseek/deepseek-v4-flash:free",
+    logoKey: "huggingface",
+    modalities: ["text", "image"],
+    key: "deepseek-v4.1-flash-hf",
+    name: "DeepSeek V4.1 Flash",
+    provider: "Hugging Face · DeepInfra",
+    providerKey: "huggingface",
+    apiModelId: "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
     status: "verified",
-    description: "Modelo eficiente para programación, razonamiento y tareas de agentes.",
-    useCase: "Programación y respuestas rápidas",
+    description: "Modelo de DeepSeek servido mediante Hugging Face Inference Providers; requiere HF_TOKEN y créditos del proveedor.",
+    useCase: "Programación, análisis de código y razonamiento",
     contextLabel: "1,048,576 tokens",
-    priceLabel: "Gratis con límites"
+    priceLabel: "Pago según uso"
   }
 ]);
