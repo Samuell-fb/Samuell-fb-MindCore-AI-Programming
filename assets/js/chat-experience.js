@@ -440,9 +440,10 @@
       conversation_id:state.conversationId,user_id:state.user.id,role:"user",content:content
     }).select("id").single();
     if(error)throw new Error("No se pudo guardar el mensaje: "+error.message);
-    await state.supabase.from("conversations").update({
+    const update=await state.supabase.from("conversations").update({
       title:state.conversationTitle||makeTitle(content),updated_at:new Date().toISOString()
     }).eq("id",state.conversationId).eq("user_id",state.user.id);
+    if(update.error)throw new Error("El mensaje se guardó, pero no se pudo actualizar el chat: "+update.error.message);
     return data.id;
   }
 
@@ -514,11 +515,16 @@
       if(key){if(!attachmentsByMessage.has(key))attachmentsByMessage.set(key,[]);attachmentsByMessage.get(key).push(item);}
     }
     if(state.titleTimer)clearTimeout(state.titleTimer);
-    state.titleTimer=null;state.conversationId=conversation.id;state.conversationSaved=true;
+    state.titleTimer=null;
+    state.files.forEach(item=>URL.revokeObjectURL(item.url));
+    state.sentAttachments.forEach(item=>{if(String(item.url||"").startsWith("blob:"))URL.revokeObjectURL(item.url);});
+    state.files=[];state.sentAttachments=[];state.contextAttachments=[];renderTray();
+    state.conversationId=conversation.id;state.conversationSaved=true;
     state.conversationTitle=conversation.title||"Nueva conversación";
     state.messages=(messageResult.data||[]).filter(row=>row.role==="user"||row.role==="assistant")
       .map(row=>({role:row.role,content:row.content}));
     state.sentAttachments=allAttachments;state.contextAttachments=allAttachments;
+    const input=$("#prompt-input");if(input)input.value="";
     const log=$("#chat-log");if(log)log.replaceChildren();
     expandChat("");
     for(const row of messageResult.data||[]){
@@ -603,7 +609,8 @@
       if(result.fallback)toast("MindCore cambió a "+used.name+" y continuará desde el contexto actual.");
     }catch(error){
       waiting.remove();
-      appendMessage("assistant","No se pudo completar la solicitud: "+(error.message||"error desconocido")+"\n\nLos archivos que ya se subieron permanecen en tu almacenamiento privado. Puedes probar otro modelo.");
+      if(state.conversationSaved)await refreshConversationList(state.conversationId).catch(()=>{});
+      appendMessage("assistant","No se pudo completar la solicitud: "+(error.message||"error desconocido")+"\n\nEl mensaje enviado queda guardado en tu historial si alcanzó a registrarse. Los archivos ya subidos permanecen en tu almacenamiento privado.");
       toast(error.message||"No se pudo enviar la solicitud.");
     }finally{
       if(send)send.disabled=false;input.focus();
@@ -622,7 +629,10 @@
       await refreshConversationList();
     }).catch(()=>{state.user=null;renderConversationList([],"");});
     state.supabase.auth.onAuthStateChange((_event,session)=>{
-      state.user=session?.user||null;
+      const nextUser=session?.user||null;
+      const previousId=state.user?.id||null;
+      if(previousId&&previousId!==nextUser?.id)startNewChat();
+      state.user=nextUser;
       if(!state.user){state.conversationSaved=false;renderConversationList([],"");}
       else refreshConversationList().catch(()=>{});
     });
