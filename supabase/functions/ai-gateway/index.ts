@@ -30,10 +30,15 @@ function providerEffort(level:ReasoningLevel):"low"|"medium"|"high" {
   return level==="max"?"high":level;
 }
 function reasoningApplied(spec:ModelSpec,level:ReasoningLevel):string {
-  const effort=providerEffort(level);
-  if(spec.provider==="gemini"&&["gemini-3.8-flash","gemini-3.5-flash-lite"].includes(spec.model))return effort;
-  if(spec.provider==="groq"&&["openai/gpt-oss-20b","openai/gpt-oss-120b","qwen/qwen3.8-27b"].includes(spec.model))return effort;
+  if(spec.provider==="gemini"&&["gemini-3.8-flash","gemini-3.5-flash-lite"].includes(spec.model)){
+    return spec.model==="gemini-3.5-flash-lite"&&level==="low"?"minimal":providerEffort(level);
+  }
+  if(spec.provider==="groq"&&["openai/gpt-oss-20b","openai/gpt-oss-120b","qwen/qwen3.8-27b"].includes(spec.model))return providerEffort(level);
   return "default";
+}
+function geminiThinkingLevel(spec:ModelSpec,level:ReasoningLevel):string {
+  if(spec.model==="gemini-3.5-flash-lite"&&level==="low")return "minimal";
+  return providerEffort(level);
 }
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 12000;
@@ -237,7 +242,7 @@ async function callGemini(spec:ModelSpec,messages:ChatMessage[],items:LoadedAtta
   const safeMemory = memoryContext ? "\n\n" + memoryContext : "";
   const generationConfig:Record<string,unknown>={maxOutputTokens:MAX_OUTPUT_TOKENS};
   if(["gemini-3.8-flash","gemini-3.5-flash-lite"].includes(spec.model)){
-    generationConfig.thinkingConfig={thinkingLevel:providerEffort(reasoningLevel)};
+    generationConfig.thinkingConfig={thinkingLevel:geminiThinkingLevel(spec,reasoningLevel)};
   }
   const response=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(spec.model)+":generateContent",{
     method:"POST",
