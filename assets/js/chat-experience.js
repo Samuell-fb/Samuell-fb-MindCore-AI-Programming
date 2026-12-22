@@ -390,7 +390,7 @@
       button.addEventListener("click",()=>setModel(key));menu.append(button);
     };
     addOption("auto","Auto · selección inteligente","Elige modelo, compatibilidad y límites","");
-    models.filter(model=>model.apiModelId).forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
+    models.filter(model=>model.apiModelId&&model.status==="verified").forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
     select.value=state.selectedModel;updateModelBadge(currentModel(),state.selectedModel==="auto");
   }
   $("#reasoning-level")?.addEventListener("change",event=>{
@@ -616,8 +616,10 @@
       state.messages.push({role:"assistant",content:result.text});
       const used=modelForId(result.model)||currentModel()||{name:result.model||"Modelo",logoKey:result.provider==="Google AI Studio"?"gemini":""};
       const reasoningLabel={low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"};
-      const reasoningMeta=result.reasoningApplied==="default"?"Razonamiento predeterminado":
-        ((reasoningLabel[result.reasoningRequested]||"Razonamiento")+" · "+(result.reasoningApplied||"según proveedor"));
+      const appliedLabel={low:"Bajo",medium:"Medio",high:"Alto",minimal:"Mínimo"};
+      const reasoningMeta=result.reasoningApplied==="default"
+        ?"Razonamiento predeterminado (no compatible)"
+        :(reasoningLabel[result.reasoningRequested]||"Razonamiento")+" · aplicado "+(appliedLabel[result.reasoningApplied]||result.reasoningApplied||"según proveedor");
       appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name+" · "+reasoningMeta,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
       if(result.fallback && used.key){state.selectedModel=used.key;const select=$("#model-select");if(select)select.value=used.key;}
       updateModelBadge(used,state.selectedModel==="auto");
