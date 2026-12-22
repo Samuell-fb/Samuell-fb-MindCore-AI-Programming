@@ -1328,3 +1328,5 @@ body{
   .three-d-model-grid{grid-template-columns:1fr}
   .three-d-model-card p{min-height:0}
 }
+
+.hf-brand{border-color:rgba(255,190,104,.24)!important;color:#ffd08a!important;background:linear-gradient(145deg,rgba(255,179,81,.12),rgba(122,78,41,.13))!important}
