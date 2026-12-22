@@ -1,24 +1,29 @@
 # MindCore AI Programming
 
-Plataforma web de programación asistida por IA con Skills reutilizables, memoria por usuario, archivos privados y un catálogo separado de complementos.
+Plataforma web de programación asistida por IA, con chat multimodelo, Skills, almacenamiento privado y módulos de creación.
 
 ## Página publicada
 
 **https://mincoreaistudio.samugithub.workers.dev/**
 
-Cloudflare Workers es el alojamiento público del frontend. El repositorio de código sigue siendo público; no se deben subir secretos ni credenciales.
+El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backend está basado en Supabase. No subas secretos ni credenciales al repositorio.
 
-## Estado
+## Estado del proyecto
 
-- Frontend responsive HTML5/CSS/JavaScript publicado con Cloudflare Workers.
-- Backend Supabase activo con esquema inicial, RLS y bucket privado `user-files`.
-- Tres Edge Functions desplegadas: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
-- Registro por correo y contraseña con número de cuenta automático; primer acceso por correo o número y CAPTCHA Turnstile integrado en el frontend.
-- Cuatro Skills integradas en GitHub y formulario de importación/guardado privado en Supabase.
-- Catálogo independiente de modelos Gemini, Groq y OpenRouter.
-- Apartado Complementos separado de Skills y modelos; tabla independiente creada en Supabase con RLS y acceso solo para cuentas autenticadas.
+- Frontend responsive HTML5/CSS/JavaScript.
+- Supabase Auth con número de cuenta, PostgreSQL con RLS y Storage privado.
+- Edge Functions existentes: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
+- Catálogo de modelos Gemini, Groq y OpenRouter.
+- Integración Hugging Face para DeepSeek V4.1 Flash-1214 preparada en la rama `feature/chat-history-persistence`; requiere `HF_TOKEN` y prueba real antes de desplegar.
+- Skills integradas y biblioteca personal.
+- Catálogo de complementos separado de Skills y modelos.
+- Code Studio local con preview HTML aislado y descarga en la rama de desarrollo.
+- AI Agents con planificación desde el chat; la ejecución autónoma de herramientas sigue pendiente.
+- 3D Studio con referencias oficiales a Spaces; generación, cola de tareas y visor siguen pendientes.
 
-## Modelos
+**Importante:** la presencia de una vista no significa que el módulo esté integrado de extremo a extremo. Consulta `docs/PROJECT_AUDIT.md` y `docs/PROGRESS.md` para el estado real por fase.
+
+## Modelos y proveedores
 
 | Modelo | Proveedor | ID API |
 |---|---|---|
@@ -31,46 +36,42 @@ Cloudflare Workers es el alojamiento público del frontend. El repositorio de c�
 | GLM 5.3 | OpenRouter | `z-ai/glm-5.3:free` |
 | Nemotron 3 Ultra | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` |
 | Nemotron 3.5 Super VL | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` |
-| DeepSeek V4 Flash | OpenRouter | `deepseek/deepseek-v4-flash:free` |
+| DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` |
 
-Los modelos gratuitos de OpenRouter están sujetos a cuotas y límites del proveedor. El selector ya muestra los modelos, pero falta configurar las claves para realizar llamadas reales.
+DeepSeek ya no está en la lista de OpenRouter de MindCore. La integración Hugging Face requiere `HF_TOKEN`, está en una rama de revisión y no se ha probado con una llamada real. Hugging Face Inference Providers no ofrece créditos mensuales incluidos a cuentas Free según la documentación de precios consultada; no se anuncia uso ilimitado gratuito.
 
-## API keys
+Guías:
+- [Claves y proveedores](docs/API_KEYS.md)
+- [Catálogo de modelos](docs/MODEL_CATALOG.md)
+- [Fuentes de investigación](docs/RESEARCH_SOURCES.md)
 
-Una clave por proveedor:
-- `GEMINI_API_KEY`
-- `GROQ_API_KEY`
-- `OPENROUTER_API_KEY`
+## Publicación
 
-Configúralas en Supabase → Edge Functions → Secrets. Guía: [docs/API_KEYS.md](docs/API_KEYS.md).
+- Rama de producción: `main`.
+- Cloudflare Workers Builds publica commits de `main` conservando la URL oficial.
+- Configuración de Static Assets y Preview: `wrangler.jsonc`.
+- Exclusiones de assets públicos: `.assetsignore`.
 
-## Publicación en Cloudflare Workers
+La guía antigua de Netlify se conserva solo como documento histórico: [publicación manual antigua](docs/MANUAL_NETLIFY_RELEASE.md).
 
-La URL oficial es https://mincoreaistudio.samugithub.workers.dev/ El proyecto está conectado al repositorio de GitHub y a la rama `main` mediante Cloudflare Workers Builds. Cuando se publica un nuevo commit en esa rama, Cloudflare puede construir y desplegar la nueva versión conservando la misma URL pública.
+## Skills y complementos
 
-## Skills
+- Skills: consulta [skills/README.md](skills/README.md). Las Skills integradas usan `SKILL.md`.
+- Complementos: consulta [plugins/README.md](plugins/README.md). Una ficha de catálogo no representa por sí sola una conexión OAuth/API real.
 
-Consulta [skills/README.md](skills/README.md). Agrega Skills mediante `SKILL.md` y actualiza `skills/catalog.json`. Las cuatro Skills integradas ya aparecen sincronizadas en Supabase; el secreto compartido debe mantenerse configurado para futuras sincronizaciones.
+## Seguridad
 
-## Complementos
+- Claves de proveedores solo en Supabase Edge Function Secrets.
+- Bucket `user-files` privado y protegido por RLS/Storage policies.
+- El código de archivos adjuntos se debe tratar como contenido no confiable.
+- No ejecutar archivos importados como programas.
+- Revisa [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) para advertencias de seguridad aún abiertas.
 
-El catálogo independiente está documentado en [plugins/README.md](plugins/README.md). La vista y el formulario están conectados a `public.plugins`, creada en Supabase con RLS. Los registros personales se guardan como privados y pendientes de revisión.
+## Documentación
 
-## Pendientes de configuración
-
-1. Guardar Site Key de Turnstile en `assets/js/config.js`.
-2. Configurar Secret Key de Turnstile en Supabase Authentication → Bot and Abuse Protection.
-3. Agregar las tres API keys de proveedores en Supabase Edge Function Secrets.
-4. Probar el registro y listado del catálogo de complementos con una cuenta autenticada.
-
-El AI gateway recibe actualmente texto. El flujo de carga de archivos e imágenes/PDFs todavía debe conectarse para aprovechar la entrada multimodal de Nemotron Super VL.
-
-## Seguridad pendiente
-
-Security Advisor sigue señalando la función preexistente `public.rls_auto_enable()` como SECURITY DEFINER ejecutable por `anon` y `authenticated`. Debe revisarse antes de dar por cerrado el hardening de producción.
-
-
-## Nuevas guías de desarrollo
-
-- [Chat multimodal y adjuntos](docs/CHAT_ATTACHMENTS.md)
-- [Guía histórica de publicación manual en Netlify](docs/MANUAL_NETLIFY_RELEASE.md)
+- [Auditoría del proyecto](docs/PROJECT_AUDIT.md)
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Progreso](docs/PROGRESS.md)
+- [Persistencia de chat](docs/CHAT_PERSISTENCE.md)
+- [3D Studio](docs/3D_STUDIO.md)
+- [API keys](docs/API_KEYS.md)
