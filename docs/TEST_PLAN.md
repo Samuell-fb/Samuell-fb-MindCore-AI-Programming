@@ -42,3 +42,18 @@
 - No fusionar PR hasta revisar migraciones y pruebas.
 - Aplicar migraciones con respaldo.
 - Desplegar Edge Function, revisar logs y después fusionar/desplegar Worker.
+
+
+## Memoria
+- Crear un recuerdo y confirmar que aparece al recargar.
+- Editar título, contenido y categoría.
+- Pausar uno y confirmar que deja de formar parte del contexto enviado al gateway.
+- Reactivar y confirmar su inclusión en la siguiente petición.
+- Borrar y confirmar que no se vuelve a cargar.
+- Con usuario B, confirmar que la lista está vacía y el ID de usuario no permite leer recuerdos de usuario A.
+- Confirmar que un cambio de sesión limpia la lista anterior.
+
+## Adjuntos y tarjetas
+- Enviar más adjuntos que los que caben en el contexto del modelo, pero todos dentro de límites de carga.
+- Confirmar que todos se suben al bucket privado, cada registro tiene user_id y message_id, y solo el subconjunto permitido se envía al gateway.
+- Recargar el chat y verificar que todas las tarjetas se restauran con URL firmada, aunque algún archivo no haya sido enviado al modelo.
