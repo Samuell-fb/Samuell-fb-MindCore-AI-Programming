@@ -14,10 +14,11 @@ El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backen
 - Supabase Auth con número de cuenta, PostgreSQL con RLS y Storage privado.
 - Edge Functions existentes: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
 - Catálogo de modelos Gemini, Groq y OpenRouter.
-- Integración Hugging Face para DeepSeek V4.1 Flash-1214 preparada en la rama `feature/chat-history-persistence`; requiere `HF_TOKEN` y prueba real antes de desplegar.
+- Integración Hugging Face para DeepSeek V4.1 Flash-1214 preparada en la rama `feature/mindcore-next-phase`; requiere `HF_TOKEN` y prueba real antes de desplegar.
 - Skills integradas y biblioteca personal.
 - Catálogo de complementos separado de Skills y modelos.
 - Code Studio local con preview HTML aislado y descarga en la rama de desarrollo.
+- Memoria manual por cuenta: crear, editar, pausar/reactivar y eliminar recuerdos. Solo recuerdos activos se consultan como contexto en `ai-gateway`; no existe captura automática de memoria.
 - AI Agents con planificación desde el chat; la ejecución autónoma de herramientas sigue pendiente.
 - 3D Studio con referencias oficiales a Spaces; generación, cola de tareas y visor siguen pendientes.
 
