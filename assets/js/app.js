@@ -487,7 +487,7 @@
 
   function chosenModel() {
     if (state.selectedModel === "auto") return modelCatalog.find((model) => model.key === "gemini-3.8-flash" && model.apiModelId) || verifiedModels()[0] || null;
-    return modelCatalog.find((model) => model.key === state.selectedModel && model.apiModelId) || null;
+    return modelCatalog.find((model) => model.key === state.selectedModel && model.apiModelId && model.status === "verified") || null;
   }
 
   function renderModels() {
@@ -505,7 +505,7 @@
       const option = document.createElement("option");
       option.value = model.key;
       option.textContent = model.name + " · " + model.provider;
-      option.disabled = !model.apiModelId;
+      option.disabled = !model.apiModelId || model.status !== "verified";
       select.append(option);
     });
     select.value = state.selectedModel;
@@ -544,7 +544,7 @@
       status.className = "model-state";
       status.textContent = model.status === "verified"
         ? "ID verificado · conexión API pendiente"
-        : "Pendiente de verificar";
+        : "No habilitado · credenciales o prueba pendientes";
       card.append(brand, copy);
       copy.append(provider, title, description, context, useCase, status);
       if (!model.apiModelId) card.classList.add("model-unavailable");
