@@ -628,9 +628,13 @@
         id:file.id,recordId:file.id,name:file.name,size:Number(file.size||0),
         mimeType:file.mimeType||"application/octet-stream",kind:file.kind||"code",
         url:file.previewUrl||file.downloadUrl,previewUrl:file.previewUrl||file.downloadUrl,
-        downloadUrl:file.downloadUrl||file.previewUrl,path:"",uploaded:true,text:""
+        downloadUrl:file.downloadUrl||file.previewUrl,path:file.path||"",uploaded:true,text:""
       }));
       appendMessage("assistant",result.text,generatedFiles,{provider:result.provider||used.provider||"IA",modelName:used.name+" · "+reasoningMeta,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      if(generatedFiles.length){
+        state.sentAttachments.push(...generatedFiles);
+        state.contextAttachments=[...state.contextAttachments,...generatedFiles];
+      }
       if(result.artifactError)toast("No todos los archivos pudieron guardarse: "+result.artifactError);
       if(result.fallback && used.key){state.selectedModel=used.key;const select=$("#model-select");if(select)select.value=used.key;}
       updateModelBadge(used,state.selectedModel==="auto");
