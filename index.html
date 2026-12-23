@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d19">
-  <meta name="description" content="MindCore AI Studio: programa, aprende y crea con herramientas de inteligencia artificial.">
-  <title>MindCore AI Studio</title>
+  <meta name="description" content="MindCore AI Programming: chat multimodelo, memoria controlada, proyectos, Skills, Code Studio y creación asistida con IA.">
+  <meta property="og:title" content="MindCore AI Programming">
+  <meta property="og:description" content="Diseña, programa y crea con un entorno de IA multimodelo conectado a tus proyectos.">
+  <meta property="og:type" content="website">
+  <title>MindCore AI Programming</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230d1728'/%3E%3Cpath d='M12 42V22l10 12 10-12 10 12 10-12v20' fill='none' stroke='%2369e6ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
@@ -40,11 +43,10 @@
       </div>
       <div class="sidebar-spacer"></div>
       <div class="phase-card">
-        <div class="phase-card-top"><span class="tiny-live"></span><span>DESARROLLO ACTIVO</span></div>
-        <strong>Construyendo MindCore</strong>
-        <p>Chat, cuentas y recursos conectados progresivamente. Los módulos nuevos muestran su estado real.</p>
-        <div class="phase-progress"><span></span></div>
-        <div class="phase-footer"><span>Fase 1 de 10</span><span>Fundación</span></div>
+        <div class="phase-card-top"><span class="tiny-live"></span><span>ESTADO DEL PROYECTO</span></div>
+        <strong>Workspace en evolución</strong>
+        <p>Chat, memoria, archivos y herramientas avanzan por fases. Las capacidades no verificadas permanecen identificadas como pendientes.</p>
+        <div class="phase-footer"><span>Rama de revisión</span><span>MindCore 2.0</span></div>
       </div>
       <div class="sidebar-user">
         <div class="avatar">MC</div><div class="sidebar-user-copy"><strong>Invitado</strong><small>Vista previa</small></div>
@@ -98,7 +100,7 @@
                 </g>
                 <path d="M278 69v245" stroke="#9e7dff" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 7"/>
               </svg>
-              <div class="core-label label-top">MINDCORE / NEURAL ENGINE</div><div class="core-label label-bottom">AI SYSTEM ONLINE</div>
+              <div class="core-label label-top">MINDCORE / NEURAL CORE</div><div class="core-label label-bottom">CREATIVE WORKSPACE</div>
               <div class="core-code-card"><span>● ● ●</span><small>assistant_core.js</small><code>const mind = await<br>MindCore.build(idea);</code><b>✓ READY TO CREATE</b></div>
               <div class="core-metric"><span>NEURAL CORE</span><strong>ACTIVE</strong><i></i></div>
               <div class="visual-node node-one"></div><div class="visual-node node-two"></div><div class="visual-node node-three"></div>
@@ -159,7 +161,7 @@
                 <div class="mini-skill"><span class="mini-skill-icon green">◇</span><div><strong>Database Planner</strong><small>SQL · Arquitectura</small></div><span class="skill-status">Base</span></div>
               </section>
               <section class="glass-card memory-card">
-                <div class="memory-card-orb">◉</div><div><span class="section-kicker">MEMORIA PERSONAL</span><h3>Un asistente que aprende tu contexto.</h3><p>La memoria privada se guardará por cuenta, con controles para revisar y eliminar recuerdos.</p><button class="text-action" type="button" data-view="memory">Explorar memoria ↗</button></div>
+                <div class="memory-card-orb">◉</div><div><span class="section-kicker">MEMORIA PERSONAL</span><h3>Tu contexto, bajo tu control.</h3><p>Guarda recuerdos manualmente, revísalos, edítalos, páusalos o elimínalos. Solo los recuerdos activos se usan como contexto.</p><button class="text-action" type="button" data-view="memory">Explorar memoria ↗</button></div>
               </section>
             </aside>
           </div>
@@ -200,11 +202,11 @@
 
         <section class="view-panel" data-view-panel="files" hidden>
           <div class="page-title-row"><div><span class="section-kicker">TUS RECURSOS</span><h1>Mis archivos</h1><p>Adjuntos, documentos y recursos de tus proyectos.</p></div><button class="primary-button" type="button" id="files-add-button">＋ Añadir archivos</button></div>
-          <div class="upload-zone" id="upload-zone"><div class="upload-icon">⇧</div><h2>Deja tus archivos aquí</h2><p>O selecciona archivos desde tu dispositivo. Esta vista previa los mantiene localmente en el navegador.</p><button class="secondary-button" type="button" id="files-browse-button">Seleccionar archivos</button><small>El almacenamiento privado en Supabase se conectará en la fase 4.</small></div>
+          <div class="upload-zone" id="upload-zone"><div class="upload-icon">⇧</div><h2>Sube a tu biblioteca privada</h2><p>Los archivos se guardan en Supabase Storage dentro de tu cuenta. Los formatos que la IA no pueda leer seguirán disponibles para descargar.</p><button class="secondary-button" type="button" id="files-browse-button">Seleccionar archivos</button><small>Límite actual: 20 MB por archivo. Requiere iniciar sesión.</small></div>
           <input type="file" id="files-picker" multiple hidden>
-          <div class="files-section-heading"><h2>Archivos seleccionados</h2><span id="file-count">0 elementos</span></div>
+          <div class="files-section-heading"><h2>Mi biblioteca</h2><span id="file-count">0 elementos</span></div>
           <div class="file-list" id="file-list"><div class="empty-files"><span>▤</span><strong>Aún no hay archivos</strong><p>Los archivos que selecciones aparecerán aquí durante esta sesión.</p></div></div>
-          <div class="secondary-note">Los tipos de archivo se conservarán en sus metadatos. Nunca se ejecutarán archivos subidos como código en el servidor.</div>
+          <div class="secondary-note">Los archivos se almacenan en el bucket privado <code>user-files</code>. Las descargas usan enlaces firmados temporales. MindCore nunca ejecuta automáticamente archivos subidos.</div>
         </section>
 
         <section class="view-panel" data-view-panel="memory" hidden>
@@ -255,31 +257,47 @@
 
         <section class="view-panel" data-view-panel="code-studio" hidden>
           <div class="page-title-row">
-            <div><span class="section-kicker">ENTORNO DE DESARROLLO</span><h1>Code Studio</h1><p>Edita HTML y comprueba una vista previa aislada directamente en tu navegador.</p></div>
-            <span class="preview-badge">EDITOR LOCAL</span>
+            <div><span class="section-kicker">ENTORNO DE DESARROLLO</span><h1>Code Studio</h1><p>Trabaja en archivos separados, sincroniza tu proyecto privado y prueba una vista previa aislada.</p></div>
+            <span class="preview-badge">EDITOR WEB · SIN TERMINAL</span>
           </div>
-          <div class="studio-toolbar">
-            <div class="studio-file-tab"><span class="studio-file-dot"></span><strong>index.html</strong><small>HTML5</small></div>
+          <div class="studio-toolbar studio-project-toolbar">
+            <div class="studio-project-identity">
+              <div class="studio-file-tab"><span class="studio-file-dot"></span><strong>MindCore Web Project</strong><small>HTML · CSS · JS</small></div>
+              <span id="studio-save-status" class="studio-save-status" role="status">Borrador local</span>
+            </div>
             <div class="studio-toolbar-actions">
-              <button class="secondary-button" id="studio-preview-button" type="button">↻ Actualizar vista</button>
-              <button class="secondary-button" id="studio-download-button" type="button">↓ Descargar HTML</button>
+              <button class="secondary-button" id="studio-new-file-button" type="button">＋ Archivo</button>
+              <button class="secondary-button" id="studio-import-button" type="button">↑ Importar</button>
+              <input id="studio-import-picker" type="file" accept=".html,.htm,.css,.js,.mjs,.ts,.json,.md,.txt,.py" multiple hidden>
+              <button class="secondary-button" id="studio-save-button" type="button">Guardar proyecto</button>
+              <button class="secondary-button" id="studio-preview-button" type="button">▶ Vista previa</button>
+              <button class="primary-button" id="studio-download-button" type="button">↓ Descargar archivo</button>
             </div>
           </div>
-          <div class="studio-layout">
+          <div class="studio-layout studio-workspace-layout">
+            <aside class="glass-card studio-explorer-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">EXPLORADOR</span><h2>Archivos</h2></div><span class="studio-preview-state">PROJECT</span></div>
+              <div id="studio-file-tree" class="studio-file-tree" role="tree" aria-label="Archivos del proyecto"></div>
+              <div class="studio-explorer-footer"><span>●</span><small id="studio-storage-label">Borrador de este navegador</small></div>
+            </aside>
             <section class="glass-card studio-editor-card">
-              <div class="studio-panel-heading"><div><span class="section-kicker">EDITOR</span><h2>index.html</h2></div><span class="studio-local-state"><i></i> SOLO ESTE NAVEGADOR</span></div>
-              <label class="sr-only" for="studio-code-input">Código HTML</label>
-              <textarea id="studio-code-input" class="studio-code-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor HTML" wrap="off"></textarea>
-              <div class="studio-editor-footer"><label class="studio-toggle"><input id="studio-allow-scripts" type="checkbox"><span>Permitir JavaScript inline en la vista previa</span></label><span>Sin acceso al dominio principal</span></div>
+              <div id="studio-file-tabs" class="studio-file-tabs" role="tablist" aria-label="Pestañas de archivos"></div>
+              <div class="studio-panel-heading studio-editor-heading"><div><span class="section-kicker">EDITOR</span><h2 id="studio-current-file">index.html</h2></div><span id="studio-current-info" class="studio-local-state"><i></i> HTML5</span></div>
+              <label class="sr-only" for="studio-code-input">Contenido del archivo seleccionado</label>
+              <textarea id="studio-code-input" class="studio-code-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código" wrap="off" autocorrect="off"></textarea>
+              <div class="studio-editor-footer">
+                <label class="studio-toggle"><input id="studio-allow-scripts" type="checkbox"><span>Permitir JavaScript del proyecto en la vista previa aislada</span></label>
+                <span id="studio-char-count">0 caracteres</span>
+              </div>
             </section>
             <section class="glass-card studio-preview-card">
               <div class="studio-panel-heading"><div><span class="section-kicker">VISTA PREVIA</span><h2>Resultado</h2></div><span class="studio-preview-state">SANDBOX</span></div>
-              <iframe id="studio-preview-frame" class="studio-preview-frame" title="Vista previa aislada del proyecto HTML" sandbox=""></iframe>
-              <p class="studio-footnote">La vista previa se ejecuta en un iframe aislado. No hay terminal ni ejecución de proyectos en un servidor.</p>
+              <iframe id="studio-preview-frame" class="studio-preview-frame" title="Vista previa aislada del proyecto web" sandbox=""></iframe>
+              <p class="studio-footnote">Se ejecuta en un iframe sin acceso al origen principal. No existe terminal ni ejecución de código arbitrario en el servidor.</p>
             </section>
           </div>
           <div class="studio-bottom-actions">
-            <div><strong>¿Quieres que MindCore trabaje sobre este código?</strong><span>Envía el contenido al chat para pedir una revisión, explicación o mejora.</span></div>
+            <div><strong>¿Necesitas ayuda con tu proyecto?</strong><span>Envía los archivos abiertos a MindCore para obtener revisión, explicación o mejoras.</span></div>
             <button class="primary-button" id="studio-send-chat" type="button">Consultar a MindCore ↗</button>
           </div>
         </section>
