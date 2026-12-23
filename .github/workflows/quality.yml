@@ -40,5 +40,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Test artifact validation helpers
+        run: deno test supabase/functions/ai-gateway/artifact-utils_test.ts
       - name: Check ai-gateway TypeScript
         run: deno check supabase/functions/ai-gateway/index.ts
