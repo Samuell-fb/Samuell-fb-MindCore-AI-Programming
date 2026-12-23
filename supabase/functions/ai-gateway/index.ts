@@ -402,7 +402,7 @@ const ARTIFACT_MIME:Record<string,string>={
 };
 type ParsedArtifact={name:string;content:string;mimeType:string;kind:string};
 type SavedArtifact={
-  id:string;name:string;mimeType:string;size:number;kind:string;
+  id:string;name:string;mimeType:string;size:number;kind:string;path:string;
   previewUrl:string;downloadUrl:string;
 };
 const ARTIFACT_INSTRUCTIONS=[
@@ -499,7 +499,7 @@ async function saveGeneratedArtifacts(
       if(download.error||!download.data?.signedUrl)throw new Error(download.error?.message||"No se pudo crear el enlace de descarga.");
 
       saved.push({
-        id:savedRowId,name:item.name,mimeType:item.mimeType,
+        id:savedRowId,name:item.name,mimeType:item.mimeType,path:storagePath,
         size:bytes.byteLength,kind:item.kind,
         previewUrl:preview.data.signedUrl,downloadUrl:download.data.signedUrl
       });
