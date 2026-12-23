@@ -70,6 +70,7 @@
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
   $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
   $("#help-button")?.addEventListener("click", () => toast("Consulta README.md y docs/ para ver la arquitectura y la configuración."));
+  $("#mobile-account-tab")?.addEventListener("click", () => $("#top-auth-button")?.click());
 
   function sendPromptToMindCore(prompt) {
     const text = String(prompt || "").trim();
