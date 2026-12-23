@@ -61,7 +61,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:5500"
 ]);
 function corsHeadersFor(request:Request):Record<string,string> {
-  const headers={...BASE_CORS_HEADERS,"Vary":"Origin"};
+  const headers:Record<string,string>={...BASE_CORS_HEADERS,"Vary":"Origin"};
   const origin=request.headers.get("Origin")||"";
   const previewOrigin=/^https:\/\/[a-f0-9]{8}-mincoreaistudio\.samugithub\.workers\.dev$/i.test(origin);
   if(origin&&(ALLOWED_ORIGINS.has(origin)||previewOrigin))headers["Access-Control-Allow-Origin"]=origin;
@@ -149,7 +149,7 @@ async function loadAttachments(client:ReturnType<typeof createClient>,items:Atta
     .in("storage_path",items.map(item=>item.path));
   if(recordsError)throw new Error("No se pudo validar la propiedad de los archivos adjuntos.");
   const byPath=new Map<string,any>();
-  for(const row of records||[])byPath.set(String(row.storage_path),row);
+  for(const row of (records||[]) as Array<Record<string,any>>)byPath.set(String(row.storage_path),row);
   const result:LoadedAttachment[]=[];
   for(const item of items){
     const row=byPath.get(item.path);
@@ -488,7 +488,8 @@ async function saveGeneratedArtifacts(
         extracted_text:item.content.slice(0,28000)
       }).select("id").single();
       if(row.error)throw new Error(row.error.message);
-      fileRowId=row.data.id;
+      const savedRowId=String(row.data.id);
+      fileRowId=savedRowId;
 
       const [preview,download]=await Promise.all([
         bucket.createSignedUrl(storagePath,3600),
@@ -498,7 +499,7 @@ async function saveGeneratedArtifacts(
       if(download.error||!download.data?.signedUrl)throw new Error(download.error?.message||"No se pudo crear el enlace de descarga.");
 
       saved.push({
-        id:fileRowId,name:item.name,mimeType:item.mimeType,
+        id:savedRowId,name:item.name,mimeType:item.mimeType,
         size:bytes.byteLength,kind:item.kind,
         previewUrl:preview.data.signedUrl,downloadUrl:download.data.signedUrl
       });
