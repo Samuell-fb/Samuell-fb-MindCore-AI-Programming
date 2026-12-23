@@ -163,11 +163,11 @@
     card.className = "attachment-card attachment-" + item.kind + (compact ? " attachment-compact" : "");
     const preview = document.createElement("div"); preview.className = "attachment-preview";
     if (item.kind === "image") {
-      const img = document.createElement("img"); img.src=item.url; img.alt="Vista previa de "+item.name; img.loading="lazy"; preview.append(img);
+      const img = document.createElement("img"); img.src=item.previewUrl||item.url; img.alt="Vista previa de "+item.name; img.loading="lazy"; preview.append(img);
     } else if (item.kind === "audio") {
-      const audio=document.createElement("audio");audio.src=item.url;audio.controls=true;audio.preload="metadata";preview.append(audio);
+      const audio=document.createElement("audio");audio.src=item.previewUrl||item.url;audio.controls=true;audio.preload="metadata";preview.append(audio);
     } else if (item.kind === "video") {
-      const video=document.createElement("video");video.src=item.url;video.controls=true;video.preload="metadata";video.playsInline=true;preview.append(video);
+      const video=document.createElement("video");video.src=item.previewUrl||item.url;video.controls=true;video.preload="metadata";video.playsInline=true;preview.append(video);
     } else {
       const symbol=document.createElement("span");symbol.className="attachment-file-symbol";
       symbol.textContent=item.kind==="pdf"?"PDF":item.kind==="archive"?"ZIP":item.kind==="html"?"</>":item.kind==="code"?"{ }":item.kind==="document"?extOf(item.name).toUpperCase().slice(0,4):(extOf(item.name).toUpperCase().slice(0,5)||"FILE");
@@ -180,7 +180,7 @@
     meta.textContent=item.mimeType+" · "+formatSize(item.size)+(item.uploaded?" · Guardado privado":" · Pendiente de envío")+(readReady?" · Lectura preparada":" · Solo almacenamiento/descarga");
     copy.append(name,meta);
     const actions=document.createElement("div");actions.className="attachment-actions";
-    const download=document.createElement("a");download.href=item.url;download.download=item.name;download.className="attachment-download";download.textContent="Descargar";
+    const download=document.createElement("a");download.href=item.downloadUrl||item.url;download.download=item.name;download.className="attachment-download";download.textContent="Descargar";
     actions.append(download);card.append(preview,copy,actions);
     if (item.text && ["code","html","archive","pdf","document"].includes(item.kind)) {
       const details=document.createElement("details");details.className="attachment-details";
@@ -190,7 +190,7 @@
     if (item.kind==="html") {
       const details=document.createElement("details");details.className="attachment-html-preview";
       const summary=document.createElement("summary");summary.textContent="Vista previa aislada (scripts desactivados)";
-      const frame=document.createElement("iframe");frame.src=item.url;frame.title="Vista previa de "+item.name;frame.setAttribute("sandbox","");frame.loading="lazy";
+      const frame=document.createElement("iframe");frame.src=item.previewUrl||item.url;frame.title="Vista previa de "+item.name;frame.setAttribute("sandbox","");frame.loading="lazy";
       details.append(summary,frame);card.append(details);
     }
     return card;
@@ -514,12 +514,16 @@
     if(fileResult.error){toast("No se pudieron restaurar los adjuntos: "+fileResult.error.message);return;}
     const attachmentsByMessage=new Map(),allAttachments=[];
     for(const row of fileResult.data||[]){
-      const signed=await state.supabase.storage.from("user-files").createSignedUrl(row.storage_path,3600);
-      if(signed.error||!signed.data?.signedUrl)continue;
+      const [preview,download]=await Promise.all([
+        state.supabase.storage.from("user-files").createSignedUrl(row.storage_path,3600),
+        state.supabase.storage.from("user-files").createSignedUrl(row.storage_path,3600,{download:row.original_name})
+      ]);
+      if(preview.error||!preview.data?.signedUrl||download.error||!download.data?.signedUrl)continue;
       const item={
         id:row.id,recordId:row.id,name:row.original_name,size:Number(row.size_bytes||0),
         mimeType:row.mime_type||"application/octet-stream",kind:kindOf({name:row.original_name,type:row.mime_type||""}),
-        url:signed.data.signedUrl,path:row.storage_path,uploaded:true,text:row.extracted_text||""
+        url:preview.data.signedUrl,previewUrl:preview.data.signedUrl,downloadUrl:download.data.signedUrl,
+        path:row.storage_path,uploaded:true,text:row.extracted_text||""
       };
       allAttachments.push(item);
       const key=row.message_id||"";
@@ -620,7 +624,14 @@
       const reasoningMeta=result.reasoningApplied==="default"
         ?"Razonamiento predeterminado (no compatible)"
         :(reasoningLabel[result.reasoningRequested]||"Razonamiento")+" · aplicado "+(appliedLabel[result.reasoningApplied]||result.reasoningApplied||"según proveedor");
-      appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name+" · "+reasoningMeta,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      const generatedFiles=(Array.isArray(result.artifacts)?result.artifacts:[]).map(file=>({
+        id:file.id,recordId:file.id,name:file.name,size:Number(file.size||0),
+        mimeType:file.mimeType||"application/octet-stream",kind:file.kind||"code",
+        url:file.previewUrl||file.downloadUrl,previewUrl:file.previewUrl||file.downloadUrl,
+        downloadUrl:file.downloadUrl||file.previewUrl,path:"",uploaded:true,text:""
+      }));
+      appendMessage("assistant",result.text,generatedFiles,{provider:result.provider||used.provider||"IA",modelName:used.name+" · "+reasoningMeta,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      if(result.artifactError)toast("No todos los archivos pudieron guardarse: "+result.artifactError);
       if(result.fallback && used.key){state.selectedModel=used.key;const select=$("#model-select");if(select)select.value=used.key;}
       updateModelBadge(used,state.selectedModel==="auto");
       if(result.persisted===false)toast("La respuesta llegó, pero no se pudo guardar el mensaje del asistente. "+(result.persistError||"Revisa la configuración de Supabase."));
