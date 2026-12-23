@@ -126,21 +126,43 @@ function validateAttachments(value:unknown,userId:string):Attachment[]|null {
   }
   return output;
 }
-async function loadAttachments(client:ReturnType<typeof createClient>,items:Attachment[]):Promise<LoadedAttachment[]> {
+async function loadAttachments(client:ReturnType<typeof createClient>,items:Attachment[],userId:string):Promise<LoadedAttachment[]> {
+  if(!items.length)return [];
+  const {data:records,error:recordsError}=await client.from("user_files")
+    .select("storage_path,original_name,mime_type,size_bytes,extracted_text")
+    .eq("user_id",userId).eq("bucket_id","user-files")
+    .in("storage_path",items.map(item=>item.path));
+  if(recordsError)throw new Error("No se pudo validar la propiedad de los archivos adjuntos.");
+  const byPath=new Map<string,any>();
+  for(const row of records||[])byPath.set(String(row.storage_path),row);
   const result:LoadedAttachment[]=[];
   for(const item of items){
-    const loaded:LoadedAttachment={...item};
-    if(item.extractedText){
-      loaded.note="El texto extraído se trata como contenido no confiable del archivo.";
-    }
-    const needsBinary=["image","audio","video","pdf"].includes(item.kind);
+    const row=byPath.get(item.path);
+    if(!row)throw new Error("El archivo "+item.name+" no pertenece a tu biblioteca privada o ya fue eliminado.");
+    const name=String(row.original_name||item.name).slice(0,255);
+    const mimeType=String(row.mime_type||"application/octet-stream").slice(0,120);
+    const ext=name.toLowerCase().split(".").pop()||"";
+    const kind=mimeType.startsWith("image/")?"image":mimeType.startsWith("audio/")?"audio":
+      mimeType.startsWith("video/")?"video":mimeType==="application/pdf"||ext==="pdf"?"pdf":
+      ext==="zip"||mimeType.includes("zip")?"archive":
+      ["docx","pptx","xlsx","odt","ods","odp"].includes(ext)?"document":
+      ["html","htm"].includes(ext)?"html":
+      mimeType.startsWith("text/")||mimeType.includes("json")||mimeType.includes("xml")?"code":"file";
+    const size=Number(row.size_bytes||0);
+    if(!Number.isFinite(size)||size<0||size>MAX_FILE_BYTES)throw new Error("El archivo "+name+" supera el límite del gateway.");
+    const extractedText=typeof row.extracted_text==="string"&&row.extracted_text
+      ?row.extracted_text.slice(0,28000)
+      :(typeof item.extractedText==="string"?item.extractedText.slice(0,28000):"");
+    const trusted:LoadedAttachment={path:row.storage_path,name,mimeType,size,kind,extractedText};
+    if(extractedText)trusted.note="El texto extraído se trata como contenido no confiable del archivo.";
+    const needsBinary=["image","audio","video","pdf"].includes(kind);
     if(needsBinary){
-      const {data,error}=await client.storage.from("user-files").download(item.path);
-      if(error||!data)throw new Error("No se pudo leer el adjunto privado "+item.name+". Comprueba que el archivo siga en tu espacio.");
-      if(data.size>MAX_FILE_BYTES)throw new Error("El adjunto "+item.name+" supera el límite del gateway.");
-      loaded.bytes=new Uint8Array(await data.arrayBuffer());
+      const {data,error}=await client.storage.from("user-files").download(row.storage_path);
+      if(error||!data)throw new Error("No se pudo leer el adjunto privado "+name+".");
+      if(data.size>MAX_FILE_BYTES)throw new Error("El adjunto "+name+" supera el límite del gateway.");
+      trusted.bytes=new Uint8Array(await data.arrayBuffer());
     }
-    result.push(loaded);
+    result.push(trusted);
   }
   return result;
 }
@@ -155,17 +177,8 @@ function requiresVision(items:LoadedAttachment[]):boolean {
 }
 function candidateOrder(requested:string,messages:ChatMessage[],items:LoadedAttachment[]):string[] {
   if(requested!=="auto"){
-    const spec=MODELS[requested];
-    if(!spec)throw new Error("El modelo solicitado no está habilitado.");
-    const order=[requested];
-    if(requiresGemini(items)){
-      order.push("gemini-3.8-flash","gemini-4-hydrogen","gemini-3.5-flash-lite");
-    }else if(requiresVision(items)){
-      order.push("qwen/qwen3.8-27b","nvidia/nemotron-3.5-super-vl:free","gemini-3.8-flash","gemini-4-hydrogen");
-    }else{
-      order.push("gemini-3.8-flash","openai/gpt-oss-120b","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","openai/gpt-oss-20b");
-    }
-    return [...new Set(order)].filter(id=>MODELS[id]);
+    // An explicit model selection must never silently switch provider/model.
+    return MODELS[requested]?[requested]:[];
   }
   if(requiresGemini(items)){
     return ["gemini-3.8-flash","gemini-4-hydrogen","gemini-3.5-flash-lite"];
@@ -265,7 +278,9 @@ async function callChatCompletions(provider:"groq"|"openrouter",spec:ModelSpec,m
   apiMessages.unshift({role:"system",content:systemContext+(memoryContext?"\n\n"+memoryContext:"")});
   const headers:Record<string,string>={"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"};
   if(provider==="openrouter"){headers["X-Title"]="MindCore AI Programming";const site=Deno.env.get("MINDCORE_SITE_URL");if(site)headers["HTTP-Referer"]=site;}
-  const requestBody:Record<string,unknown>={model:spec.model,messages:apiMessages,max_tokens:MAX_OUTPUT_TOKENS,stream:false};
+  const requestBody:Record<string,unknown>=provider==="groq"
+    ?{model:spec.model,messages:apiMessages,max_completion_tokens:MAX_OUTPUT_TOKENS,stream:false}
+    :{model:spec.model,messages:apiMessages,max_tokens:MAX_OUTPUT_TOKENS,stream:false};
   if(provider==="groq"&&["openai/gpt-oss-20b","openai/gpt-oss-120b","qwen/qwen3.8-27b"].includes(spec.model)){
     requestBody.reasoning_effort=providerEffort(reasoningLevel);
     if(spec.model==="qwen/qwen3.8-27b")requestBody.reasoning_format="hidden";
@@ -362,8 +377,8 @@ async function persistAssistantMessage(
 function shouldFallback(error:unknown):boolean {
   const status=errorStatus(error);
   const message=error instanceof Error?error.message.toLowerCase():String(error).toLowerCase();
-  return [400,401,402,403,404,408,413,422,429,500,502,503,504].includes(status) ||
-    /rate.?limit|quota|capacity|temporar|overloaded|not available|not found|invalid.*key|insufficient|limit reached|provider.*error/.test(message);
+  return [408,429,500,502,503,504].includes(status) ||
+    /rate.?limit|capacity|temporar|overloaded|gateway timeout|connection reset/.test(message);
 }
 Deno.serve(async(request:Request):Promise<Response>=>{
   if(request.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
@@ -380,18 +395,25 @@ Deno.serve(async(request:Request):Promise<Response>=>{
   const attachments=validateAttachments(body.attachments,auth.userId);
   if(!attachments)return reply({error:"invalid_attachments",message:"Los adjuntos no son válidos, exceden los límites o no pertenecen a tu cuenta."},400);
   const conversationId=typeof body.conversationId==="string"?body.conversationId:"";
-  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)){
-    return reply({error:"invalid_conversation",message:"La conversación no es válida. Crea o selecciona un chat guardado."},400);
+  if(conversationId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)){
+    return reply({error:"invalid_conversation",message:"La conversación no es válida."},400);
   }
-  const {data:ownedConversation,error:conversationError}=await auth.client.from("conversations")
-    .select("id").eq("id",conversationId).eq("user_id",auth.userId).maybeSingle();
-  if(conversationError||!ownedConversation)return reply({error:"conversation_not_found",message:"No se encontró una conversación de tu cuenta."},404);
+  if(conversationId){
+    const {data:ownedConversation,error:conversationError}=await auth.client.from("conversations")
+      .select("id").eq("id",conversationId).eq("user_id",auth.userId).maybeSingle();
+    if(conversationError||!ownedConversation)return reply({error:"conversation_not_found",message:"No se encontró una conversación de tu cuenta."},404);
+  }
   const memoryContext=await loadActiveMemory(auth.client,auth.userId);
   let loaded:LoadedAttachment[];
-  try{loaded=await loadAttachments(auth.client,attachments);}catch(error){return reply({error:"attachment_access",message:error instanceof Error?error.message:"No se pudieron leer los adjuntos privados."},403);}
+  try{loaded=await loadAttachments(auth.client,attachments,auth.userId);}catch(error){return reply({error:"attachment_access",message:error instanceof Error?error.message:"No se pudieron leer los adjuntos privados."},403);}
   if(loaded.reduce((sum,item)=>sum+(item.bytes?.byteLength||0),0)>MAX_TOTAL_MEDIA_BYTES)return reply({error:"media_too_large",message:"Los adjuntos que se envían para lectura de IA superan el límite conjunto de 24 MB."},413);
+  const hfPaidEnabled=Deno.env.get("HF_INFERENCE_ALLOW_PAID")==="true";
+  if(requested==="deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra"&&!hfPaidEnabled){
+    return reply({error:"paid_provider_disabled",message:"Hugging Face Inference puede generar cargos. Revisa los precios antes de habilitar ese proveedor."},402);
+  }
   const order=candidateOrder(requested,messages,loaded);
-  const candidates=order.filter(id=>isCompatible(MODELS[id],loaded));
+  const candidates=order.filter(id=>isCompatible(MODELS[id],loaded) &&
+    (MODELS[id].provider!=="huggingface" || hfPaidEnabled));
   if(!candidates.length)return reply({error:"no_compatible_model",message:"No hay un modelo del catálogo compatible con todos los tipos de archivos adjuntos."},415);
   const attempts:string[]=[];
   const failures:string[]=[];
@@ -408,12 +430,14 @@ Deno.serve(async(request:Request):Promise<Response>=>{
           ?await callHuggingFace(spec,messages,loaded,key,fallback,memoryContext)
           :await callChatCompletions(spec.provider,spec,messages,loaded,key,fallback,memoryContext,reasoningLevel);
       const displayProvider=spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":spec.provider==="huggingface"?"Hugging Face / DeepInfra":"OpenRouter";
-      let persisted=false,persistError="";
-      try{
-        persisted=await persistAssistantMessage(conversationId,auth.userId,text,displayProvider,spec.model);
-        if(!persisted)persistError="Falta la clave de servicio de Supabase en el entorno de ai-gateway.";
-      }catch(error){
-        persistError=error instanceof Error?error.message:"Error al guardar la respuesta.";
+      let persisted:boolean|null=null,persistError="";
+      if(conversationId){
+        try{
+          persisted=await persistAssistantMessage(conversationId,auth.userId,text,displayProvider,spec.model);
+          if(!persisted)persistError="Falta la clave de servicio de Supabase en el entorno de ai-gateway.";
+        }catch(error){
+          persistError=error instanceof Error?error.message:"Error al guardar la respuesta.";
+        }
       }
       return reply({text,model:spec.model,provider:displayProvider,fallback,fallbackReason:fallback?(failures[0]||(requested!=="auto"&&modelId!==requested?"El modelo seleccionado no admite este tipo de adjunto; se cambió a uno compatible.":"El modelo anterior no pudo responder.")):"",attempts,persisted,persistError,reasoningRequested:reasoningLevel,reasoningApplied:reasoningApplied(spec,reasoningLevel)});
     }catch(error){
