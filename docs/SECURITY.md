@@ -27,3 +27,22 @@ El archivo HTML de referencia que se subió a la conversación contenía una cla
 
 ## Seguridad aún no certificada
 No se ha completado una auditoría de penetración, revisión integral de dependencias, E2E de RLS, revisión completa de CORS ni pruebas de carga. Este documento describe la arquitectura y riesgos conocidos, no certifica un estado de seguridad final.
+
+ 
+## Biblioteca y Code Studio: controles añadidos (23 de diciembre de 2026)
+
+- Mis archivos solo consulta filas user_files cuyo user_id coincide con el usuario actual y bucket_id = user-files.
+- Las rutas de almacenamiento deben comenzar con el UUID del propietario.
+- La carga no habilita acceso público. La descarga utiliza enlaces firmados de 5 minutos.
+- El borrado elimina primero el objeto y después su metadata, validando el propietario en ambas operaciones.
+- El HTML que se sube a la biblioteca se presenta como texto; no se inyecta en el DOM como HTML activo.
+- El preview PDF usa iframe sandbox sin allow-same-origin; imágenes/audio/vídeo usan Blob URL que se revoca al cerrar el diálogo.
+- Code Studio almacena archivos por propietario y no mezcla localStorage de una cuenta con otra.
+- El iframe de Code Studio no tiene allow-same-origin. Cuando se permite JavaScript inline, las conexiones externas siguen bloqueadas por CSP.
+- No se habilita terminal ni ejecución remota de comandos en este módulo.
+
+Pendiente:
+- E2E de aislamiento real entre dos cuentas.
+- Verificar expiración de URLs firmadas.
+- Confirmar revocación de preview Blob URL al cerrar diálogo y cambio de cuenta.
+- Pruebas en Android y escritorio.
