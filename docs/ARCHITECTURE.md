@@ -61,3 +61,26 @@ El Worker `mincoreaistudio` sirve la página publicada desde workers.dev. Los ca
 - Code Studio con sandbox aislado.
 - Pipeline de archivos generados por IA.
 - Memoria de largo plazo con controles de usuario.
+
+ 
+## Módulos de archivos y desarrollo (23 de diciembre de 2026)
+
+### Mis archivos
+- Vista de biblioteca en index.html.
+- app.js consulta metadata propia en public.user_files y maneja carga/descarga/preview/eliminación.
+- Los objetos se guardan en user-files bajo el prefijo UUID del propietario.
+- Descargas con URL firmada temporal, creada al momento de la solicitud.
+- HTML y código subidos se muestran como texto en la biblioteca; el navegador no ejecuta esos archivos desde la biblioteca.
+- Políticas RLS y Storage siguen siendo la frontera de autorización.
+
+### Code Studio
+- assets/js/code-studio.js administra archivos HTML/CSS/JS y otros formatos de texto/código.
+- Usa una clave localStorage distinta por UUID para borradores y una clave separada para guest.
+- La sincronización remota guarda cada archivo en user-files/code-studio bajo el prefijo del propietario.
+- Vista previa compilada en memoria como srcdoc de iframe sandbox.
+- Solo se añade allow-scripts cuando la persona lo activa; no se añade allow-same-origin. CSP bloquea connect-src, frame-src, object-src, form-action y recursos externos.
+- La vista previa es para prototipos HTML, no es terminal ni contenedor aislado de ejecución de código arbitrario en servidor.
+
+### Despliegue
+- code-studio.js y los cambios de frontend pertenecen a feature/mindcore-next-phase.
+- La rama main y el Worker de producción no deben considerarse actualizados hasta merge y confirmación del deployment de Cloudflare.
