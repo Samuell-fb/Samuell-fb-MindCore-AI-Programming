@@ -89,7 +89,14 @@
         body:{action:"inspect",model}
       });
       if (error) {
-        const message = data?.message || error.message || "No se pudo consultar el Space.";
+        let message = data?.message || error.message || "No se pudo consultar el Space.";
+        try {
+          const context = error.context;
+          if (context && typeof context.json === "function") {
+            const detail = await context.json();
+            message = detail?.message || detail?.error || message;
+          }
+        } catch {}
         throw new Error(message);
       }
       if (!data?.ok || !data?.space) throw new Error(data?.message || data?.error || "El Space no devolvió un esquema válido.");
