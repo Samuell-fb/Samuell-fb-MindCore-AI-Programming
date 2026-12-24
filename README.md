@@ -12,7 +12,7 @@ El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backen
 
 - Frontend responsive HTML5/CSS/JavaScript.
 - Supabase Auth con número de cuenta, PostgreSQL con RLS y Storage privado.
-- Edge Functions: ai-gateway, skills-catalog-sync y login-by-number.
+- Edge Functions: ai-gateway, three-d-gateway, skills-catalog-sync y login-by-number.
 - Catálogo multimodelo con Gemini, Groq y OpenRouter.
 - Adaptador Hugging Face para DeepSeek V4.1 Flash-1214 preparado; requiere HF_TOKEN y prueba real antes de activarse.
 - Skills integradas y biblioteca personal.
@@ -21,11 +21,11 @@ El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backen
 - **Code Studio:** editor multiparchivo HTML/CSS/JS y formatos de texto/código, importación, borrador local separado por cuenta, sincronización con Storage privado, preview en iframe sandbox con CSP, descarga individual y exportación ZIP. No incluye terminal ni ejecución de proyectos en servidor.
 - Memoria manual: crear, editar, pausar/reactivar y eliminar recuerdos. Solo recuerdos activos se consultan como contexto en ai-gateway; no existe captura automática.
 - AI Agents tiene una vista de planificación desde el chat; la ejecución autónoma de herramientas sigue pendiente.
-- 3D Studio tiene referencias y una interfaz de selección; la generación real, cola y visor 3D siguen pendientes.
+- 3D Studio consulta los esquemas reales de TRELLIS.2 y Hunyuan3D 2.1 mediante `three-d-gateway` (v1 activa, JWT). La generación, cola persistente, almacenamiento de GLB y visor 3D siguen pendientes.
 
 ## Backend y persistencia
 
-- Supabase ai-gateway versión 14 activa con verificación JWT.
+- Supabase `ai-gateway` v14 y `three-d-gateway` v1 activas con verificación JWT.
 - La migración chat_history_persistence está aplicada y registrada como 20261223010515.
 - El bucket user-files es privado y tiene un límite vigente de 20 MiB por objeto.
 - El gateway valida la propiedad de la conversación y de cada adjunto antes de usarlos.
@@ -87,3 +87,6 @@ Los cambios de la rama feature no deben considerarse publicados hasta que se int
 - Biblioteca y Code Studio: docs/FILE_LIBRARY.md
 - 3D Studio: docs/3D_STUDIO.md
 - API keys: docs/API_KEYS.md
+
+
+Descripción corta del repositorio: consulta [docs/GITHUB_ABOUT_DESCRIPTION.md](docs/GITHUB_ABOUT_DESCRIPTION.md) para copiar la descripción recomendada en GitHub About.
