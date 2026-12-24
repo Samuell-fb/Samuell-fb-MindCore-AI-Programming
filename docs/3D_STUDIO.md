@@ -61,6 +61,12 @@ La experiencia final debe incluir tareas asíncronas persistentes, estados reale
 6. Validar GLB/GLTF, registrar metadatos y mostrarlo en visor Three.js.
 7. Probar con dos usuarios para evitar que una cuenta lea tareas o modelos de otra.
 
-## Estado real
-- Verificación de esquemas: código preparado en la rama; el despliegue de three-d-gateway está sujeto a CI.
-- Generación de modelos, cola persistente, visor y biblioteca 3D: pendientes.
+## Estado real — actualizado el 23 de diciembre de 2026
+- `three-d-gateway` versión 1 está desplegada y activa en Supabase con `verify_jwt=true`.
+- `assets/js/three-d-studio.js` ofrece el botón de verificación de API desde la sesión autenticada.
+- La función consulta `agents.md`, `/gradio_api/info` y `/config` de TRELLIS.2 y Hunyuan3D 2.1 y devuelve endpoints, `fn_index` y parámetros filtrados.
+- El `HF_TOKEN` se lee únicamente desde los secretos de Supabase y se envía al Space mediante `X-HF-Authorization`; nunca se expone al navegador.
+- La inspección es de metadatos, no inicia trabajos GPU.
+- La llamada real de inspección aún debe probarse desde una sesión autenticada en la página.
+- Stable Fast 3D permanece deshabilitado hasta verificar su guía y esquema.
+- Generación de modelos, cola persistente, almacenamiento GLB/GLTF, visor Three.js y biblioteca 3D siguen pendientes.
