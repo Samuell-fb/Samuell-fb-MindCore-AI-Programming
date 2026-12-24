@@ -86,3 +86,39 @@ Pendiente: probar manualmente con dos cuentas, revisar que recuerdos de una cuen
 - El gateway devuelve nivel solicitado y aplicado. No se exponen cadenas de pensamiento privadas.
 
 Pendiente: probar solicitudes reales con claves de proveedor y medir latencia/costo antes de considerar el control validado en producción.
+
+ 
+## Fase de biblioteca privada y Code Studio — 23 de diciembre de 2026
+
+### Completado en feature/mindcore-next-phase
+- Biblioteca Mis archivos conectada a Supabase: listar registros propios, cargar hasta el límite del bucket, previsualizar tipos compatibles, descargar mediante URL firmada y eliminar objetos + metadata.
+- La vista previa HTML de la biblioteca usa texto plano; no ejecuta HTML subido por usuarios.
+- Limpieza de biblioteca al cambiar de identidad para evitar mezclar estado entre cuentas.
+- Nuevo módulo independiente assets/js/code-studio.js para reducir acoplamiento con app.js.
+- Code Studio multiparchivo con HTML, CSS y JS separados, importación, archivo nuevo, eliminación, guardado local y sincronización con Supabase Storage.
+- Descarga de archivo individual y exportación de proyecto ZIP.
+- Vista previa aislada con iframe sandbox y CSP; no se habilita allow-same-origin ni conectividad externa.
+- README actualizado y nuevo documento docs/FILE_LIBRARY.md.
+- GitHub Actions incluye validación de sintaxis del módulo Code Studio.
+
+### Límites explícitos
+- La biblioteca está limitada a 20 MiB por archivo por configuración del bucket.
+- Code Studio limita cada archivo a 512 KiB y el proyecto a 2 MiB.
+- Code Studio no es una terminal ni ejecuta comandos en un servidor.
+- La vista previa no es un sandbox de producción; es una vista previa de navegador aislada.
+- Las URLs firmadas expiran y se vuelven a crear bajo demanda.
+- Las pruebas de navegador con sesiones reales siguen pendientes.
+
+### Próximas tareas
+1. Terminar CI y corregir cualquier error que aparezca.
+2. Ejecutar E2E con cuenta A y cuenta B para biblioteca, memoria e historial.
+3. Revisar en Preview móvil y escritorio.
+4. Actualizar descripción de About del repositorio manualmente; no existe un método de edición de esa metadata en el conector actual.
+5. Integrar cambios solo tras completar pruebas y revisión del PR.
+6. Después, construir el orquestador persistente de AI Agents y conectar Spaces 3D con sus esquemas de API específicos.
+
+### Infraestructura vigente
+- Supabase ai-gateway v14 activa con verify_jwt=true.
+- Migración chat_history_persistence aplicada como versión 20261223010515.
+- Bucket user-files privado, límite 20 MiB.
+- Rama de trabajo: feature/mindcore-next-phase. main permanece protegida.
