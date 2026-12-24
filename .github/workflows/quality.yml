@@ -30,6 +30,7 @@ jobs:
           node --check assets/js/brand-logos.js
           node --check assets/js/chat-experience.js
           node --check assets/js/code-studio.js
+          node --check assets/js/three-d-studio.js
 
   edge-function-types:
     name: Supabase Edge Function type check
@@ -45,3 +46,5 @@ jobs:
         run: deno test supabase/functions/ai-gateway/artifact-utils_test.ts
       - name: Check ai-gateway TypeScript
         run: deno check supabase/functions/ai-gateway/index.ts
+      - name: Check three-d-gateway TypeScript
+        run: deno check supabase/functions/three-d-gateway/index.ts
