@@ -19,7 +19,16 @@
     plugins: [],
     memories: [],
     editingMemoryId: null,
-    memoryBusy: false
+    memoryBusy: false,
+    libraryFiles: [],
+    libraryBusy: false,
+    libraryOwnerId: null,
+    previewObjectUrl: null,
+    studioFiles: {},
+    activeStudioFile: "index.html",
+    studioDirty: false,
+    studioSaving: false,
+    studioOwnerId: null
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -65,6 +74,8 @@
     if (view === "skills") loadPersonalSkills();
     if (view === "plugins") loadPlugins();
     if (view === "memory") loadMemories();
+    if (view === "files") loadUserFileLibrary();
+    if (view === "code-studio") loadStudioProject();
   }
 
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
@@ -404,8 +415,7 @@
     if (!incoming.length) return;
     state.files.push(...incoming);
     renderAttachmentTray();
-    renderFileList();
-    toast(incoming.length + " archivo(s) añadido(s) a la vista previa local. Todavía no se han subido.");
+    toast(incoming.length + " archivo(s) añadido(s) al próximo mensaje. Se subirán al enviarlo.");
   }
 
   $("#attach-button")?.addEventListener("click", () => $("#file-picker")?.click());
@@ -413,58 +423,259 @@
     addFiles(event.target.files);
     event.target.value = "";
   });
-  $("#files-add-button")?.addEventListener("click", () => $("#files-picker")?.click());
-  $("#files-browse-button")?.addEventListener("click", () => $("#files-picker")?.click());
-  $("#files-picker")?.addEventListener("change", (event) => {
-    addFiles(event.target.files);
-    event.target.value = "";
-  });
-
-  const uploadZone = $("#upload-zone");
-  if (uploadZone) {
-    ["dragenter", "dragover"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
-      event.preventDefault();
-      uploadZone.classList.add("dragging");
-    }));
-    ["dragleave", "drop"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
-      event.preventDefault();
-      uploadZone.classList.remove("dragging");
-    }));
-    uploadZone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
+  const LIBRARY_MAX_FILE_BYTES=20*1024*1024;
+  const LIBRARY_PAGE_SIZE=200;
+  function libraryDate(value){
+    if(!value)return "Fecha desconocida";
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?"Fecha desconocida":date.toLocaleString("es-GT",{dateStyle:"medium",timeStyle:"short"});
   }
-
-  function renderFileList() {
-    const list = $("#file-list");
-    const count = $("#file-count");
-    if (!list || !count) return;
-    count.textContent = state.files.length + (state.files.length === 1 ? " elemento" : " elementos");
-    list.replaceChildren();
-    if (!state.files.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty-files";
-      const symbol = document.createElement("span"); symbol.textContent = "▤";
-      const title = document.createElement("strong"); title.textContent = "Aún no hay archivos";
-      const description = document.createElement("p"); description.textContent = "Los archivos seleccionados aparecerán aquí durante esta sesión.";
-      empty.append(symbol, title, description);
-      list.append(empty);
+  function libraryType(file){
+    const name=String(file.original_name||"");
+    const ext=name.toLowerCase().split(".").pop()||"";
+    const mime=String(file.mime_type||"").toLowerCase();
+    if(mime.startsWith("image/"))return "Imagen";
+    if(mime.startsWith("video/"))return "Vídeo";
+    if(mime.startsWith("audio/"))return "Audio";
+    if(mime==="application/pdf"||ext==="pdf")return "PDF";
+    if(["html","htm","css","js","mjs","ts","py","json","xml","sql","md","txt","csv"].includes(ext))return "Texto / código";
+    if(["zip","rar","7z","tar","gz"].includes(ext))return "Archivo comprimido";
+    return mime||"Archivo";
+  }
+  function libraryCanPreview(file){
+    const mime=String(file.mime_type||"").toLowerCase();
+    const ext=String(file.original_name||"").toLowerCase().split(".").pop()||"";
+    return mime.startsWith("image/")||mime.startsWith("audio/")||mime.startsWith("video/")||
+      mime==="application/pdf"||mime.startsWith("text/")||
+      ["json","xml","csv","md","js","mjs","css","html","htm","ts","py","sql"].includes(ext);
+  }
+  function setLibraryStatus(message,kind){
+    const zone=$("#upload-zone");
+    if(!zone)return;
+    let status=$("#library-upload-status");
+    if(!status){
+      status=document.createElement("p");
+      status.id="library-upload-status";status.className="library-upload-status";
+      status.setAttribute("role","status");zone.append(status);
+    }
+    status.textContent=message||"";
+    status.dataset.state=kind||"idle";
+  }
+  function libraryEmpty(message,title){
+    const empty=document.createElement("div");empty.className="empty-files";
+    const symbol=document.createElement("span");symbol.textContent="▤";
+    const heading=document.createElement("strong");heading.textContent=title||"Tu biblioteca está vacía";
+    const description=document.createElement("p");description.textContent=message;
+    empty.append(symbol,heading,description);return empty;
+  }
+  async function loadUserFileLibrary(){
+    const list=$("#file-list"),count=$("#file-count");
+    if(!list||!count)return;
+    const owner=state.user?.id||null;
+    if(!state.supabase||!owner){
+      state.libraryFiles=[];state.libraryOwnerId=null;
+      count.textContent="0 elementos";
+      list.replaceChildren(libraryEmpty("Inicia sesión para guardar y consultar tus archivos privados.","Biblioteca privada"));
       return;
     }
-    state.files.forEach((file, index) => {
-      const row = document.createElement("div"); row.className = "file-row";
-      const icon = document.createElement("div"); icon.className = "file-row-icon"; icon.textContent = "▤";
-      const copy = document.createElement("div"); copy.className = "file-row-copy";
-      const name = document.createElement("strong"); name.textContent = file.name;
-      const detail = document.createElement("small"); detail.textContent = (file.type || "Tipo no especificado") + " · " + formatBytes(file.size);
-      copy.append(name, detail);
-      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Quitar";
-      remove.addEventListener("click", () => {
-        state.files.splice(index, 1);
-        renderFileList();
-        renderAttachmentTray();
-      });
-      row.append(icon, copy, remove);
-      list.append(row);
-    });
+    if(state.libraryBusy)return;
+    state.libraryBusy=true;state.libraryOwnerId=owner;
+    list.replaceChildren(libraryEmpty("Consultando tu almacenamiento privado…","Cargando biblioteca"));
+    try{
+      const {data,error}=await state.supabase.from("user_files")
+        .select("id,user_id,bucket_id,storage_path,original_name,mime_type,size_bytes,conversation_id,message_id,created_at")
+        .eq("user_id",owner).eq("bucket_id","user-files")
+        .order("created_at",{ascending:false}).limit(LIBRARY_PAGE_SIZE);
+      if(error)throw error;
+      if(state.user?.id!==owner)return;
+      state.libraryFiles=(data||[]).filter(row=>
+        row.user_id===owner&&row.bucket_id==="user-files"&&
+        String(row.storage_path||"").startsWith(owner+"/")
+      );
+      renderFileList();
+      setLibraryStatus(state.libraryFiles.length+" archivo(s) privado(s) disponibles.","success");
+    }catch(error){
+      state.libraryFiles=[];
+      count.textContent="0 elementos";
+      list.replaceChildren(libraryEmpty("No se pudo consultar Supabase: "+(error.message||"error desconocido"),"Error al cargar"));
+      setLibraryStatus("No se pudo actualizar la biblioteca.","error");
+    }finally{
+      state.libraryBusy=false;
+    }
+  }
+  function renderFileList(){
+    const list=$("#file-list"),count=$("#file-count");
+    if(!list||!count)return;
+    const rows=state.libraryFiles||[];
+    count.textContent=rows.length+" "+(rows.length===1?"elemento":"elementos");
+    list.replaceChildren();
+    if(!state.user){
+      list.append(libraryEmpty("Inicia sesión para almacenar archivos en tu espacio privado.","Biblioteca privada"));
+      return;
+    }
+    if(!rows.length){
+      list.append(libraryEmpty("Los archivos que subas aparecerán aquí y seguirán disponibles después de cerrar sesión.","Aún no hay archivos"));
+      return;
+    }
+    for(const file of rows){
+      const row=document.createElement("article");row.className="file-row library-file-row";
+      const icon=document.createElement("div");icon.className="file-row-icon";
+      const ext=String(file.original_name||"").split(".").pop().slice(0,4).toUpperCase();
+      icon.textContent=ext||"FILE";
+      const copy=document.createElement("div");copy.className="file-row-copy";
+      const name=document.createElement("strong");name.textContent=file.original_name||"Archivo sin nombre";
+      const detail=document.createElement("small");
+      detail.textContent=libraryType(file)+" · "+formatBytes(Number(file.size_bytes||0))+" · "+libraryDate(file.created_at);
+      copy.append(name,detail);
+      const actions=document.createElement("div");actions.className="library-file-actions";
+      const preview=document.createElement("button");preview.type="button";preview.className="library-action";
+      preview.textContent=libraryCanPreview(file)?"Vista previa":"Detalles";
+      preview.dataset.libraryAction="preview";preview.dataset.fileId=file.id;
+      const download=document.createElement("button");download.type="button";download.className="library-action";
+      download.textContent="Descargar";download.dataset.libraryAction="download";download.dataset.fileId=file.id;
+      const remove=document.createElement("button");remove.type="button";remove.className="library-action danger";
+      remove.textContent="Eliminar";remove.dataset.libraryAction="delete";remove.dataset.fileId=file.id;
+      actions.append(preview,download,remove);row.append(icon,copy,actions);list.append(row);
+    }
+  }
+  async function uploadLibraryFiles(fileList){
+    const incoming=Array.from(fileList||[]);
+    if(!incoming.length)return;
+    if(!state.supabase||!state.user){
+      setLibraryStatus("Inicia sesión antes de subir archivos privados.","error");
+      toast("Necesitas iniciar sesión para usar tu biblioteca privada.");return;
+    }
+    const owner=state.user.id;
+    for(const file of incoming){
+      if(state.user?.id!==owner)break;
+      if(file.size>LIBRARY_MAX_FILE_BYTES){
+        setLibraryStatus(file.name+" supera el límite de 20 MB.","error");continue;
+      }
+      const id=window.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(16).slice(2);
+      const safeName=String(file.name||"archivo").normalize("NFKC")
+        .replace(/[\\/]+/g,"_").replace(/[^a-zA-Z0-9._-]+/g,"_").replace(/^\.+/,"").slice(0,100)||"archivo";
+      const path=owner+"/library/"+id+"-"+safeName;
+      setLibraryStatus("Subiendo "+file.name+"…","uploading");
+      try{
+        const upload=await state.supabase.storage.from("user-files").upload(path,file,{
+          upsert:false,contentType:file.type||"application/octet-stream",cacheControl:"3600"
+        });
+        if(upload.error)throw upload.error;
+        const row=await state.supabase.from("user_files").insert({
+          user_id:owner,bucket_id:"user-files",storage_path:path,
+          original_name:String(file.name||safeName).slice(0,255),
+          mime_type:file.type||"application/octet-stream",size_bytes:file.size,
+          extracted_text:null,conversation_id:null,message_id:null
+        }).select("id").single();
+        if(row.error){
+          await state.supabase.storage.from("user-files").remove([path]);
+          throw row.error;
+        }
+      }catch(error){
+        setLibraryStatus("No se pudo subir "+file.name+": "+(error.message||"error desconocido"),"error");
+        continue;
+      }
+    }
+    if(state.user?.id===owner){
+      await loadUserFileLibrary();
+      toast("Carga terminada. Revisa los archivos guardados en tu biblioteca.");
+    }
+  }
+  async function libraryDownload(file){
+    const owner=state.user?.id;
+    if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
+    const {data,error}=await state.supabase.storage.from("user-files")
+      .createSignedUrl(file.storage_path,300,{download:file.original_name||true});
+    if(error||!data?.signedUrl)throw error||new Error("No se pudo crear el enlace temporal.");
+    const anchor=document.createElement("a");
+    anchor.href=data.signedUrl;anchor.rel="noopener noreferrer";anchor.download=file.original_name||"archivo";
+    document.body.append(anchor);anchor.click();anchor.remove();
+  }
+  let libraryPreviewUrl=null;
+  function closeLibraryPreview(){
+    const dialog=$("#file-preview-dialog");
+    if(dialog?.open)dialog.close();
+    if(libraryPreviewUrl){URL.revokeObjectURL(libraryPreviewUrl);libraryPreviewUrl=null;}
+    const host=$("#file-preview-content");if(host)host.replaceChildren();
+  }
+  async function previewLibraryFile(file){
+    const owner=state.user?.id;
+    if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
+    const dialog=$("#file-preview-dialog"),host=$("#file-preview-content"),title=$("#file-preview-title"),meta=$("#file-preview-meta");
+    if(!dialog||!host)throw new Error("No está disponible el visor de archivos.");
+    closeLibraryPreview();host.replaceChildren();
+    if(title)title.textContent=file.original_name||"Vista previa";
+    if(meta)meta.textContent=libraryType(file)+" · "+formatBytes(Number(file.size_bytes||0));
+    if(!libraryCanPreview(file)){
+      const note=document.createElement("p");note.textContent="Este formato se conserva de forma privada y puede descargarse, pero no tiene vista previa en el navegador.";
+      host.append(note);
+    }else{
+      const {data,error}=await state.supabase.storage.from("user-files").download(file.storage_path);
+      if(error||!data)throw error||new Error("No se pudo leer el archivo privado.");
+      if(state.user?.id!==owner)throw new Error("La sesión cambió durante la vista previa.");
+      const mime=String(file.mime_type||"").toLowerCase();
+      const ext=String(file.original_name||"").toLowerCase().split(".").pop()||"";
+      libraryPreviewUrl=URL.createObjectURL(data);
+      if(mime.startsWith("image/")){
+        const img=document.createElement("img");img.className="library-preview-image";img.src=libraryPreviewUrl;img.alt=file.original_name||"Imagen";host.append(img);
+      }else if(mime.startsWith("audio/")){
+        const audio=document.createElement("audio");audio.controls=true;audio.src=libraryPreviewUrl;host.append(audio);
+      }else if(mime.startsWith("video/")){
+        const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=libraryPreviewUrl;host.append(video);
+      }else if(mime==="application/pdf"||ext==="pdf"){
+        const frame=document.createElement("iframe");frame.className="library-preview-pdf";frame.title="Vista previa PDF";
+        frame.setAttribute("sandbox","");frame.src=libraryPreviewUrl;host.append(frame);
+      }else{
+        const pre=document.createElement("pre");pre.className="library-preview-text";
+        const text=await data.text();pre.textContent=text.slice(0,300000)+(text.length>300000?"\n\n[Vista previa limitada a 300 KB.]":"");
+        host.append(pre);
+      }
+    }
+    if(!dialog.open)dialog.showModal();
+  }
+  async function deleteLibraryFile(file){
+    const owner=state.user?.id;
+    if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
+    if(!window.confirm("¿Eliminar definitivamente "+(file.original_name||"este archivo")+"?"))return;
+    const {error:storageError}=await state.supabase.storage.from("user-files").remove([file.storage_path]);
+    if(storageError)throw storageError;
+    const {error:rowError}=await state.supabase.from("user_files").delete()
+      .eq("id",file.id).eq("user_id",owner).eq("bucket_id","user-files");
+    if(rowError)throw rowError;
+    state.libraryFiles=state.libraryFiles.filter(row=>row.id!==file.id);
+    renderFileList();toast("Archivo eliminado de tu biblioteca.");
+  }
+  $("#files-add-button")?.addEventListener("click",()=>$("#files-picker")?.click());
+  $("#files-browse-button")?.addEventListener("click",()=>$("#files-picker")?.click());
+  $("#files-picker")?.addEventListener("change",async event=>{
+    await uploadLibraryFiles(event.target.files);event.target.value="";
+  });
+  $("#file-list")?.addEventListener("click",async event=>{
+    const button=event.target.closest("[data-library-action]");if(!button)return;
+    const file=state.libraryFiles.find(row=>row.id===button.dataset.fileId);if(!file)return;
+    const action=button.dataset.libraryAction;
+    button.disabled=true;
+    try{
+      if(action==="download")await libraryDownload(file);
+      else if(action==="preview")await previewLibraryFile(file);
+      else if(action==="delete")await deleteLibraryFile(file);
+    }catch(error){toast("No se pudo completar la acción: "+(error.message||"error desconocido"));}
+    finally{if(button.isConnected)button.disabled=false;}
+  });
+  $("#file-preview-close")?.addEventListener("click",closeLibraryPreview);
+  $("#file-preview-dialog")?.addEventListener("close",()=>{
+    if(libraryPreviewUrl){URL.revokeObjectURL(libraryPreviewUrl);libraryPreviewUrl=null;}
+    $("#file-preview-content")?.replaceChildren();
+  });
+  const uploadZone=$("#upload-zone");
+  if(uploadZone){
+    ["dragenter","dragover"].forEach(name=>uploadZone.addEventListener(name,event=>{
+      event.preventDefault();uploadZone.classList.add("dragging");
+    }));
+    ["dragleave","drop"].forEach(name=>uploadZone.addEventListener(name,event=>{
+      event.preventDefault();uploadZone.classList.remove("dragging");
+    }));
+    uploadZone.addEventListener("drop",event=>uploadLibraryFiles(event.dataTransfer?.files));
   }
 
   function appendMessage(kind, message, attachments) {
@@ -1290,10 +1501,21 @@
     const { data } = await state.supabase.auth.getUser();
     const previousUserId = state.user?.id || null;
     state.user = data?.user || null;
-    if (previousUserId && previousUserId !== state.user?.id) {
+    if (previousUserId !== (state.user?.id || null)) {
       state.memories = [];
+      state.libraryFiles = [];
+      state.libraryOwnerId = state.user?.id || null;
       resetMemoryForm();
       renderMemories();
+      renderFileList();
+      if (state.user) {
+        if (state.view === "files") loadUserFileLibrary();
+        loadStudioProject();
+      } else {
+        state.studioOwnerId = "guest";
+        state.studioFiles = loadStudioLocalDraft();
+        renderStudioFiles();
+      }
     }
     state.accountNumber = "";
     const sideName = $(".sidebar-user-copy strong");
@@ -1533,6 +1755,8 @@
       if (data?.session) {
         await refreshUser();
         if (state.view === "memory") await loadMemories();
+        if (state.view === "files") await loadUserFileLibrary();
+        await loadStudioProject();
       }
     }).catch(() => {
       $("#connection-label").textContent = "Supabase configurado";
@@ -1544,12 +1768,16 @@
       state.user = nextUser;
       if (previousUserId !== (nextUser?.id || null)) {
         state.memories = [];
+        state.libraryFiles = [];
         resetMemoryForm();
         renderMemories();
+        renderFileList();
       }
       window.setTimeout(async () => {
         await refreshUser().catch(() => {});
         if (state.view === "memory") await loadMemories().catch(() => {});
+        if (state.view === "files" && state.user) await loadUserFileLibrary().catch(() => {});
+        await loadStudioProject().catch(() => {});
         if (event === "PASSWORD_RECOVERY") {
           state.authMode = "reset";
           updateAuthMode();
