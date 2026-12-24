@@ -75,7 +75,7 @@
     if (view === "plugins") loadPlugins();
     if (view === "memory") loadMemories();
     if (view === "files") loadUserFileLibrary();
-    if (view === "code-studio") loadStudioProject();
+    if (view === "code-studio") window.MINDCORE_CODE_STUDIO?.reload?.();
   }
 
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
@@ -1508,14 +1508,8 @@
       resetMemoryForm();
       renderMemories();
       renderFileList();
-      if (state.user) {
-        if (state.view === "files") loadUserFileLibrary();
-        loadStudioProject();
-      } else {
-        state.studioOwnerId = "guest";
-        state.studioFiles = loadStudioLocalDraft();
-        renderStudioFiles();
-      }
+      if (state.user && state.view === "files") loadUserFileLibrary();
+      window.MINDCORE_CODE_STUDIO?.reload?.();
     }
     state.accountNumber = "";
     const sideName = $(".sidebar-user-copy strong");
@@ -1756,7 +1750,7 @@
         await refreshUser();
         if (state.view === "memory") await loadMemories();
         if (state.view === "files") await loadUserFileLibrary();
-        await loadStudioProject();
+        window.MINDCORE_CODE_STUDIO?.reload?.();
       }
     }).catch(() => {
       $("#connection-label").textContent = "Supabase configurado";
@@ -1777,7 +1771,7 @@
         await refreshUser().catch(() => {});
         if (state.view === "memory") await loadMemories().catch(() => {});
         if (state.view === "files" && state.user) await loadUserFileLibrary().catch(() => {});
-        await loadStudioProject().catch(() => {});
+        window.MINDCORE_CODE_STUDIO?.reload?.();
         if (event === "PASSWORD_RECOVERY") {
           state.authMode = "reset";
           updateAuthMode();
