@@ -349,13 +349,19 @@
             </select>
             <label for="three-d-model">Modelo candidato</label>
             <select id="three-d-model" class="model-select">
-              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2</option>
-              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1</option>
-              <option value="stabilityai/stable-fast-3d">Stable Fast 3D</option>
+              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2 · Imagen a 3D</option>
+              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1 · Texto/imagen a 3D</option>
+              <option value="stabilityai/stable-fast-3d" disabled>Stable Fast 3D · Esquema por verificar</option>
             </select>
             <label for="three-d-prompt">Describe el objeto o personaje</label>
             <textarea id="three-d-prompt" class="three-d-prompt" maxlength="3000" placeholder="Ej. Un robot explorador de estilo low-poly, con paneles de energía azules..."></textarea>
-            <div class="three-d-actions"><span>La generación y la subida de imágenes aún no están conectadas.</span><button class="secondary-button" id="three-d-send-chat" type="button">Pedir ayuda al chat ↗</button></div>
+            <div class="three-d-actions">
+              <span>Primero se consulta el esquema real del Space. Esta verificación no inicia una generación ni consume una ejecución GPU.</span>
+              <button class="secondary-button" id="three-d-inspect-button" type="button">Verificar API del modelo</button>
+              <button class="secondary-button" id="three-d-send-chat" type="button">Pedir ayuda al chat ↗</button>
+            </div>
+            <p id="three-d-schema-status" class="three-d-schema-status" role="status" aria-live="polite">Verificación de API disponible. Requiere iniciar sesión.</p>
+            <div id="three-d-schema-results" class="three-d-schema-results"></div>
           </div>
           <div class="three-d-model-grid">
             <article class="glass-card three-d-model-card"><span class="three-d-provider">MICROSOFT</span><h3>TRELLIS.2</h3><p>Conversión de imagen a 3D; consultar esquema y licencia del Space.</p><a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
@@ -542,5 +548,6 @@
   <script defer src="assets/js/app.js"></script>
   <script defer src="assets/js/chat-experience.js"></script>
   <script defer src="assets/js/code-studio.js"></script>
+  <script defer src="assets/js/three-d-studio.js"></script>
 </body>
 </html>
