@@ -1544,3 +1544,78 @@ body{
   .dashboard-stats{grid-template-columns:1fr}
   .dashboard-stats .stat-card:last-child{grid-column:auto}
 }
+
+
+/* Private file library */
+.library-file-row{align-items:center;gap:12px;padding:13px}
+.library-file-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.library-action{padding:7px 9px;border:1px solid rgba(114,157,212,.18);border-radius:8px;color:#b9cee8;background:rgba(255,255,255,.025);font-size:9px;font-weight:650;cursor:pointer}
+.library-action:hover{border-color:rgba(86,226,245,.4);color:#8debf6;background:rgba(63,166,202,.08)}
+.library-action:disabled{opacity:.5;cursor:wait}
+.library-action.danger{color:#e9a2ac;border-color:rgba(225,103,123,.18)}
+.library-upload-status{min-height:14px;margin:10px 0 0;color:#8fa6c3;font-size:9px}
+.library-upload-status[data-state="error"]{color:#ff9ca9}
+.library-upload-status[data-state="success"]{color:#7be4c0}
+.file-preview-dialog{width:min(900px,calc(100% - 28px));max-width:900px;max-height:min(88vh,850px);padding:20px;border:1px solid rgba(117,153,230,.3);border-radius:18px;color:#dce8fa;background:#0b1425;box-shadow:0 24px 80px #0009}
+.file-preview-dialog::backdrop{background:rgba(2,6,14,.78);backdrop-filter:blur(8px)}
+.file-preview-close-row{display:flex;justify-content:flex-end}
+.file-preview-heading h2{margin:6px 0;font-size:20px}
+.file-preview-heading p{margin:0 0 14px;color:#879ab5;font-size:10px}
+.file-preview-content{display:grid;place-items:center;min-height:160px;max-height:65vh;overflow:auto;border:1px solid rgba(115,152,209,.16);border-radius:12px;background:#080f1c;padding:12px}
+.library-preview-image{display:block;max-width:100%;max-height:62vh;object-fit:contain}
+.file-preview-content audio,.file-preview-content video{max-width:100%;width:100%}
+.library-preview-pdf{width:100%;height:62vh;border:0;background:#fff}
+.library-preview-text{width:100%;max-height:62vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#c6d8ed;font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.studio-project-toolbar{align-items:center;gap:12px}
+.studio-project-identity{display:flex;flex-direction:column;gap:7px;min-width:170px}
+.studio-save-status{color:#85a0bd;font-size:9px}
+.studio-save-status[data-state="saved"]{color:#77e2bd}
+.studio-save-status[data-state="error"]{color:#ff9ca9}
+.studio-save-status[data-state="dirty"]{color:#f1cd83}
+.studio-workspace-layout{grid-template-columns:minmax(145px,.22fr) minmax(280px,1fr) minmax(260px,.9fr);align-items:stretch}
+.studio-explorer-card{min-width:0;overflow:hidden}
+.studio-file-tree{display:grid;gap:4px;padding:9px;min-height:220px}
+.studio-tree-entry{display:flex;align-items:center;gap:2px;min-width:0}
+.studio-tree-file{display:flex;align-items:center;gap:8px;flex:1;min-width:0;padding:8px;border:1px solid transparent;border-radius:8px;color:#9fb2cd;background:transparent;text-align:left;font-size:10px;cursor:pointer}
+.studio-tree-file span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-tree-file:hover,.studio-tree-file.active{border-color:rgba(114,133,244,.2);color:#e3edff;background:rgba(90,100,202,.13)}
+.studio-file-type{display:inline-grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:6px;color:#8de8ef;background:rgba(62,194,211,.11);font-size:8px;font-weight:800}
+.studio-file-type-css{color:#ae9aff;background:rgba(142,108,240,.13)}
+.studio-file-type-js,.studio-file-type-mjs{color:#f0d38b;background:rgba(223,183,95,.11)}
+.studio-tree-remove{flex:0 0 23px;width:23px;height:23px;border:0;border-radius:6px;color:#7185a1;background:transparent;font-size:15px;cursor:pointer}
+.studio-tree-remove:hover{color:#ff9ca9;background:rgba(228,104,125,.1)}
+.studio-explorer-footer{display:flex;align-items:center;gap:7px;padding:10px;border-top:1px solid var(--line);color:#70d9c0}
+.studio-explorer-footer small{overflow:hidden;color:#8194af;font-size:8px;text-overflow:ellipsis;white-space:nowrap}
+.studio-file-tabs{display:flex;gap:4px;min-height:40px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:rgba(6,12,23,.3)}
+.studio-tab{display:flex;align-items:center;gap:8px;flex:0 0 auto;max-width:150px;padding:7px 10px;border:1px solid transparent;border-radius:7px;color:#899cb7;background:transparent;font-size:9px;cursor:pointer}
+.studio-tab span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-tab.active{border-color:rgba(120,139,249,.22);color:#e2eaff;background:rgba(101,100,204,.14)}
+.studio-tab-status{color:#f0c879;font-size:8px}
+.studio-editor-heading{padding-top:12px;padding-bottom:12px}
+.studio-workspace-layout .studio-code-input{min-height:490px}
+.studio-workspace-layout .studio-preview-frame{height:490px}
+.studio-workspace-layout .studio-editor-card,.studio-workspace-layout .studio-preview-card{min-width:0}
+.studio-footnote{padding:0 14px 12px}
+@media(max-width:1100px){
+  .studio-workspace-layout{grid-template-columns:minmax(145px,.25fr) minmax(0,1fr)}
+  .studio-workspace-layout .studio-preview-card{grid-column:1/-1}
+  .studio-workspace-layout .studio-preview-frame{height:390px}
+}
+@media(max-width:760px){
+  .library-file-row{align-items:flex-start;flex-wrap:wrap}
+  .library-file-actions{width:100%;padding-left:43px}
+  .library-action{flex:1;min-height:35px}
+  .file-preview-dialog{padding:13px}
+  .studio-project-toolbar{align-items:flex-start;flex-direction:column}
+  .studio-project-identity{width:100%}
+  .studio-project-toolbar .studio-toolbar-actions{width:100%;flex-wrap:wrap}
+  .studio-project-toolbar .studio-toolbar-actions button{flex:1 1 calc(50% - 6px)}
+  .studio-workspace-layout{grid-template-columns:1fr}
+  .studio-workspace-layout .studio-preview-card{grid-column:auto}
+  .studio-workspace-layout .studio-explorer-card{order:0}
+  .studio-workspace-layout .studio-editor-card{order:1}
+  .studio-workspace-layout .studio-preview-card{order:2}
+  .studio-file-tree{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .studio-workspace-layout .studio-code-input{min-height:330px}
+  .studio-workspace-layout .studio-preview-frame{height:330px}
+}
