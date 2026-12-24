@@ -1619,3 +1619,29 @@ body{
   .studio-workspace-layout .studio-code-input{min-height:330px}
   .studio-workspace-layout .studio-preview-frame{height:330px}
 }
+
+
+/* Live 3D Space schema inspection */
+.three-d-schema-status{margin:10px 0 0;padding:10px 12px;border:1px solid rgba(109,157,219,.17);border-radius:9px;color:#8fa6c3;background:rgba(6,14,28,.42);font-size:10px;line-height:1.5}
+.three-d-schema-status[data-state="success"]{border-color:rgba(81,216,169,.27);color:#87e5c0}
+.three-d-schema-status[data-state="warning"]{border-color:rgba(236,190,101,.26);color:#f0ce8d}
+.three-d-schema-status[data-state="error"]{border-color:rgba(230,112,136,.28);color:#f1a0ae}
+.three-d-schema-status[data-state="loading"]{color:#9bddeb}
+.three-d-schema-results{display:grid;gap:10px;margin-top:12px}
+.three-d-schema-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid rgba(117,156,222,.18);border-radius:10px;background:rgba(11,20,37,.7)}
+.three-d-schema-header strong{color:#e2edff;font-size:12px}
+.three-d-schema-verified{padding:4px 7px;border-radius:99px;color:#8be9c5;background:rgba(68,193,147,.12);font-size:8px;font-weight:800;letter-spacing:.5px}
+.three-d-schema-facts{padding:10px 12px;border:1px solid rgba(117,156,222,.13);border-radius:10px;background:rgba(9,17,31,.5)}
+.three-d-schema-facts p{margin:4px 0;color:#95a9c5;font-size:9px;line-height:1.55;overflow-wrap:anywhere}
+.three-d-schema-endpoints-title{margin:4px 0 0;color:#c5d7f1;font-size:11px}
+.three-d-schema-endpoint{padding:11px 12px;border:1px solid rgba(115,155,222,.13);border-radius:10px;background:rgba(12,21,38,.63)}
+.three-d-schema-endpoint>strong{display:block;color:#dfeaff;font-size:10px}
+.three-d-schema-endpoint>small{display:block;margin-top:3px;color:#6f86a5;font-size:8px}
+.three-d-schema-param-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 14px;margin:10px 0 0;padding-left:16px;color:#91a8c5;font-size:9px}
+.three-d-schema-note,.three-d-schema-empty,.three-d-schema-error{margin:0;color:#8298b7;font-size:9px;line-height:1.55}
+.three-d-schema-error{color:#f3a0ac}
+@media(max-width:650px){
+  .three-d-actions{align-items:stretch;flex-direction:column}
+  .three-d-actions button{width:100%}
+  .three-d-schema-header{align-items:flex-start;flex-direction:column}
+}
