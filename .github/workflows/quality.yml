@@ -29,6 +29,7 @@ jobs:
           node --check assets/js/models.js
           node --check assets/js/brand-logos.js
           node --check assets/js/chat-experience.js
+          node --check assets/js/code-studio.js
 
   edge-function-types:
     name: Supabase Edge Function type check
