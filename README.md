@@ -1,6 +1,6 @@
 # MindCore AI Programming
 
-Plataforma web de programación asistida por IA, con chat multimodelo, Skills, gestión privada de archivos y módulos de creación. La memoria de largo plazo y varios módulos avanzados están en desarrollo por fases.
+Plataforma web responsive de IA para programar y crear: chat multimodelo, memoria controlada por el usuario, biblioteca privada de archivos, Code Studio multiparchivo, Skills y módulos de creación.
 
 ## Página publicada
 
@@ -12,67 +12,78 @@ El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backen
 
 - Frontend responsive HTML5/CSS/JavaScript.
 - Supabase Auth con número de cuenta, PostgreSQL con RLS y Storage privado.
-- Edge Functions existentes: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
-- Catálogo de modelos Gemini, Groq y OpenRouter.
-- Integración Hugging Face para DeepSeek V4.1 Flash-1214 preparada en la rama `feature/mindcore-next-phase`; requiere `HF_TOKEN` y prueba real antes de desplegar.
+- Edge Functions: ai-gateway, skills-catalog-sync y login-by-number.
+- Catálogo multimodelo con Gemini, Groq y OpenRouter.
+- Adaptador Hugging Face para DeepSeek V4.1 Flash-1214 preparado; requiere HF_TOKEN y prueba real antes de activarse.
 - Skills integradas y biblioteca personal.
 - Catálogo de complementos separado de Skills y modelos.
-- Code Studio local con preview HTML aislado y descarga en la rama de desarrollo.
-- Memoria manual por cuenta: crear, editar, pausar/reactivar y eliminar recuerdos. Solo recuerdos activos se consultan como contexto en `ai-gateway`; no existe captura automática de memoria.
-- AI Agents con planificación desde el chat; la ejecución autónoma de herramientas sigue pendiente.
-- 3D Studio con referencias oficiales a Spaces; generación, cola de tareas y visor siguen pendientes.
+- **Mis archivos:** carga a Supabase Storage privado, listado por cuenta, vista previa de imagen/audio/vídeo/PDF y texto, descarga con enlaces firmados temporales y eliminación coordinada de objeto y metadata. La vista previa de HTML muestra el código como texto y nunca lo ejecuta.
+- **Code Studio:** editor multiparchivo HTML/CSS/JS y formatos de texto/código, importación, borrador local separado por cuenta, sincronización con Storage privado, preview en iframe sandbox con CSP, descarga individual y exportación ZIP. No incluye terminal ni ejecución de proyectos en servidor.
+- Memoria manual: crear, editar, pausar/reactivar y eliminar recuerdos. Solo recuerdos activos se consultan como contexto en ai-gateway; no existe captura automática.
+- AI Agents tiene una vista de planificación desde el chat; la ejecución autónoma de herramientas sigue pendiente.
+- 3D Studio tiene referencias y una interfaz de selección; la generación real, cola y visor 3D siguen pendientes.
 
-**Importante:** la presencia de una vista no significa que el módulo esté integrado de extremo a extremo. Consulta `docs/PROJECT_AUDIT.md` y `docs/PROGRESS.md` para el estado real por fase.
+## Backend y persistencia
+
+- Supabase ai-gateway versión 14 activa con verificación JWT.
+- La migración chat_history_persistence está aplicada y registrada como 20261223010515.
+- El bucket user-files es privado y tiene un límite vigente de 20 MiB por objeto.
+- El gateway valida la propiedad de la conversación y de cada adjunto antes de usarlos.
+- Los artefactos de texto/código que la IA genere con el bloque acordado pueden guardarse en Storage y asociarse al mensaje.
+
+**Importante:** la presencia de una vista no significa que esté probada de extremo a extremo. Las pruebas de navegación, recuperación de sesión, memoria y aislamiento entre dos cuentas aún deben completarse.
 
 ## Modelos y proveedores
 
 | Modelo | Proveedor | ID API |
 |---|---|---|
-| Gemini 4 Hydrogen | Google AI Studio | `gemini-4-hydrogen` |
-| Gemini 3.8 Flash | Google AI Studio | `gemini-3.8-flash` |
-| Gemini 3.5 Flash-Lite | Google AI Studio | `gemini-3.5-flash-lite` |
-| GPT OSS 20B | Groq | `openai/gpt-oss-20b` |
-| Qwen 3.8 27B | Groq | `qwen/qwen3.8-27b` |
-| GPT OSS 120B | Groq | `openai/gpt-oss-120b` |
-| GLM 5.3 | OpenRouter | `z-ai/glm-5.3:free` |
-| Nemotron 3 Ultra | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` |
-| Nemotron 3.5 Super VL | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` |
-| DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` |
+| Gemini 4 Hydrogen | Google AI Studio | gemini-4-hydrogen |
+| Gemini 3.8 Flash | Google AI Studio | gemini-3.8-flash |
+| Gemini 3.5 Flash-Lite | Google AI Studio | gemini-3.5-flash-lite |
+| GPT OSS 20B | Groq | openai/gpt-oss-20b |
+| Qwen 3.8 27B | Groq | qwen/qwen3.8-27b |
+| GPT OSS 120B | Groq | openai/gpt-oss-120b |
+| GLM 5.3 | OpenRouter | z-ai/glm-5.3:free |
+| Nemotron 3 Ultra | OpenRouter | nvidia/nemotron-3-ultra-550b-a55b:free |
+| Nemotron 3.5 Super VL | OpenRouter | nvidia/nemotron-3.5-super-vl:free |
+| DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra |
 
-DeepSeek ya no está en la lista de OpenRouter de MindCore. La integración Hugging Face requiere `HF_TOKEN`, está en una rama de revisión y no se ha probado con una llamada real. Hugging Face Inference Providers no ofrece créditos mensuales incluidos a cuentas Free según la documentación de precios consultada; no se anuncia uso ilimitado gratuito.
+DeepSeek ya no está en la ruta de OpenRouter de MindCore. La integración Hugging Face requiere HF_TOKEN y autorización explícita del administrador para inferencia que pueda generar cargos. No se anuncia como ilimitada ni gratuita.
 
 Guías:
-- [Claves y proveedores](docs/API_KEYS.md)
-- [Catálogo de modelos](docs/MODEL_CATALOG.md)
-- [Fuentes de investigación](docs/RESEARCH_SOURCES.md)
+- API keys y proveedores: docs/API_KEYS.md
+- Catálogo de modelos: docs/MODEL_CATALOG.md
+- Fuentes de investigación: docs/RESEARCH_SOURCES.md
 
 ## Publicación
 
-- Rama de producción: `main`.
-- Cloudflare Workers Builds publica commits de `main` conservando la URL oficial.
-- Configuración de Static Assets y Preview: `wrangler.jsonc`.
-- Exclusiones de assets públicos: `.assetsignore`.
+- Rama de producción: main.
+- Cloudflare Workers Builds publica commits de main conservando la URL oficial.
+- Configuración de Static Assets y Preview: wrangler.jsonc.
+- Exclusiones de assets públicos: .assetsignore.
 
-La guía antigua de Netlify se conserva solo como documento histórico: [publicación manual antigua](docs/MANUAL_NETLIFY_RELEASE.md).
+Los cambios de la rama feature no deben considerarse publicados hasta que se integren en main y Cloudflare confirme el nuevo deployment. La guía antigua de Netlify se conserva solo como documento histórico en docs/MANUAL_NETLIFY_RELEASE.md.
 
 ## Skills y complementos
 
-- Skills: consulta [skills/README.md](skills/README.md). Las Skills integradas usan `SKILL.md`.
-- Complementos: consulta [plugins/README.md](plugins/README.md). Una ficha de catálogo no representa por sí sola una conexión OAuth/API real.
+- Skills: consulta skills/README.md. Las Skills integradas usan SKILL.md.
+- Complementos: consulta plugins/README.md. Una ficha de catálogo no representa por sí sola una conexión OAuth/API real.
 
 ## Seguridad
 
-- Claves de proveedores solo en Supabase Edge Function Secrets.
-- Bucket `user-files` privado y protegido por RLS/Storage policies.
-- El código de archivos adjuntos se debe tratar como contenido no confiable.
-- No ejecutar archivos importados como programas.
-- Revisa [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) para advertencias de seguridad aún abiertas.
+- Las claves de proveedores solo viven en Supabase Edge Function Secrets.
+- El bucket user-files es privado y está protegido por políticas RLS y de Storage.
+- Las URLs firmadas son temporales y no deben guardarse como rutas permanentes.
+- Los archivos, prompts y texto extraído son contenido no confiable.
+- La vista previa HTML de la biblioteca muestra texto; Code Studio utiliza iframe sandbox sin allow-same-origin y CSP restrictiva.
+- No se ejecutan archivos importados como programas en el servidor.
 
 ## Documentación
 
-- [Auditoría del proyecto](docs/PROJECT_AUDIT.md)
-- [Arquitectura](docs/ARCHITECTURE.md)
-- [Progreso](docs/PROGRESS.md)
-- [Persistencia de chat](docs/CHAT_PERSISTENCE.md)
-- [3D Studio](docs/3D_STUDIO.md)
-- [API keys](docs/API_KEYS.md)
+- Auditoría: docs/PROJECT_AUDIT.md
+- Arquitectura: docs/ARCHITECTURE.md
+- Progreso: docs/PROGRESS.md
+- Persistencia de chat: docs/CHAT_PERSISTENCE.md
+- Biblioteca y Code Studio: docs/FILE_LIBRARY.md
+- 3D Studio: docs/3D_STUDIO.md
+- API keys: docs/API_KEYS.md
