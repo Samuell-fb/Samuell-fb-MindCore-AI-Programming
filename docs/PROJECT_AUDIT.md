@@ -198,3 +198,16 @@ Esta sección sustituye las afirmaciones históricas de las auditorías previas.
 - La descripción corta del repositorio GitHub debe editarse manualmente en About; el conector disponible no ofrece una operación de actualización de ese campo.
 
 No se afirma que la fase esté certificada hasta completar las pruebas de usuario y de dos cuentas.
+
+ 
+## Actualización de integración 3D — 23 de diciembre de 2026
+
+- Supabase tiene una Edge Function nueva: `three-d-gateway` versión 1, activa con `verify_jwt=true`.
+- La función usa una lista permitida de Spaces: Microsoft TRELLIS.2 y Tencent Hunyuan3D 2.1.
+- La sesión Supabase se valida en el servidor y `HF_TOKEN` permanece en Edge Function Secrets.
+- La acción implementada es exclusivamente `inspect`: consulta `agents.md`, `/gradio_api/info` y `/config`, devuelve endpoints y parámetros filtrados.
+- La inspección de esquemas no ejecuta generación ni consume una ejecución ZeroGPU.
+- El frontend añade un botón “Verificar API del modelo” y muestra los endpoints y parámetros detectados.
+- Stable Fast 3D permanece deshabilitado porque no se verificó su guía API actual.
+- La función y los módulos JS pasan el chequeo estático/CI en el commit correspondiente.
+- No se han ejecutado todavía llamadas reales desde la interfaz autenticada. La generación, la cola persistente y el visor 3D siguen pendientes.
