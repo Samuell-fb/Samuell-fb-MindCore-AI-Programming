@@ -4,42 +4,63 @@
 MindCore 3D Studio se organiza en tres flujos:
 1. Texto a 3D.
 2. Imagen a 3D.
-3. Múltiples imágenes a 3D, únicamente si el Space seleccionado lo soporta.
+3. Varias imágenes a 3D, únicamente cuando el Space elegido lo soporte.
 
-La experiencia final debe añadir tareas asíncronas, estados reales, cola, visor WebGL/Three.js, biblioteca privada y descargas. No se marca ninguna de esas capacidades como funcional hasta completar el adapter y probarlo.
+La experiencia final debe incluir tareas asíncronas persistentes, estados reales, cola, visor WebGL/Three.js, biblioteca privada y descarga GLB. No se marca la generación como terminada hasta completar esos pasos y probarlos.
 
-## Spaces candidatos investigados
+## Spaces investigados
 
 ### Microsoft TRELLIS.2
 - Space: https://huggingface.co/spaces/microsoft/TRELLIS.2
 - Agents guide: https://huggingface.co/spaces/microsoft/TRELLIS.2/agents.md
-- Dominio API indicado: `https://microsoft-trellis-2.hf.space`.
-- Esquema: `GET /gradio_api/info`.
-- Configuración: `GET /config` y localizar el `fn_index` que coincide con el API name.
-- Archivo: `POST /gradio_api/upload`, seguido de un objeto FileData.
-- Job: `POST /gradio_api/queue/join`, con `data`, `fn_index` y `session_hash`.
-- Seguimiento: `GET /gradio_api/queue/data?session_hash=...`.
-- Auth: `X-HF-Authorization: Bearer HF_TOKEN`.
+- Dominio API: https://microsoft-trellis-2.hf.space
+- La guía oficial declara un flujo de imagen a GLB.
+- Esquema: GET /gradio_api/info.
+- Configuración: GET /config; localizar el fn_index asociado al api_name.
+- Archivo: POST /gradio_api/upload, seguido de un objeto Gradio FileData.
+- Queue: POST /gradio_api/queue/join con data, fn_index y session_hash.
+- Seguimiento: GET /gradio_api/queue/data?session_hash=...
+- Auth: X-HF-Authorization: Bearer HF_TOKEN.
 
 ### Tencent Hunyuan3D 2.1
 - Space: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1
 - Agents guide: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/agents.md
-- Dominio API indicado: `https://tencent-hunyuan3d-2-1.hf.space`.
-- Esquema: `GET /gradio_api/info`.
-- Configuración: `GET /config`; localizar el `fn_index`.
-- Carga, job y seguimiento: endpoints de Gradio especificados en el agents guide.
+- Dominio API: https://tencent-hunyuan3d-2-1.hf.space
+- La guía oficial declara generación text-to-3D e image-to-3D.
+- Esquema: GET /gradio_api/info.
+- Configuración: GET /config; localizar fn_index asociado al api_name.
+- Carga, queue y seguimiento: endpoints Gradio indicados por agents.md.
+- Auth: X-HF-Authorization: Bearer HF_TOKEN.
 
 ### Stability AI Stable Fast 3D
 - Space candidato: https://huggingface.co/spaces/stabilityai/stable-fast-3d
-- La URL `agents.md` no fue accesible durante la investigación actual. No se han fijado nombre de endpoint, argumentos, formatos ni parámetros. Mantenerlo deshabilitado hasta inspeccionar `agents.md`, `/gradio_api/info` y `/config`.
+- No se obtuvo una guía agents.md verificable en esta inspección.
+- No se fijan endpoint, argumentos ni formatos por intuición.
+- Permanece deshabilitado en el selector hasta verificar su API real.
 
-## Seguridad y costos
-- No colocar HF_TOKEN en el navegador.
-- Los Spaces ZeroGPU consumen cuota asociada a la cuenta cuyo token se presenta. No compartir un token del propietario entre usuarios sin cuotas, autenticación y límites por usuario.
-- La documentación de Spaces consultada indica cuota diaria por tier; una cuenta Free dispone de 5 minutos GPU diarios. Las colas pueden variar.
-- No afirmar que la generación es gratuita ilimitada.
-- Validar tamaño, MIME, tipo de imagen y propietario; guardar resultados en Storage privado si licencia y proveedor lo permiten.
+## Implementación actual en la rama
+- La vista 3D Studio tiene selector de modelo, modo de entrada y botón “Verificar API del modelo”.
+- assets/js/three-d-studio.js llama a la Edge Function three-d-gateway mediante una sesión Supabase autenticada.
+- three-d-gateway usa HF_TOKEN solo en el servidor, consulta agents.md, /gradio_api/info y /config, y devuelve nombres de endpoints, fn_index y parámetros filtrados.
+- Esta operación es solo lectura de metadatos: no inicia trabajos ZeroGPU ni genera modelos.
+- Stable Fast 3D no se puede inspeccionar desde este adapter hasta verificar la guía del Space.
 
-## Estado actual
-- La vista 3D Studio y los enlaces oficiales están implementados en frontend.
-- La generación 3D real, el seguimiento de tareas, el visor y el registro en Supabase todavía no están implementados.
+## Costos y cuota
+- Hugging Face Spaces con ZeroGPU usan cuota asociada al token enviado en X-HF-Authorization.
+- La documentación actual de Spaces indica que el token evita usar el pool anónimo compartido y utiliza la cuota de la cuenta asociada.
+- La cuota es por cuenta y puede agotarse; no se promete generación ilimitada gratis.
+- Nunca colocar HF_TOKEN en el navegador, localStorage, HTML, GitHub ni respuestas del chat.
+- El backend debe aplicar límites por usuario, tamaño de entrada, frecuencia y número máximo de tareas.
+
+## Pendiente para activar generación real
+1. Revisar los esquemas reales devueltos por three-d-gateway en una sesión autenticada.
+2. Mapear cada parámetro de entrada por nombre y tipo, sin asumir que los dos Spaces comparten la misma API.
+3. Implementar carga temporal del archivo, join de cola, seguimiento de eventos y cancelación si el Space lo permite.
+4. Persistir tareas con propietario y estados, usando RLS.
+5. Descargar la salida de Space al bucket privado user-files y crear URL firmada temporal.
+6. Validar GLB/GLTF, registrar metadatos y mostrarlo en visor Three.js.
+7. Probar con dos usuarios para evitar que una cuenta lea tareas o modelos de otra.
+
+## Estado real
+- Verificación de esquemas: código preparado en la rama; el despliegue de three-d-gateway está sujeto a CI.
+- Generación de modelos, cola persistente, visor y biblioteca 3D: pendientes.
