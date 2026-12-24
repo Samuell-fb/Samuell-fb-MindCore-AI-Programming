@@ -46,3 +46,12 @@ Pendiente:
 - Verificar expiración de URLs firmadas.
 - Confirmar revocación de preview Blob URL al cerrar diálogo y cambio de cuenta.
 - Pruebas en Android y escritorio.
+
+ 
+## Inspección de Spaces 3D
+- `three-d-gateway` exige JWT y verifica la sesión del usuario antes de consultar los Spaces.
+- Solo permite los IDs conocidos TRELLIS.2 y Hunyuan3D 2.1.
+- La clave HF_TOKEN solo se lee en Supabase Edge Function Secrets y viaja en la cabecera server-side `X-HF-Authorization`.
+- El navegador nunca recibe ni almacena HF_TOKEN.
+- La función publicada solo implementa inspección de esquemas. No inicia trabajos GPU ni consume cuota ZeroGPU.
+- No activar generación hasta implementar límites por usuario, cuota, tamaño de archivos, estados persistentes y comprobación de propiedad de los resultados.
