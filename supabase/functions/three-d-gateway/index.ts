@@ -59,7 +59,7 @@ async function authenticate(request:Request):Promise<{userId:string;client:Retur
   });
   const {data,error}=await client.auth.getUser(token);
   if(error||!data.user)return null;
-  return {userId:data.user.id,client};
+  return {userId:data.user.id,client:client as ReturnType<typeof createClient>};
 }
 function safeParam(parameter:unknown):Record<string,unknown>{
   if(!parameter||typeof parameter!=="object")return {description:String(parameter||"")};
