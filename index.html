@@ -205,7 +205,7 @@
           <div class="upload-zone" id="upload-zone"><div class="upload-icon">⇧</div><h2>Sube a tu biblioteca privada</h2><p>Los archivos se guardan en Supabase Storage dentro de tu cuenta. Los formatos que la IA no pueda leer seguirán disponibles para descargar.</p><button class="secondary-button" type="button" id="files-browse-button">Seleccionar archivos</button><small>Límite actual: 20 MB por archivo. Requiere iniciar sesión.</small></div>
           <input type="file" id="files-picker" multiple hidden>
           <div class="files-section-heading"><h2>Mi biblioteca</h2><span id="file-count">0 elementos</span></div>
-          <div class="file-list" id="file-list"><div class="empty-files"><span>▤</span><strong>Aún no hay archivos</strong><p>Los archivos que selecciones aparecerán aquí durante esta sesión.</p></div></div>
+          <div class="file-list" id="file-list"><div class="empty-files"><span>▤</span><strong>Tu biblioteca está vacía</strong><p>Inicia sesión para guardar archivos privados.</p></div></div>
           <div class="secondary-note">Los archivos se almacenan en el bucket privado <code>user-files</code>. Las descargas usan enlaces firmados temporales. MindCore nunca ejecuta automáticamente archivos subidos.</div>
         </section>
 
@@ -271,7 +271,8 @@
               <input id="studio-import-picker" type="file" accept=".html,.htm,.css,.js,.mjs,.ts,.json,.md,.txt,.py" multiple hidden>
               <button class="secondary-button" id="studio-save-button" type="button">Guardar proyecto</button>
               <button class="secondary-button" id="studio-preview-button" type="button">▶ Vista previa</button>
-              <button class="primary-button" id="studio-download-button" type="button">↓ Descargar archivo</button>
+              <button class="secondary-button" id="studio-download-button" type="button">↓ Descargar archivo</button>
+            <button class="primary-button" id="studio-download-project-button" type="button">⇩ Descargar ZIP</button>
             </div>
           </div>
           <div class="studio-layout studio-workspace-layout">
@@ -526,6 +527,11 @@
       <button class="primary-button full-width" type="submit">Guardar complemento privado</button>
     </form>
   </dialog>
+  <dialog class="file-preview-dialog" id="file-preview-dialog" aria-labelledby="file-preview-title">
+    <form method="dialog" class="file-preview-close-row"><button class="icon-button" id="file-preview-close" aria-label="Cerrar vista previa">×</button></form>
+    <div class="file-preview-heading"><span class="section-kicker">BIBLIOTECA PRIVADA</span><h2 id="file-preview-title">Vista previa</h2><p id="file-preview-meta"></p></div>
+    <div id="file-preview-content" class="file-preview-content"></div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="assets/js/config.js"></script>
@@ -535,5 +541,6 @@
   <script defer src="assets/js/brand-logos.js"></script>
   <script defer src="assets/js/app.js"></script>
   <script defer src="assets/js/chat-experience.js"></script>
+  <script defer src="assets/js/code-studio.js"></script>
 </body>
 </html>
