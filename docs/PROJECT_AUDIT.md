@@ -145,3 +145,56 @@ La segunda carga omite los archivos ya subidos y usa su metadata existente; evit
 - V8 parse: app.js, chat-experience.js, models.js, brand-logos.js — PASS.
 - Comprobaciones estáticas: vistas nuevas, CRUD de memoria, consulta de recuerdos activos, adaptador Hugging Face y retirada de DeepSeek de OpenRouter — PASS.
 - No realizado: pruebas de navegador, llamada real a HF, compilación Deno/TypeScript del gateway, migración de historial, despliegue de Edge Function, pruebas E2E con dos cuentas.
+
+ 
+## Auditoría vigente: biblioteca privada y Code Studio — 23 de diciembre de 2026
+
+Esta sección sustituye las afirmaciones históricas de las auditorías previas. Las entradas anteriores describen el estado de fases anteriores, no el estado actual.
+
+### Estado actual de infraestructura
+- Supabase project: bgbbabwgmkkzpepymihe.
+- Migración chat_history_persistence aplicada y registrada por Supabase como 20261223010515.
+- Edge Function ai-gateway activa en versión 14 con verify_jwt = true.
+- El código fuente de ai-gateway versión 14 está guardado en GitHub dentro de feature/mindcore-next-phase.
+- Bucket user-files privado; límite de 20 MiB por archivo.
+- RLS de user_files contiene políticas SELECT/INSERT/UPDATE/DELETE por usuario y prefijo del UUID. Las políticas de Storage aplican el mismo aislamiento a los objetos.
+
+### Biblioteca privada implementada en la rama
+- Mis archivos consulta public.user_files filtrando user_id y bucket_id.
+- Carga archivos al bucket privado con ruta basada en UUID de usuario.
+- Descarga mediante URL firmada de corta duración.
+- Previsualiza imágenes, audio, vídeo, PDF y texto/código compatible.
+- HTML se presenta como texto, no se ejecuta.
+- Eliminación coordinada de objeto Storage y registro de metadata.
+- Limpieza del estado al cambiar de usuario.
+- El límite de la biblioteca es 20 MiB por objeto, conforme a la configuración actual del bucket.
+
+### Code Studio implementado en la rama
+- Nuevo módulo independiente assets/js/code-studio.js.
+- Archivos separados index.html, styles.css y app.js.
+- Crear, importar, seleccionar, eliminar, guardar y descargar archivos individuales.
+- Borrador local separado por propietario.
+- Sincronización de archivos de código con user-files bajo el prefijo del propietario.
+- Exportación ZIP usando JSZip.
+- Vista previa mediante iframe sandbox; allow-scripts solo bajo acción explícita y nunca allow-same-origin.
+- CSP bloquea conexiones externas, frames, objetos, formularios y recursos externos.
+- No es una terminal ni un sandbox de ejecución en servidor.
+
+### Validación completada
+- app.js y code-studio.js pasan sintaxis JavaScript comprobada localmente mediante V8.
+- El workflow de GitHub Actions ahora incluye node --check para code-studio.js.
+- El gateway v14 está desplegado y el código en GitHub coincide con el source desplegado.
+- La estructura de la biblioteca y el bucket privado fueron inspeccionados en Supabase.
+- La rama feature/mindcore-next-phase se mantiene como rama de revisión; main no ha sido modificada por esta fase.
+
+### Validación que sigue pendiente
+- E2E de carga/descarga/preview/eliminación desde un navegador autenticado real.
+- E2E de persistencia Code Studio tras cerrar sesión y volver a entrar.
+- Aislamiento de biblioteca entre dos cuentas reales (A/B).
+- Pruebas en Android y escritorio.
+- Verificación del Preview y deployment actual de Cloudflare de la última revisión.
+- Pruebas de memoria/historial desde el navegador autenticado.
+- La generación real de modelos 3D, ejecución autónoma de agentes y terminal remota siguen pendientes.
+- La descripción corta del repositorio GitHub debe editarse manualmente en About; el conector disponible no ofrece una operación de actualización de ese campo.
+
+No se afirma que la fase esté certificada hasta completar las pruebas de usuario y de dos cuentas.
