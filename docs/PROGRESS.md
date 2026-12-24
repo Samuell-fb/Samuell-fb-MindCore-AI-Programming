@@ -122,3 +122,19 @@ Pendiente: probar solicitudes reales con claves de proveedor y medir latencia/co
 - Migración chat_history_persistence aplicada como versión 20261223010515.
 - Bucket user-files privado, límite 20 MiB.
 - Rama de trabajo: feature/mindcore-next-phase. main permanece protegida.
+
+ 
+## Inspección 3D real — 23 de diciembre de 2026
+- Añadido `three-d-gateway` con autenticación JWT y allowlist de TRELLIS.2/Hunyuan3D 2.1.
+- La función consulta los metadatos oficiales de Gradio en Hugging Face usando `HF_TOKEN` desde Supabase Secrets.
+- Se expone una acción `inspect` que retorna nombres de endpoint, fn_index, parámetros y pistas de cuota/autenticación.
+- Añadida la UI de “Verificar API del modelo” en 3D Studio y un renderer de esquemas con DOM textContent.
+- Stable Fast 3D se mantiene deshabilitado hasta verificar su agents.md y esquema.
+- La verificación de metadatos no lanza inferencia GPU.
+
+Pendiente:
+1. Probar la inspección desde una cuenta autenticada real.
+2. Mapear los parámetros exactos que devuelvan los Spaces.
+3. Implementar generación asíncrona, tabla de tareas con RLS, subida/polling, guardado del GLB/GLTF en Storage privado y visor Three.js.
+4. Crear límites por usuario para cuota ZeroGPU y tamaño/formatos.
+5. Implementar un orquestador AI Agents con tareas persistentes, herramientas allowlisted, diffs y aprobación; no habilitar shell hasta integrar un sandbox dedicado.
