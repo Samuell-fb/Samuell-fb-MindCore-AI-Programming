@@ -592,18 +592,21 @@
     document.body.append(anchor);anchor.click();anchor.remove();
   }
   let libraryPreviewUrl=null;
-  function closeLibraryPreview(){
-    const dialog=$("#file-preview-dialog");
-    if(dialog?.open)dialog.close();
+  function clearLibraryPreviewContent(){
     if(libraryPreviewUrl){URL.revokeObjectURL(libraryPreviewUrl);libraryPreviewUrl=null;}
     const host=$("#file-preview-content");if(host)host.replaceChildren();
+  }
+  function closeLibraryPreview(){
+    clearLibraryPreviewContent();
+    const dialog=$("#file-preview-dialog");
+    if(dialog?.open)dialog.close();
   }
   async function previewLibraryFile(file){
     const owner=state.user?.id;
     if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
     const dialog=$("#file-preview-dialog"),host=$("#file-preview-content"),title=$("#file-preview-title"),meta=$("#file-preview-meta");
     if(!dialog||!host)throw new Error("No está disponible el visor de archivos.");
-    closeLibraryPreview();host.replaceChildren();
+    clearLibraryPreviewContent();
     if(title)title.textContent=file.original_name||"Vista previa";
     if(meta)meta.textContent=libraryType(file)+" · "+formatBytes(Number(file.size_bytes||0));
     if(!libraryCanPreview(file)){
@@ -663,9 +666,9 @@
     finally{if(button.isConnected)button.disabled=false;}
   });
   $("#file-preview-close")?.addEventListener("click",closeLibraryPreview);
-  $("#file-preview-dialog")?.addEventListener("close",()=>{
-    if(libraryPreviewUrl){URL.revokeObjectURL(libraryPreviewUrl);libraryPreviewUrl=null;}
-    $("#file-preview-content")?.replaceChildren();
+  $("#file-preview-dialog")?.addEventListener("cancel",event=>{
+    event.preventDefault();
+    closeLibraryPreview();
   });
   const uploadZone=$("#upload-zone");
   if(uploadZone){
@@ -1502,6 +1505,7 @@
     const previousUserId = state.user?.id || null;
     state.user = data?.user || null;
     if (previousUserId !== (state.user?.id || null)) {
+      closeLibraryPreview();
       state.memories = [];
       state.libraryFiles = [];
       state.libraryOwnerId = state.user?.id || null;
