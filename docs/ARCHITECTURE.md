@@ -84,3 +84,7 @@ El bucket `user-files` es privado. Los objetos se guardan bajo un prefijo UUID d
 - Analíticas, cuotas y panel owner/admin.
 - Memoria de proyecto y búsqueda semántica.
 
+
+
+## Consistencia de sesión y datos privados
+Las operaciones asíncronas que pueden mostrar datos privados (biblioteca, memoria, lista del historial, apertura de chat y Code Studio) capturan el propietario y descartan resultados cuando cambia la sesión o se inicia una solicitud más reciente. El envío de adjuntos mantiene fijo el propietario y el conversation ID durante su flujo. Estos controles reducen errores de interfaz; la autorización efectiva sigue dependiendo de RLS en PostgreSQL y políticas de storage.objects, no de los filtros del navegador.
