@@ -192,15 +192,19 @@
       renderMemories();
       return;
     }
+    const owner = state.user.id;
     const loading = document.createElement("p");
     loading.className = "memory-empty";
     loading.textContent = "Cargando tus recuerdos privados…";
     list.replaceChildren(loading);
     const {data,error} = await state.supabase.from("memories")
       .select("id,label,content,category,is_active,created_at,updated_at")
-      .eq("user_id", state.user.id)
+      .eq("user_id", owner)
       .order("updated_at", {ascending:false})
       .limit(100);
+    // A delayed response from a previous session must never overwrite the
+    // memory list after the active account has changed.
+    if (state.user?.id !== owner) return;
     if (error) {
       state.memories = [];
       renderMemories();
@@ -218,7 +222,9 @@
       openAuth();
       return;
     }
-    const wasEditing = Boolean(state.editingMemoryId);
+    const owner = state.user.id;
+    const editingMemoryId = state.editingMemoryId;
+    const wasEditing = Boolean(editingMemoryId);
     const label = $("#memory-label")?.value.trim() || "";
     const content = $("#memory-content")?.value.trim() || "";
     const category = $("#memory-category")?.value || "general";
@@ -239,16 +245,17 @@
       if (state.editingMemoryId) {
         result = await state.supabase.from("memories").update({
           label, content, category, updated_at: new Date().toISOString()
-        }).eq("id", state.editingMemoryId).eq("user_id", state.user.id);
+        }).eq("id", editingMemoryId).eq("user_id", owner);
       } else {
         result = await state.supabase.from("memories").insert({
-          user_id: state.user.id, label, content, category, is_active: true
+          user_id: owner, label, content, category, is_active: true
         });
       }
       if (result.error) throw result.error;
+      if (state.user?.id !== owner) return;
       resetMemoryForm();
       await loadMemories();
-      toast(wasEditing ? "Recuerdo actualizado." : "Recuerdo guardado en tu cuenta.");
+      if (state.user?.id === owner) toast(wasEditing ? "Recuerdo actualizado." : "Recuerdo guardado en tu cuenta.");
     } catch (error) {
       toast("No se pudo guardar el recuerdo: " + (error.message || "error desconocido"));
     } finally {
@@ -265,7 +272,8 @@
   $("#memory-list")?.addEventListener("click", async event => {
     const button = event.target.closest("[data-memory-action]");
     if (!button || !state.supabase || !state.user) return;
-    const item = state.memories.find(row => row.id === button.dataset.memoryId);
+    const owner = state.user.id;
+    const item = state.memories.find(row => row.id === button.dataset.memoryId && row.user_id === owner);
     if (!item) return;
     const action = button.dataset.memoryAction;
     if (action === "edit") {
@@ -286,15 +294,16 @@
       if (action === "toggle") {
         result = await state.supabase.from("memories").update({
           is_active: !item.is_active, updated_at: new Date().toISOString()
-        }).eq("id", item.id).eq("user_id", state.user.id);
+        }).eq("id", item.id).eq("user_id", owner);
       } else if (action === "delete") {
         result = await state.supabase.from("memories").delete()
-          .eq("id", item.id).eq("user_id", state.user.id);
+          .eq("id", item.id).eq("user_id", owner);
       }
       if (result?.error) throw result.error;
+      if (state.user?.id !== owner) return;
       if (state.editingMemoryId === item.id) resetMemoryForm();
       await loadMemories();
-      toast(action === "toggle" ? (item.is_active ? "Recuerdo pausado." : "Recuerdo activado.") : "Recuerdo eliminado.");
+      if (state.user?.id === owner) toast(action === "toggle" ? (item.is_active ? "Recuerdo pausado." : "Recuerdo activado.") : "Recuerdo eliminado.");
     } catch (error) {
       toast("No se pudo actualizar el recuerdo: " + (error.message || "error desconocido"));
     } finally {
