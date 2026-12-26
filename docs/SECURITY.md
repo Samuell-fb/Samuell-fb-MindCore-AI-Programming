@@ -53,3 +53,10 @@ Se aplicó la migración `20261226001710_restrict_rls_auto_enable_execute`:
 6. No habilitar ejecución autónoma ni terminal hasta tener sandbox dedicado y pruebas de aislamiento.
 
 Esta documentación describe controles y riesgos conocidos; no es una auditoría de penetración ni una certificación de seguridad.
+
+
+## Controles adicionales · 26 de diciembre de 2026
+- El código de login-by-number en la rama utiliza una lista de orígenes y un patrón limitado para los hosts temporales de Cloudflare Preview; no concede Access-Control-Allow-Origin: *.
+- Cambios de sesión invalidan operaciones asíncronas de biblioteca, memoria e historial para evitar mostrar en pantalla datos de una cuenta anterior.
+- La limpieza compensatoria de archivos reduce la posibilidad de objetos huérfanos si falla la inserción de metadata. No es una transacción distribuida: las pruebas de fallos de red y cambio de sesión aún deben completarse.
+- auth_leaked_password_protection sigue deshabilitado en el plan Free conectado; no debe presentarse como un control activo.
