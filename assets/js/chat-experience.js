@@ -603,10 +603,14 @@
     return selected.reverse();
   }
 
-  async function callGateway(messages,attachments,conversationId,reasoningLevel) {
+  async function callGateway(messages,attachments,conversationId,reasoningLevel,accessToken) {
     const requested=state.selectedModel==="auto"?"auto":(currentModel()?.apiModelId||"");
     if(!requested)throw new Error("No se encontró el identificador API del modelo seleccionado.");
-    const response=await state.supabase.functions.invoke("ai-gateway",{body:{model:requested,messages:messages.slice(-20),attachments:attachments,conversationId:conversationId,reasoningLevel:reasoningLevel||"medium"}});
+    if(!accessToken)throw new Error("No se pudo fijar la sesión para esta solicitud.");
+    const response=await state.supabase.functions.invoke("ai-gateway",{
+      headers:{Authorization:"Bearer "+accessToken},
+      body:{model:requested,messages:messages.slice(-20),attachments:attachments,conversationId:conversationId,reasoningLevel:reasoningLevel||"medium"}
+    });
     if(response.error){
       let message="";
       try{if(response.error.context&&typeof response.error.context.json==="function"){const data=await response.error.context.json();message=data.message||data.error||"";}}catch{}
@@ -625,6 +629,11 @@
     if(!state.user){const session=await state.supabase.auth.getUser().catch(()=>null);state.user=session?.data?.user||null;}
     if(!state.user){$("#top-auth-button")?.click();toast("Inicia sesión para usar el chat y guardar adjuntos.");return;}
     const owner=state.user.id;
+    const {data:sessionData,error:sessionError}=await state.supabase.auth.getSession();
+    const accessToken=sessionData?.session?.access_token||"";
+    if(sessionError||!accessToken||sessionData?.session?.user?.id!==owner||state.user?.id!==owner){
+      toast("La sesión cambió. Vuelve a iniciar sesión para enviar el mensaje.");return;
+    }
     if(!state.conversationId)state.conversationId=id();
     const conversationId=state.conversationId;
     const isCurrent=()=>state.user?.id===owner&&state.conversationId===conversationId;
@@ -651,7 +660,7 @@
       waiting.remove();input.value="";state.files=[];renderTray();
       const pending=appendMessage("assistant","Analizando archivos y eligiendo modelo compatible…");
       state.reasoningLevel=$("#reasoning-level")?.value||state.reasoningLevel||"medium";
-      const result=await callGateway(state.messages,uploaded,conversationId,state.reasoningLevel);
+      const result=await callGateway(state.messages,uploaded,conversationId,state.reasoningLevel,accessToken);
       if(!isCurrent())return;
       pending.remove();
       state.messages.push({role:"assistant",content:result.text});
