@@ -47,7 +47,7 @@ La presencia de una vista o de código no significa que una función haya pasado
 | OpenRouter Free Router | OpenRouter | `openrouter/free` | Seleccionable; falta una llamada real de verificación desde MindCore |
 | DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | Configuración/prueba pendiente |
 | Kimi K3.1 Pro | Hugging Face / Together | `moonshotai/Kimi-K3.1-Pro:together` | Configuración/prueba pendiente |
-| GLM 5.3 Flash | Hugging Face / DeepInfra | `zai-org/GLM-5.3-Flash:deepinfra` | Configuración/prueba pendiente |
+| GLM 5.3 Flash | Hugging Face / Fireworks | `zai-org/GLM-5.3-Flash:fireworks-ai` | Configuración/prueba pendiente |
 
 Los tres modelos de Hugging Face están incluidos en el catálogo y reconocidos por `ai-gateway` v15. Para usarlos se requiere `HF_TOKEN`, disponibilidad del proveedor y una prueba de inferencia. El gateway mantiene bloqueada la inferencia que pueda generar cargos mientras no se habilite expresamente `HF_INFERENCE_ALLOW_PAID=true`. No se anuncian como uso gratuito ilimitado.
 
