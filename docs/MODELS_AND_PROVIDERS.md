@@ -24,7 +24,7 @@ El navegador envía el ID público del modelo y las preferencias al Supabase Edg
 | Kimi K3.1 Pro | HF / Together | `moonshotai/Kimi-K3.1-Pro:together` | Pendiente de token, ruta y prueba real |
 | GLM 5.3 Flash | HF / Fireworks | `zai-org/GLM-5.3-Flash:fireworks-ai` | Pendiente de token, ruta y prueba real |
 
-Los IDs HF están presentes en `assets/js/models.js` y en el allowlist de Supabase `ai-gateway` v15. Eso confirma el registro y validación del ID en el código, no que la ruta de inferencia esté disponible o ya haya respondido con éxito.
+Los IDs HF están presentes en `assets/js/models.js` y en el allowlist de Supabase `ai-gateway` v16. Eso confirma el registro y validación del ID en el código, no que la ruta de inferencia esté disponible o ya haya respondido con éxito.
 
 ## Hugging Face Inference Providers
 
