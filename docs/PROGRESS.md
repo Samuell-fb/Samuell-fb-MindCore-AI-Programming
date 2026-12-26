@@ -80,7 +80,7 @@
 4. Probar llamadas reales de OpenRouter y Hugging Face con secretos configurados.
 5. Implementar generación 3D real, cola, persistencia, descarga GLB/GLTF y visor.
 6. Implementar AI Agents con orquestación real y acciones autorizadas.
-7. Cambiar el repositorio a privado y actualizar About desde GitHub Settings.
+7. Actualizar el campo About con el texto preparado, cuando se disponga de un permiso de escritura de metadatos en GitHub.
 8. Revisar el PR #2 y actualizar `main` solo después de superar las pruebas de aceptación.
 
 ## Acciones manuales del propietario
