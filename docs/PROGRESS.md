@@ -45,7 +45,7 @@
 - Protección de contraseñas filtradas de Supabase sigue deshabilitada por el plan actual.
 
 ### Modelos de IA
-- `ai-gateway` v15 reconoce `openrouter/free`, DeepSeek V4.1 Flash-1214, Kimi K3.1 Pro y GLM 5.3 Flash.
+- `ai-gateway` v16 reconoce `openrouter/free`, DeepSeek V4.1 Flash-1214, Kimi K3.1 Pro y GLM 5.3 Flash.
 - OpenRouter Free Router está seleccionable, pero falta una solicitud real autenticada desde MindCore.
 - Los modelos HF figuran en el catálogo/gateway; la inferencia no se considera probada.
 - **Requiere manualmente:** `HF_TOKEN` en Supabase. `HF_INFERENCE_ALLOW_PAID=true` solo tras revisar y autorizar costes.
