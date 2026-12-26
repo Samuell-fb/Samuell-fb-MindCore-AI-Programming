@@ -101,3 +101,15 @@ No se ha creado ni se utilizará una URL alternativa para presentar MindCore. La
 - Los tres modelos siguen `pending`: no se ejecutó inferencia real porque `HF_TOKEN` no fue configurado/verificado desde esta sesión y cualquier consumo es de pago.
 - La protección `HF_INFERENCE_ALLOW_PAID` se mantiene activa en el gateway; la selección automática excluye Hugging Face cuando el permiso está apagado.
 - CI que valida esta corrección y los cambios documentales está en la siguiente ejecución de GitHub Actions.
+
+
+## Rediseño visual y navegación · 25 de diciembre de 2026
+
+- Se añadió una portada pública responsive inspirada en la primera referencia: navegación, hero neural, CTA de registro y secciones de capacidades sin cifras, clientes ni métricas inventadas.
+- Se separó el Dashboard del Chat para que cada uno tenga su vista y navegación interna propia.
+- Se rehízo el Dashboard con accesos a Code Studio, AI Agents, 3D Studio, Skills y Mis archivos, con estados explícitos para las funciones parciales.
+- La navegación móvil ahora incluye Inicio, Chat, Código, Archivos y Perfil.
+- Code Studio incorpora un panel de asistencia contextual. La solicitud envía una copia de los archivos al chat y no los modifica automáticamente.
+- La portada pública se muestra cuando no hay sesión; después de iniciar sesión o restaurar una sesión se muestra el workspace. El cierre de sesión devuelve a la portada.
+- No se modificó el esquema de Supabase, los secretos ni el Worker de producción.
+- El repositorio permanece público por decisión del propietario. El texto recomendado de GitHub About está actualizado en `docs/GITHUB_ABOUT_DESCRIPTION.md`, pero la conexión actual no puede escribir los metadatos del repositorio.
