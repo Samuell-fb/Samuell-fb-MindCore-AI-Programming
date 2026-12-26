@@ -88,7 +88,7 @@
 - Configurar `HF_TOKEN` en Supabase Edge Function Secrets, sin compartir su valor.
 - Autorizar cualquier uso de créditos/coste de Hugging Face antes de activar `HF_INFERENCE_ALLOW_PAID=true`.
 - Proporcionar dos cuentas de prueba independientes para la matriz A/B; no enviar contraseñas al chat.
-- Cambiar visibilidad del repositorio a privado y modificar About desde GitHub Settings.
+- El repositorio permanece público por decisión del propietario. El texto About está preparado en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión actual no tiene permiso para actualizar ese metadato.
 
 No se ha creado ni se utilizará una URL alternativa para presentar MindCore. La única URL pública oficial sigue siendo `https://mincoreaistudio.samugithub.workers.dev/`.
 
