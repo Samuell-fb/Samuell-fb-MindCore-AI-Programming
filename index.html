@@ -356,12 +356,26 @@
                 <span id="studio-char-count">0 caracteres</span>
               </div>
             </section>
-            <section class="glass-card studio-preview-card">
-              <div class="studio-panel-heading"><div><span class="section-kicker">VISTA PREVIA</span><h2>Resultado</h2></div><span class="studio-preview-state">SANDBOX</span></div>
-              <iframe id="studio-preview-frame" class="studio-preview-frame" title="Vista previa aislada del proyecto web" sandbox=""></iframe>
-              <p class="studio-footnote">Se ejecuta en un iframe sin acceso al origen principal. No existe terminal ni ejecución de código arbitrario en el servidor.</p>
-            </section>
+            <aside class="glass-card studio-agent-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">MINDCORE AI</span><h2>Asistente de código</h2></div><span class="studio-agent-orb">✦</span></div>
+              <p class="studio-agent-intro">Envía una instrucción junto con los archivos abiertos para obtener revisión, explicación o propuestas de mejora.</p>
+              <label class="sr-only" for="studio-agent-input">Instrucción para MindCore</label>
+              <textarea id="studio-agent-input" class="studio-agent-input" maxlength="5000" placeholder="Ej. Revisa la accesibilidad, encuentra errores y sugiere mejoras sin modificar mis archivos..."></textarea>
+              <div class="studio-agent-shortcuts" aria-label="Acciones rápidas del asistente">
+                <button type="button" data-studio-prompt="Explica cómo funciona este proyecto y resume la responsabilidad de cada archivo.">Explicar</button>
+                <button type="button" data-studio-prompt="Revisa los archivos y detecta posibles errores, vulnerabilidades y problemas de accesibilidad. No ejecutes el proyecto.">Revisar</button>
+                <button type="button" data-studio-prompt="Propón una refactorización para mejorar legibilidad y mantenibilidad. No cambies mis archivos todavía.">Refactorizar</button>
+              </div>
+              <button class="primary-button studio-agent-send" id="studio-send-chat" type="button">Enviar proyecto al chat ↗</button>
+              <p class="studio-agent-footnote">MindCore devuelve sugerencias en el chat. Los archivos no se modifican automáticamente.</p>
+            </aside>
           </div>
+
+          <section class="glass-card studio-preview-card studio-preview-below">
+            <div class="studio-panel-heading"><div><span class="section-kicker">VISTA PREVIA AISLADA</span><h2>Resultado del proyecto</h2></div><span class="studio-preview-state">SANDBOX</span></div>
+            <iframe id="studio-preview-frame" class="studio-preview-frame" title="Vista previa aislada del proyecto web" sandbox=""></iframe>
+            <p class="studio-footnote">La vista previa se ejecuta en un iframe sin acceso al origen principal. No existe terminal ni ejecución de código arbitrario en el servidor.</p>
+          </section>
           <div class="studio-bottom-actions">
             <div><strong>¿Necesitas ayuda con tu proyecto?</strong><span>Envía los archivos abiertos a MindCore para obtener revisión, explicación o mejoras.</span></div>
             <button class="primary-button" id="studio-send-chat" type="button">Consultar a MindCore ↗</button>
