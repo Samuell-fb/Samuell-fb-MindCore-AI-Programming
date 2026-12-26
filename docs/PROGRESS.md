@@ -78,3 +78,20 @@ El trabajo de continuación está en una rama de desarrollo. PR #2 sigue abierto
 - AI Agents: orquestador, cola, estados, eventos, herramientas autorizadas, diffs y aprobaciones; sandbox aislado antes de ejecutar código.
 - 3D Studio: adapter de generación por Space, seguimiento de cola, persistencia del resultado, visor y descarga.
 - Proveedores: verificar credenciales, modelos, modalidad, cuotas y precios reales antes de activar.
+
+
+## Revisión correctiva adicional · 26 de diciembre de 2026
+
+### Cambios añadidos a la rama
+- Mis archivos: el flujo de carga valida que la metadata se haya insertado y, si el registro falla, intenta borrar el objeto recién cargado para evitar archivos huérfanos.
+- Mis archivos: las consultas usan identificadores de solicitud y propietario; las respuestas tardías de una sesión anterior no pueden reemplazar la biblioteca actual. El visor se limpia al cambiar de usuario.
+- Code Studio: una lista remota correcta es autoritativa incluso cuando está vacía; se descarta el caché local obsoleto. Los objetos que no se pueden recuperar se informan como sincronización parcial.
+- Chat e historial: las consultas de lista y apertura se invalidan al cambiar de usuario. Las cargas de adjuntos, la conversación, los mensajes y los vínculos usan el propietario y conversation ID capturados al comenzar el envío.
+- Login por número: CORS ya no usa el comodín; el código de la rama limita los orígenes al dominio principal, el preview estable, previews efímeros de Cloudflare y desarrollo local.
+- Supabase: se creó public.messages_user_id_idx para cubrir la FK messages.user_id; el índice se verificó en PostgreSQL.
+
+### Pruebas y límites
+- Se ampliaron las pruebas estáticas de regresión y el workflow ahora hace deno check de las cuatro Edge Functions activas.
+- Las ejecuciones CI anteriores 132/133 pertenecen al commit anterior; este nuevo conjunto debe volver a ejecutarse antes de aceptar el PR.
+- No se han realizado pruebas E2E con dos sesiones reales ni una revisión visual manual en Android/escritorio. No declarar aislamiento A/B aprobado hasta completarlas.
+- La actualización de CORS de login-by-number está en GitHub; no se ha desplegado una nueva versión de esa Edge Function en producción en esta fase.
