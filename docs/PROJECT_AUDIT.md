@@ -118,3 +118,16 @@ Pendientes:
 ## Limitaciones de esta auditoría
 
 No se usaron credenciales de prueba de dos cuentas ni un navegador E2E autenticado. La presencia de código, tablas, funciones y un build exitoso anterior no demuestra que todos los flujos funcionen de extremo a extremo. Esta auditoría no es una certificación de seguridad ni una prueba de penetración.
+
+
+## Revisión correctiva adicional · 26 de diciembre de 2026
+
+Se encontraron y corrigieron en la rama riesgos de carrera y consistencia:
+- El listado de Mis archivos ya no bloquea una consulta nueva porque exista otra pendiente; las respuestas obsoletas quedan invalidadas por token de solicitud y propietario.
+- Si la inserción de metadata de un archivo falla, el cliente comprueba el error y aplica una limpieza compensatoria del objeto de Storage.
+- Code Studio ya no restaura archivos eliminados desde localStorage cuando una consulta remota exitosa devuelve cero archivos.
+- Las lecturas de lista y apertura del historial, y el envío de adjuntos, verifican que la cuenta y la conversación sigan siendo las que iniciaron cada operación.
+- login-by-number deja de permitir CORS universal en el código de la rama.
+- Se añadió y verificó el índice public.messages_user_id_idx.
+
+Las correcciones del frontend están en feature/mindcore-next-phase; la Edge Function de login todavía no se ha actualizado en producción. Las pruebas estáticas no prueban por sí solas RLS ni Storage. A/B, logout/login, recarga, enlaces firmados, Turnstile y pruebas visuales siguen pendientes.
