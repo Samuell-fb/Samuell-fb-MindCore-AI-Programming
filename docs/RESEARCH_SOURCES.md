@@ -70,3 +70,17 @@ Los modelos gratuitos dependen de cuota y disponibilidad del proveedor. `openrou
 ## Conclusión
 
 La investigación oficial orienta la implementación, pero no reemplaza pruebas de API. No afirmar que un proveedor, modelo o Space funciona desde MindCore hasta completar una llamada autenticada real, validar modalidad, resultado, coste/cuota y almacenamiento del artefacto.
+
+
+## Rutas de inferencia verificadas en el catálogo · 25 de diciembre de 2026
+
+El catálogo oficial de Hugging Face Inference Providers muestra proveedores/precios disponibles para estos modelos:
+
+- DeepSeek V4.1 Flash-1214: https://huggingface.co/inference/models?search=deepseek-ai%2FDeepSeek-V4.1-Flash-1214
+  - DeepInfra aparece con US$0.10 entrada / US$0.29 salida por 1M tokens.
+- Kimi K3.1 Pro: https://huggingface.co/inference/models?search=moonshotai%2FKimi-K3.1-Pro
+  - Together aparece con US$2.00 entrada / US$10.00 salida por 1M tokens.
+- GLM 5.3 Flash: https://huggingface.co/zai-org/GLM-5.3-Flash?inference_api=true&inference_provider=fireworks-ai
+  - Fireworks aparece con US$0.08 entrada / US$0.25 salida por 1M tokens.
+
+Estas tarifas son una instantánea del catálogo consultado, no precios garantizados. La disponibilidad y facturación pueden variar. MindCore mantiene los tres modelos en estado pendiente hasta configurar `HF_TOKEN` y ejecutar un smoke test real. La inferencia de HF que puede generar cargos sigue bloqueada salvo autorización explícita del servidor.
