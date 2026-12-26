@@ -70,3 +70,15 @@ No se ha ejecutado esta matriz todavía.
 Realizado: consulta de infraestructura y RLS, corrección/revocación de EXECUTE en `rls_auto_enable()`, prueba temporal de event trigger y agregado de tests estáticos en CI.
 
 Pendiente: CI de los commits nuevos, E2E con cuentas reales, validación visual Android/PC, llamadas reales a proveedores y confirmación de Preview de Cloudflare del último commit.
+
+
+## Regresiones añadidas · 26 de diciembre de 2026
+- La sincronización de Code Studio descarta el caché local si el listado remoto válido está vacío.
+- Mis archivos verifica el resultado de inserción de metadata y elimina el objeto recién subido cuando el registro falla.
+- Las respuestas atrasadas de biblioteca y memoria se descartan al invalidarse por cambio de cuenta o nueva solicitud.
+- Las consultas de historial y apertura de chat descartan resultados de una sesión anterior.
+- La subida de adjuntos usa propietario y conversación capturados al empezar, y aborta al cambiar la sesión.
+- Login por número no concede CORS universal.
+- CI ejecuta deno check para ai-gateway, three-d-gateway, login-by-number y skills-catalog-sync.
+
+Estas son pruebas estáticas/compilación. No equivalen a una prueba de navegador ni demuestran aislamiento entre dos cuentas reales. Para aceptar el PR siguen siendo obligatorias las pruebas A/B indicadas en la sección E2E de este documento.
