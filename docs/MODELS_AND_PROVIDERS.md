@@ -1,6 +1,6 @@
 # Modelos y proveedores de MindCore
 
-Última revisión documental: 22 de diciembre de 2026.
+Última revisión documental: 25 de diciembre de 2026.
 
 ## Arquitectura
 
@@ -17,6 +17,33 @@ El navegador envía el identificador público del modelo y las preferencias de r
 - El catálogo lo marca como pendiente y el selector manual lo mantiene deshabilitado hasta la verificación.
 
 Hugging Face Inference Providers no incluye créditos mensuales a cuentas Free según su tabla de precios consultada. No anunciar uso gratuito ilimitado.
+
+
+## Nuevos modelos añadidos al catálogo
+
+### OpenRouter Free Router
+- Identificador: `openrouter/free`.
+- Estado en MindCore: seleccionable; el ID y la ruta están documentados, pero la conexión desde la instancia no se considera probada hasta hacer una solicitud real.
+- El enrutador elige un modelo gratuito disponible y puede variar el modelo concreto entre solicitudes.
+- Precio de modelo: $0. OpenRouter publica límites para modelos gratuitos; el límite vigente depende de la cuenta y puede cambiar.
+- Requiere el secreto existente `OPENROUTER_API_KEY` en Supabase. No se añade ninguna clave al frontend.
+
+### Kimi K3.1 Pro mediante Hugging Face
+- Identificador: `moonshotai/Kimi-K3.1-Pro:together`.
+- Proveedor de inferencia identificado: Together.
+- Estado: pendiente y deshabilitado en el selector hasta configurar `HF_TOKEN`, verificar créditos y ejecutar una llamada real.
+- La ficha del modelo informa una ventana de contexto de 1,048,576 tokens. El uso y precio final dependen del proveedor.
+
+### GLM 5.3 Flash mediante Hugging Face
+- Identificador: `zai-org/GLM-5.3-Flash:deepinfra`.
+- Proveedor de inferencia identificado: DeepInfra.
+- Estado: pendiente y deshabilitado en el selector hasta configurar `HF_TOKEN`, verificar créditos y ejecutar una llamada real.
+- El contexto y el coste quedan sujetos a la ficha y al proveedor activo.
+
+### Protección de costos de Hugging Face
+El gateway rechaza cualquier modelo de Hugging Face salvo que el secreto de servidor `HF_INFERENCE_ALLOW_PAID=true` esté configurado. Esa opción debe permanecer desactivada hasta que el propietario haya revisado los precios y autorizado el gasto. Nunca se pide ni almacena `HF_TOKEN` en el navegador.
+
+El plan Free de Hugging Face no recibe créditos mensuales para Inference Providers; requiere comprar créditos o actualizar el plan. Por tanto, estos modelos no se anuncian como gratuitos.
 
 ## Niveles de razonamiento
 

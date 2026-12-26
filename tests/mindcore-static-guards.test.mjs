@@ -6,6 +6,8 @@ const app = await readFile(new URL("../assets/js/app.js", import.meta.url), "utf
 const studio = await readFile(new URL("../assets/js/code-studio.js", import.meta.url), "utf8");
 const chat = await readFile(new URL("../assets/js/chat-experience.js", import.meta.url), "utf8");
 const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
+const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
+const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
 
 test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
   assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
@@ -90,4 +92,21 @@ test("Login function does not grant wildcard browser CORS", () => {
   assert.doesNotMatch(login,/Access-Control-Allow-Origin"\s*:\s*"\*"/);
   assert.match(login,/ALLOWED_ORIGINS/);
   assert.match(login,/mincoreaistudio\.samugithub\.workers\.dev/);
+});
+
+
+test("OpenRouter Free Router is listed and routed through the existing gateway", () => {
+  assert.match(models, /apiModelId:\s*"openrouter\/free"/);
+  assert.match(models, /key:\s*"openrouter-free-router"/);
+  assert.match(gateway, /"openrouter\/free":\s*\{provider:"openrouter",model:"openrouter\/free"/);
+  assert.match(gateway, /"openrouter\/free"/);
+});
+
+test("New Hugging Face model candidates remain pending until paid inference is explicitly enabled", () => {
+  assert.match(models, /apiModelId:\s*"moonshotai\/Kimi-K3\.1-Pro:together"[\s\S]*?status:\s*"pending"/);
+  assert.match(models, /apiModelId:\s*"zai-org\/GLM-5\.3-Flash:deepinfra"[\s\S]*?status:\s*"pending"/);
+  assert.match(gateway, /"moonshotai\/Kimi-K3\.1-Pro:together":\s*\{provider:"huggingface"/);
+  assert.match(gateway, /"zai-org\/GLM-5\.3-Flash:deepinfra":\s*\{provider:"huggingface"/);
+  assert.match(gateway, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
+  assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
 });

@@ -27,7 +27,10 @@ const MODELS: Record<string, ModelSpec> = {
   "z-ai/glm-5.3:free": {provider:"openrouter",model:"z-ai/glm-5.3:free",modalities:["text"]},
   "nvidia/nemotron-3-ultra-550b-a55b:free": {provider:"openrouter",model:"nvidia/nemotron-3-ultra-550b-a55b:free",modalities:["text"]},
   "nvidia/nemotron-3.5-super-vl:free": {provider:"openrouter",model:"nvidia/nemotron-3.5-super-vl:free",modalities:["text","image"]},
+  "openrouter/free": {provider:"openrouter",model:"openrouter/free",modalities:["text","image"]},
   "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4.1-Flash-1214",inferenceProvider:"deepinfra",modalities:["text","image"]},
+  "moonshotai/Kimi-K3.1-Pro:together": {provider:"huggingface",model:"moonshotai/Kimi-K3.1-Pro",inferenceProvider:"together",modalities:["text","image"]},
+  "zai-org/GLM-5.3-Flash:deepinfra": {provider:"huggingface",model:"zai-org/GLM-5.3-Flash",inferenceProvider:"deepinfra",modalities:["text","image"]},
 };
 function normalizeReasoningLevel(value:unknown):ReasoningLevel {
   return value==="low"||value==="high"||value==="max"||value==="medium"?value:"medium";
@@ -206,12 +209,12 @@ function candidateOrder(requested:string,messages:ChatMessage[],items:LoadedAtta
   }
   if(requiresVision(items)){
     const imageCount=items.filter(item=>item.kind==="image").length;
-    return imageCount>3?["gemini-3.8-flash","gemini-4-hydrogen","nvidia/nemotron-3.5-super-vl:free","qwen/qwen3.8-27b"]:["qwen/qwen3.8-27b","nvidia/nemotron-3.5-super-vl:free","gemini-3.8-flash","gemini-4-hydrogen"];
+    return imageCount>3?["gemini-3.8-flash","gemini-4-hydrogen","nvidia/nemotron-3.5-super-vl:free","qwen/qwen3.8-27b","openrouter/free"]:["qwen/qwen3.8-27b","nvidia/nemotron-3.5-super-vl:free","openrouter/free","gemini-3.8-flash","gemini-4-hydrogen"];
   }
   const prompt=messages[messages.length-1]?.content.toLowerCase()||"";
   const complex=/arquitect|refactor|debug|depur|proyecto|multi.?archivo|seguridad|optimiza|analiza.*código|codebase/.test(prompt);
-  if(complex)return ["openai/gpt-oss-120b","z-ai/glm-5.3:free","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.8-flash","openai/gpt-oss-20b"];
-  return ["gemini-3.8-flash","openai/gpt-oss-20b","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.5-flash-lite","z-ai/glm-5.3:free"];
+  if(complex)return ["openai/gpt-oss-120b","z-ai/glm-5.3:free","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.8-flash","openai/gpt-oss-20b","openrouter/free"];
+  return ["gemini-3.8-flash","openai/gpt-oss-20b","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.5-flash-lite","z-ai/glm-5.3:free","openrouter/free"];
 }
 function isCompatible(spec:ModelSpec,items:LoadedAttachment[]):boolean {
   if(requiresGemini(items))return spec.provider==="gemini";
@@ -500,8 +503,9 @@ Deno.serve(async(request:Request):Promise<Response>=>{
   try{loaded=await loadAttachments(auth.client,attachments,auth.userId);}catch(error){return respond({error:"attachment_access",message:error instanceof Error?error.message:"No se pudieron leer los adjuntos privados."},403);}
   if(loaded.reduce((sum,item)=>sum+(item.bytes?.byteLength||0),0)>MAX_TOTAL_MEDIA_BYTES)return respond({error:"media_too_large",message:"Los adjuntos que se envían para lectura de IA superan el límite conjunto de 24 MB."},413);
   const hfPaidEnabled=Deno.env.get("HF_INFERENCE_ALLOW_PAID")==="true";
-  if(requested==="deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra"&&!hfPaidEnabled){
-    return respond({error:"paid_provider_disabled",message:"Hugging Face Inference puede generar cargos. Revisa los precios antes de habilitar ese proveedor."},402);
+  const requestedSpec=requested==="auto"?null:MODELS[requested];
+  if(requestedSpec?.provider==="huggingface"&&!hfPaidEnabled){
+    return respond({error:"paid_provider_disabled",message:"Hugging Face Inference Providers no incluye créditos mensuales para cuentas Free. Se requiere saldo y autorización explícita del servidor antes de usar este modelo."},402);
   }
   const order=candidateOrder(requested,messages,loaded);
   const candidates=order.filter(id=>isCompatible(MODELS[id],loaded) &&
@@ -526,7 +530,7 @@ Deno.serve(async(request:Request):Promise<Response>=>{
         ?parseGeneratedArtifacts(generatedText)
         :{text:generatedText,artifacts:[] as ParsedArtifact[],skipped:0};
       const text=parsedArtifacts.text;
-      const displayProvider=spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":spec.provider==="huggingface"?"Hugging Face / DeepInfra":"OpenRouter";
+      const displayProvider=spec.provider==="gemini"?"Google AI Studio":spec.provider==="groq"?"Groq":spec.provider==="huggingface"?"Hugging Face / "+String(spec.inferenceProvider||"Inference Providers"):"OpenRouter";
       let messageId:string|null=null,persistError="";
       if(conversationId){
         try{

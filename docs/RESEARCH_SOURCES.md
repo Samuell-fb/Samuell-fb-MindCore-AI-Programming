@@ -1,5 +1,22 @@
 # Fuentes oficiales de investigación de MindCore
 
+## Modelos nuevos y disponibilidad de inferencia · 25 de diciembre de 2026
+- OpenRouter Free Models: https://openrouter.ai/collections/free-models
+  - El catálogo explica el precio $0 de los modelos free, su endpoint chat completions y los límites de solicitudes.
+- OpenRouter Free Router: https://openrouter.ai/openrouter/free
+  - El enrutador selecciona un modelo gratis compatible de los disponibles.
+- OpenRouter rate limits: https://openrouter.ai/docs/api_reference/limits
+  - Documenta límites diarios y por minuto para los modelos gratuitos.
+- Hugging Face pricing: https://huggingface.co/docs/inference-providers/pricing
+  - Las cuentas Free no reciben créditos mensuales de Inference Providers; requiere comprar créditos o actualizar a PRO.
+- Kimi K3.1 Pro model card: https://huggingface.co/moonshotai/Kimi-K3.1-Pro
+  - Ficha oficial del modelo y compatibilidad multimodal.
+- GLM 5.3 Flash model card: https://huggingface.co/zai-org/GLM-5.3-Flash
+  - Ficha oficial del modelo.
+- Hugging Face Inference Providers: https://huggingface.co/docs/inference-providers/index
+  - Documenta la API unificada y proveedores disponibles.
+
+
 Última actualización documental: 26 de diciembre de 2026.
 
 ## Supabase

@@ -121,6 +121,48 @@ window.MINDCORE_MODELS = Object.freeze([
     priceLabel: "Gratis con límites"
   },
   {
+    logoKey: "openrouter",
+    modalities: ["text", "image"],
+    key: "openrouter-free-router",
+    name: "OpenRouter Free Router",
+    provider: "OpenRouter · Free",
+    providerKey: "openrouter",
+    apiModelId: "openrouter/free",
+    status: "verified",
+    description: "Selecciona automáticamente un modelo gratuito compatible; el modelo concreto puede variar entre solicitudes.",
+    useCase: "Chat, programación y análisis visual",
+    contextLabel: "Hasta 200,000 tokens según el modelo seleccionado",
+    priceLabel: "Precio de modelo $0 · uso limitado"
+  },
+  {
+    logoKey: "huggingface",
+    modalities: ["text", "image"],
+    key: "kimi-k3-1-pro-hf",
+    name: "Kimi K3.1 Pro",
+    provider: "Hugging Face · Together",
+    providerKey: "huggingface",
+    apiModelId: "moonshotai/Kimi-K3.1-Pro:together",
+    status: "pending",
+    description: "Modelo multimodal con enfoque en programación y agentes. Pendiente de token, crédito del proveedor y prueba de inferencia.",
+    useCase: "Programación compleja y razonamiento multimodal",
+    contextLabel: "1,048,576 tokens según la ficha del modelo",
+    priceLabel: "Pago según proveedor"
+  },
+  {
+    logoKey: "huggingface",
+    modalities: ["text", "image"],
+    key: "glm-5-3-flash-hf",
+    name: "GLM 5.3 Flash",
+    provider: "Hugging Face · DeepInfra",
+    providerKey: "huggingface",
+    apiModelId: "zai-org/GLM-5.3-Flash:deepinfra",
+    status: "pending",
+    description: "Modelo de Z.ai servido mediante Inference Providers. Requiere token con permiso de inferencia y saldo, más prueba real.",
+    useCase: "Programación, agentes y razonamiento",
+    contextLabel: "Según ficha y proveedor de inferencia",
+    priceLabel: "Pago según proveedor"
+  },
+  {
     logoKey: "huggingface",
     modalities: ["text", "image"],
     key: "deepseek-v4.1-flash-hf",
