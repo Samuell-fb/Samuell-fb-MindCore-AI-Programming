@@ -76,7 +76,7 @@ La rama contiene y el gateway v15 reconoce:
 - OpenRouter Free Router: `openrouter/free`; seleccionable, falta smoke test autenticado desde MindCore.
 - DeepSeek V4.1 Flash-1214: `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`.
 - Kimi K3.1 Pro: `moonshotai/Kimi-K3.1-Pro:together`.
-- GLM 5.3 Flash: `zai-org/GLM-5.3-Flash:deepinfra`.
+- GLM 5.3 Flash via Fireworks: `zai-org/GLM-5.3-Flash:fireworks-ai`.
 
 Los modelos HF están añadidos al catálogo/gateway, pero su inferencia sigue pendiente de `HF_TOKEN`, verificación de ruta y llamada real. El gateway exige autorización explícita del servidor mediante `HF_INFERENCE_ALLOW_PAID=true` para las rutas que pueden generar cargos. No están anunciados como gratuitos ilimitados.
 
