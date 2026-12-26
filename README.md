@@ -78,7 +78,7 @@ La preflight HTTP de CORS, los flujos autenticados desde navegador y el aislamie
 - `HF_TOKEN`, `GEMINI_API_KEY`, `GROQ_API_KEY` y `OPENROUTER_API_KEY` son secretos de servidor.
 - El bucket `user-files` es privado y limita cada objeto a 20 MiB.
 - RLS debe verificarse con dos cuentas reales antes de integrar el PR.
-- El repositorio se observó todavía como **público**; el cambio a privado requiere una acción del propietario en GitHub.
+- El repositorio permanece **público** por decisión del propietario; no hay ningún cambio de visibilidad pendiente.
 - No se fusionará el PR ni se actualizará el Worker oficial hasta completar las pruebas de aceptación y revisar la compatibilidad del backend.
 
 ## Documentación
@@ -94,3 +94,8 @@ La preflight HTTP de CORS, los flujos autenticados desde navegador y el aislamie
 - Pruebas: `docs/TEST_PLAN.md`
 - Skills: `skills/README.md`
 - Complementos: `plugins/README.md`
+
+
+## Diseño de interfaz
+
+La portada, el dashboard, el chat y Code Studio siguen una identidad visual futurista basada en las referencias del proyecto: núcleo neural violeta/cian, superficies oscuras, navegación móvil y panel de asistencia contextual. Las capacidades aún no terminadas aparecen marcadas como parciales o en desarrollo.
