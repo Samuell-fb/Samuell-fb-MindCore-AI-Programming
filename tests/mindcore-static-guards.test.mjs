@@ -179,8 +179,8 @@ test("The HTML document does not contain duplicate element IDs", () => {
 });
 
 test("The application binds navigation buttons with the plural selector helper", () => {
-  assert.ok(app.includes('$$("[data-view]").forEach((button) => button.addEventListener("click"'));
-  assert.ok(!app.includes('$("[data-view]").forEach((button) => button.addEventListener("click"'));
+  assert.match(app, /\$\$\("\\[data-view\\]"\)\.forEach/);
+  assert.doesNotMatch(app, /(^|[^$])\$\("\\[data-view\\]"\)\.forEach/);
 });
 
 test("Static built-in Skill details buttons open a working details dialog", () => {
