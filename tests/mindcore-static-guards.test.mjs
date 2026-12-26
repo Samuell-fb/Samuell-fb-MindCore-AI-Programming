@@ -179,10 +179,11 @@ test("The HTML document does not contain duplicate element IDs", () => {
 });
 
 test("The application binds navigation buttons with the plural selector helper", () => {
-  assert.match(app, /\$\$\("\\[data-view\\]"\)\.forEach/);
-  assert.doesNotMatch(app, /(^|[^$])\$\("\\[data-view\\]"\)\.forEach/);
+  const binding = app.split("\n").find((line) => line.includes('[data-view]') && line.includes(".forEach"));
+  assert.ok(binding, "navigation binding must exist");
+  assert.ok(binding.trimStart().startsWith('$$("[data-view]")'));
+  assert.ok(!binding.trimStart().startsWith('$("[data-view]")'));
 });
-
 test("Static built-in Skill details buttons open a working details dialog", () => {
   assert.match(app, /const skillsGrid = \$\("#skills-grid"\)/);
   assert.match(app, /skillsGrid\?\.addEventListener\("click"/);
