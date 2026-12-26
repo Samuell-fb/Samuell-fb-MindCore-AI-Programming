@@ -60,3 +60,8 @@ Esta documentación describe controles y riesgos conocidos; no es una auditoría
 - Cambios de sesión invalidan operaciones asíncronas de biblioteca, memoria e historial para evitar mostrar en pantalla datos de una cuenta anterior.
 - La limpieza compensatoria de archivos reduce la posibilidad de objetos huérfanos si falla la inserción de metadata. No es una transacción distribuida: las pruebas de fallos de red y cambio de sesión aún deben completarse.
 - auth_leaked_password_protection sigue deshabilitado en el plan Free conectado; no debe presentarse como un control activo.
+
+
+## Despliegue de CORS en autenticación · 26 de diciembre de 2026
+
+La Edge Function `login-by-number` está desplegada en Supabase versión 10. La versión anterior respondía con `Access-Control-Allow-Origin: *`; la nueva respuesta permite únicamente el origen oficial de MindCore, el Preview estable, previews únicos generados por Cloudflare y los dos orígenes locales de desarrollo documentados en el código. El CAPTCHA sigue validándose mediante Supabase Auth con el `captchaToken` de la solicitud. El endpoint no queda protegido por CORS frente a clientes no-browser; autenticación, CAPTCHA y rate limits siguen siendo controles obligatorios.
