@@ -55,7 +55,7 @@ No se debe presentar una compilación de desarrollo como producción.
 
 ## GitHub
 
-El repositorio sigue observado como público. El conector utilizado en esta sesión no ofrece una operación verificada para cambiar la visibilidad ni el campo About. El propietario debe cambiar la visibilidad desde GitHub Settings y aplicar el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md`.
+El repositorio permanece público por decisión expresa del propietario. No se requiere ningún cambio de visibilidad. El texto recomendado para GitHub About está en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión disponible no permite escribir el metadato Description del repositorio.
 
 ## Migraciones ya aplicadas
 
