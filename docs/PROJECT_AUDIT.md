@@ -1,111 +1,136 @@
 # Auditoría de estado de MindCore AI Programming
 
-Fecha de inspección: 22 de diciembre de 2026  
-Repositorio: [Samuell-fb/Samuell-fb-MindCore-AI-Programming](https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming)  
-Rama de producción inspeccionada: `main`  
-Rama de continuación: `feature/chat-history-persistence`
+**Última reconciliación:** 25 de diciembre de 2026  
+**Repositorio:** https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming  
+**Producción:** `main`  
+**Desarrollo:** `feature/mindcore-next-phase`  
+**PR:** #2, abierto como borrador  
+**Única URL oficial:** https://mincoreaistudio.samugithub.workers.dev/
 
-## Resumen ejecutivo
+## Resumen
 
-MindCore ya tiene una base HTML5/CSS/JavaScript, Supabase Auth, PostgreSQL con RLS, Storage privado, Turnstile en la interfaz, catálogo multimodelo, Skills, complementos y una Edge Function de IA con Gemini, Groq y OpenRouter.
+MindCore tiene una base de producto HTML5/CSS/JavaScript con Supabase como backend y Cloudflare Workers como hosting. La rama de desarrollo contiene trabajo adicional de Code Studio, Mis archivos, memoria/historial, gateway multimodelo, inspección de Spaces 3D y documentación.
 
-Claude avanzó sobre todo en la experiencia del chat, adaptación móvil, vistas previas, extracción de documentos, subida de adjuntos y selección de modelos. La limitación más importante encontrada era que el historial de chat y mensajes permanecían solo en la memoria del navegador. La rama de continuación implementa persistencia/restauración, pero requiere revisión, migración y despliegue.
+El PR #2 no está fusionado. El frontend oficial sigue dependiendo de `main`; por tanto, no se debe presentar el código de la rama feature como versión publicada.
 
-## Estado por función
+## Estado funcional por módulo
 
-| Función | Estado observado en main | Evidencia | Pendiente |
+| Módulo | Estado observado | Evidencia en código/infraestructura | Pendiente |
 |---|---|---|---|
-| Landing y workspace | Parcial, UI existente | `index.html`, `assets/css/styles.css` | Revisión visual y pruebas responsive reales. |
-| Supabase Auth | Código implementado, E2E no verificado | `assets/js/app.js`, `login-by-number` | Probar registro, confirmación, CAPTCHA, login por número, recuperación y logout. |
-| Número de cuenta | Implementado en esquema y frontend | `profiles.user_number`, `login-by-number` | Pruebas de aislamiento y no enumeración. |
-| Turnstile | Integración de frontend existente | `app.js`, `config.js` | Verificar hostname autorizado y protección real de Auth. |
-| Chat multimodelo | Parcial, condicionado a claves/cuotas | `chat-experience.js`, `models.js`, `ai-gateway` | Verificar cada ID, proveedor, cuota, streaming y fallback. |
-| Historial de chat | No persistente en main; propuesto en esta rama | Tablas `conversations`, `messages`; PR #1 | Revisar PR, aplicar migración, desplegar gateway y probar E2E. |
-| Adjuntos de entrada | Subida privada presente en código | `chat-experience.js`, `user_files`, bucket `user-files` | Probar formatos y tamaños reales; la restauración persistente está en esta rama. |
-| Lectura de adjuntos | Parcial, según formato/modelo | Extractores PDF, ZIP, Office y texto; gateway multimodal | Verificar límites y compatibilidad de cada proveedor. |
-| Archivos generados por IA | No implementado como artefactos binarios completos | Gateway devuelve texto | Crear binarios reales, almacenarlos y asociarlos a mensajes. |
-| Memoria | Tabla existente; UI mayormente conceptual | `public.memories`, vista `memory` | CRUD conectado y controles revisar/editar/borrar. |
-| Skills | Parcialmente implementado | `public.skills`, cuatro registros integrados y biblioteca personal | Importación ZIP, versionado y activación contextual verificable. |
-| Complementos | Catálogo/metadata implementados | `public.plugins`, vista y migración | Adaptadores reales, scopes y credenciales seguras. |
-| DeepSeek por Hugging Face | No implementado | DeepSeek todavía aparece en OpenRouter | Verificar model card, proveedor invocable, licencia, precio y cuota antes de habilitar. |
-| 3D Studio | No implementado | No se encontró flujo funcional | Integrar Space real, tareas asíncronas, visor y descarga. |
-| AI Agents | No implementado como motor autónomo | No se encontró orquestador persistente | Orquestador, herramientas, colas, estados y confirmaciones. |
-| Code Studio / sandbox | No implementado como entorno seguro de ejecución | No se comprobó sandbox | Editor y preview aislados primero; ejecución solo con sandbox dedicado. |
-| Administración/analíticas | No verificado como módulo operativo | Sin dashboard operacional comprobado | Cuotas, auditoría y controles owner. |
+| Landing/workspace | Implementado; prueba visual no completada | `index.html`, `assets/css/styles.css` | Revisar Android, tablet y escritorio. |
+| Auth y número de cuenta | Implementación presente; E2E pendiente | `assets/js/app.js`, `login-by-number`, Supabase Auth | Registro, confirmación, CAPTCHA, login número/correo, recuperación, logout y no enumeración. |
+| CAPTCHA/Turnstile | Integración presente; flujo real no verificado en navegador | Configuración pública de site key y CAPTCHA Supabase | Ejecutar registro/login desde el hostname oficial. |
+| Chat multimodelo | Parcial | `assets/js/chat-experience.js`, `assets/js/models.js`, `ai-gateway` v16 | Smoke tests por proveedor, streaming, errores, cuota, fallback y modalidad real. |
+| Historial | Persistencia implementada; E2E pendiente | `public.conversations`, `public.messages`, frontend/gateway | Crear, recargar, restaurar, continuar y aislar A/B. |
+| Memoria manual | CRUD implementado; E2E pendiente | `public.memories`, `app.js`, `ai-gateway` | Crear/editar/pausar/reactivar/borrar y comprobar contexto solo del owner. |
+| Adjuntos de chat | Flujo Storage/metadata implementado; E2E pendiente | `public.user_files`, bucket privado, `chat-experience.js` | Probar carga, asociación, preview, restauración y formatos admitidos. |
+| Mis archivos | CRUD implementado en la rama; E2E pendiente | `app.js`, `public.user_files`, bucket `user-files` | Probar carga, preview, descarga firmada, expiración y eliminación. |
+| Code Studio | Editor multiparchivo implementado; E2E pendiente | `code-studio.js`, Storage privado, iframe sandbox | Probar sincronización, recarga, ZIP y Android/PC. No incluye terminal ni ejecución remota. |
+| Skills | Catálogo integrado y biblioteca personal disponibles | `skills/catalog.json`, `skills/*/SKILL.md`, `public.skills` | Probar importación/CRUD/activación. No ejecutar scripts importados automáticamente. |
+| Complementos | Catálogo/metadata | `plugins/README.md`, `public.plugins` | Conectores OAuth/API reales y scopes; ficha de catálogo no significa conexión activa. |
+| AI Agents | Solo planificador asistido | `index.html`, `app.js`, `docs/AI_AGENTS.md` | Orquestador persistente, herramientas, eventos, aprobaciones, límites y sandbox. |
+| 3D Studio | Inspección de esquemas | `three-d-studio.js`, `three-d-gateway` v1 | Generación, cola, persistencia, GLB/GLTF, Storage y visor Three.js. |
+| Analítica/admin | No verificado como módulo operativo | No se encontró prueba E2E | Cuotas, ledger, permisos y auditoría. |
 
 ## Infraestructura verificada
 
 ### GitHub
-- Repositorio: `Samuell-fb/Samuell-fb-MindCore-AI-Programming`.
-- Rama de producción: `main`.
-- La rama `ChatGPT` estaba 152 commits detrás de `main` y sin commits propios por delante en la comparación realizada. No se utilizó como base.
-- PR #1 propone la continuidad de historial en la rama `feature/chat-history-persistence`.
+- Repositorio canónico: `Samuell-fb/Samuell-fb-MindCore-AI-Programming`.
+- Rama por defecto: `main`.
+- Rama de trabajo: `feature/mindcore-next-phase`.
+- PR #2: abierto como Draft, no fusionado.
+- HEAD al cierre de esta reconciliación: `71dc726eaedae3bd31401db612f904174da17a7a`.
+- GitHub Actions #180 para el commit previo de la rama: **SUCCESS**. Los commits documentales posteriores requieren su propia ejecución CI.
+- Visibilidad observada: **pública**, de acuerdo con la decisión actual del propietario. No se requiere cambiarla.
+- El texto actualizado de GitHub About se encuentra en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión GitHub actual no expone el permiso de administración para escribir el campo Description.
 
 ### Supabase
-- Proyecto `bgbbabwgmkkzpepymihe`, estado observado `ACTIVE_HEALTHY`, PostgreSQL 17.
-- Tablas inspeccionadas: `profiles`, `conversations`, `messages`, `memories`, `user_files`, `skills`, `plugins`.
-- RLS aparece activado en las tablas inspeccionadas.
-- Storage `user-files` es privado y sus políticas limitan el acceso al prefijo del UUID del propietario.
-- Edge Functions activas: `login-by-number`, `skills-catalog-sync`, `ai-gateway`.
+Proyecto `MindCore AI server`, ref `bgbbabwgmkkzpepymihe`.
+Tablas revisadas en la auditoría previa: `profiles`, `conversations`, `messages`, `memories`, `user_files`, `skills`, `plugins`.
+RLS habilitado en las tablas examinadas. Políticas de conversaciones, mensajes, memorias y archivos filtran por propietario. Bucket `user-files` privado; límite observado: 20 MiB por objeto.
+
+| Edge Function | Versión activa | JWT | Estado/alcance |
+|---|---:|---|---|
+| `ai-gateway` | 15 | Sí | Reconoce OpenRouter Free Router y candidatos HF DeepSeek/Kimi/GLM; falta smoke test autenticado de inferencia. |
+| `login-by-number` | 10 | Verificación interna | CORS con allowlist desplegado; preflight HTTP real pendiente. |
+| `three-d-gateway` | 1 | Sí | Inspección de esquemas TRELLIS.2/Hunyuan3D; no genera. |
+| `skills-catalog-sync` | 8 | Verificación interna/compartida | Sincronización de catálogo. |
+
+### CORS de login-by-number: aclaración
+
+La afirmación histórica de que el cambio de CORS seguía solo en la rama ya no es correcta. La Edge Function activa `login-by-number` v10 se leyó directamente desde Supabase y contiene:
+- `ALLOWED_ORIGINS`, incluida la URL oficial.
+- Respuesta de preflight OPTIONS.
+- Ningún origen comodín `*`.
+
+**Lo pendiente** es comprobar la respuesta HTTP OPTIONS desde un navegador real en la URL oficial. El código está desplegado; la prueba de red no está certificada.
 
 ### Cloudflare
-- El Worker `mincoreaistudio` está desplegado y su endpoint workers.dev está habilitado.
-- No se modificó ni desplegó el Worker en esta continuación.
+- Worker de producción: `mincoreaistudio`.
+- URL oficial: https://mincoreaistudio.samugithub.workers.dev/
+- El último deployment consultado por API se creó el 23 de diciembre de 2026 a las 02:33 UTC.
+- El frontend de la rama feature no se ha integrado en `main` ni se ha publicado al Worker oficial.
 
-## Advertencias de seguridad
+## Modelos de IA
 
-1. Supabase Security Advisor reporta que `public.rls_auto_enable()` es `SECURITY DEFINER` y ejecutable por `anon` y `authenticated`. No se modificó. Revisar propósito y restringir `EXECUTE` o reemplazar la función mediante migración revisable.
-2. Supabase reporta que la protección contra contraseñas filtradas está desactivada. Debe revisarse/habilitarse desde Auth y probarse.
-3. El HTML adicional recibido en esta conversación contiene una API key de OpenRouter incrustada en JavaScript. Debe considerarse comprometida y revocarse/rotarse en el panel del proveedor. No se incorporó al repositorio.
-4. Nunca colocar secret keys de Supabase, API keys de proveedores ni `HF_TOKEN` en el navegador o en GitHub.
+La rama contiene y el gateway v15 reconoce:
+- OpenRouter Free Router: `openrouter/free`; seleccionable, falta smoke test autenticado desde MindCore.
+- DeepSeek V4.1 Flash-1214: `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`.
+- Kimi K3.1 Pro: `moonshotai/Kimi-K3.1-Pro:together`.
+- GLM 5.3 Flash via Fireworks: `zai-org/GLM-5.3-Flash:fireworks-ai`.
 
-## Persistencia propuesta en PR #1
+Los modelos HF están añadidos al catálogo/gateway, pero su inferencia sigue pendiente de `HF_TOKEN`, verificación de ruta y llamada real. El gateway exige autorización explícita del servidor mediante `HF_INFERENCE_ALLOW_PAID=true` para las rutas que pueden generar cargos. No están anunciados como gratuitos ilimitados.
 
-- Lista de chats en la barra lateral.
-- Inserción de conversación y mensajes del usuario usando sesión autenticada y RLS.
-- Validación de que `conversationId` pertenezca al usuario autenticado en `ai-gateway`.
-- Persistencia de respuestas del asistente desde el servidor usando clave privilegiada solo en backend.
-- Nuevas columnas `conversation_id`, `message_id`, `extracted_text` en `user_files`.
-- Restauración de mensajes y adjuntos con URLs firmadas temporales.
-- Limpieza de estado temporal al cambiar de cuenta.
+La selección automática también filtra modelos HF si la variable de autorización está apagada; la prueba estática debe proteger esta condición para evitar gasto involuntario.
 
-**Estado:** rama/PR con código y migración creados; no se aplicó la migración en producción y no se desplegó la función ni el Worker.
+## 3D Studio
 
-## Pruebas y límites
+`three-d-gateway` v1 consulta `agents.md`, `/gradio_api/info` y `/config` de TRELLIS.2 y Hunyuan3D 2.1. El token HF se mantiene en el servidor y la UI muestra los endpoints/parámetros que devuelve el esquema.
 
-Realizado:
-- Lectura del README, frontend principal, estilos, catálogo de modelos, chat y gateway.
-- Inspección de columnas, RLS, migraciones registradas, Edge Functions y bucket de Storage.
-- Inspección del Worker desplegado y comparación de ramas.
-- Revisión de los patches del PR.
+Esta función es de inspección: no inicia tareas GPU. No existe todavía cola persistente, estado de tarea, descarga GLB/GLTF, guardado privado de assets ni visor 3D terminado. Stable Fast 3D permanece deshabilitado mientras no se verifique su esquema.
 
-No realizado:
-- Registro/login E2E ni verificación Turnstile en navegador.
-- Llamadas reales a proveedores IA.
-- E2E de carga, restauración y descarga de adjuntos.
-- Aplicación de la migración nueva.
-- Redeploy de `ai-gateway` o Worker.
-- Pruebas automatizadas ni E2E con dos cuentas.
+## Seguridad ya corregida
 
-## Próximos pasos recomendados
+### `public.rls_auto_enable()`
+La migración `20261226001710_restrict_rls_auto_enable_execute` revocó EXECUTE a PUBLIC, anon, authenticated y service_role, conservó el event trigger `ensure_rls`, y una prueba temporal confirmó que nuevas tablas siguen recibiendo RLS. La prueba temporal se eliminó.
 
-1. Revisar PR #1 y su migración.
-2. Confirmar que `ai-gateway` dispone de `SUPABASE_SECRET_KEYS` o `SUPABASE_SERVICE_ROLE_KEY`, sin mostrar su valor.
-3. Aplicar migración tras revisión y respaldo.
-4. Desplegar la Edge Function.
-5. Probar con dos cuentas: crear chat, adjuntar archivo, recargar, reabrir y confirmar aislamiento.
-6. Conectar memoria persistente y pipeline de archivos reales generados por IA.
-7. Después integrar Hugging Face y 3D Studio con pruebas de APIs vigentes.
+### Índice de mensajes
+La migración `20261226003035_index_messages_user_id` añadió el índice `public.messages_user_id_idx`.
 
+### Protección de contraseñas filtradas
+Sigue deshabilitada por el plan Free observado. No se presenta como activa.
 
-## Continuación de interfaz y modelos (22 de diciembre de 2026)
+### Clave OpenRouter del HTML de referencia
+El archivo HTML de chatbot adjunto contenía una clave API escrita directamente en JavaScript. Se considera comprometida y el propietario debe revocarla/rotarla en OpenRouter. No se copió al repo ni se reproduce aquí.
 
-| Área | Estado actualizado | Archivos | Verificación |
-|---|---|---|---|
-| Code Studio | Implementación local: editor HTML, preview aislado y descarga. No existe terminal ni sandbox de servidor. | `index.html`, `assets/css/styles.css`, `assets/js/app.js` | Pendiente de prueba en navegador real. |
-| AI Agents | Planificación asistida desde el chat. No se presentan subagentes ni ejecución autónoma como activados. | `index.html`, `assets/js/app.js` | La acción abre el chat y envía el objetivo al gateway existente; requiere cuenta y proveedor configurado. |
-| 3D Studio | UI de workflows y catálogo de Spaces candidatos. No hay generación 3D activada. | `index.html`, `assets/css/styles.css`, `assets/js/app.js` | Links oficiales y estado pendiente; no se envían jobs a Spaces desde esta vista. |
-| DeepSeek por Hugging Face | Adaptador de chat server-side añadido a `ai-gateway`; sustituye el identificador DeepSeek de OpenRouter. | `assets/js/models.js`, `supabase/functions/ai-gateway/index.ts` | Código no desplegado ni probado con token real. Requiere `HF_TOKEN`. |
-| Cloudflare | `wrangler.jsonc` y `.assetsignore` están presentes en la rama. | Raíz del repositorio | Producción main ya desplegó configuración anterior; el siguiente despliegue depende de merge autorizado. |
+## Pruebas realizadas
 
-No se considera probado en producción ningún módulo de esta continuación. La generación 3D sigue pendiente de adapters Space específicos y prueba real de cada esquema.
+- Inspección del repositorio, árbol de archivos, rama, PR y código principal.
+- Lectura de Prompt Maestro y documentos de progreso/auditoría/arquitectura/seguridad.
+- Inspección del código activo de las Edge Functions.
+- Inventario de migraciones, tablas, políticas y bucket privado.
+- Verificación del estado del Worker de producción.
+- GitHub Actions #180 SUCCESS para el commit anterior.
+- Comprobación del código CORS activo de `login-by-number` v10.
+
+## Pruebas pendientes
+
+- Registro/login/recuperación/logout/Turnstile desde navegador real.
+- Preflight HTTP OPTIONS para login-by-number en la URL oficial.
+- E2E dos cuentas A/B: chats, memorias, archivos, adjuntos, rutas Storage y Code Studio.
+- Carga/preview/descarga/eliminación desde Android y escritorio.
+- Smoke test por proveedor real para OpenRouter y Hugging Face.
+- Generación 3D real de al menos un Space y verificación de descarga/viewer.
+- Revisión visual responsive.
+- CI de los commits documentales más recientes.
+
+Esta auditoría no es certificación de seguridad ni prueba de penetración. No se usaron dos cuentas reales ni un navegador E2E autenticado.
+
+## Acciones manuales del propietario
+
+1. Configurar `HF_TOKEN` en Supabase Edge Function Secrets. No compartir su valor por chat.
+2. Revisar saldo/precio de Hugging Face antes de permitir inferencia de pago.
+3. Facilitar dos cuentas independientes para la matriz A/B, sin enviar contraseñas.
+4. El propietario puede copiar el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md` a About cuando disponga del acceso de edición del metadato. No se requiere cambiar la visibilidad.
+5. Revocar/rotar la clave OpenRouter incrustada en el HTML de referencia adjunto.
+

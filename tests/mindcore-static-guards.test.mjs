@@ -1,0 +1,179 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const app = await readFile(new URL("../assets/js/app.js", import.meta.url), "utf8");
+const studio = await readFile(new URL("../assets/js/code-studio.js", import.meta.url), "utf8");
+const chat = await readFile(new URL("../assets/js/chat-experience.js", import.meta.url), "utf8");
+const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
+const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
+const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+
+test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
+  assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
+  assert.ok(app.includes('!String(row.storage_path||"").startsWith(owner+"/code-studio/")'));
+});
+
+test("Code Studio restores the remote project as the canonical copy", () => {
+  assert.match(studio, /const cloudFiles=\{\},unavailable=\[\];/);
+  assert.match(studio, /files=Object\.keys\(cloudFiles\)\.length\?cloudFiles:\{\.\.\.DEFAULTS\};/);
+  assert.match(studio, /listing is authoritative, including an empty/i);
+  assert.match(studio, /\.eq\("user_id",owner\)/);
+});
+
+test("Code Studio preview remains sandboxed and blocks network access", () => {
+  assert.match(studio, /frame\.setAttribute\("sandbox",previewScripts \? "allow-scripts" : ""\)/);
+  assert.match(studio, /connect-src 'none'/);
+  assert.doesNotMatch(studio, /allow-same-origin/);
+});
+
+test("Manual memory reads discard stale responses after an account switch", () => {
+  const start = app.indexOf("async function loadMemories()");
+  const end = app.indexOf('$("#memory-form")', start);
+  assert.ok(start >= 0 && end > start, "memory loader must exist");
+  const loader = app.slice(start, end);
+  assert.ok(loader.includes("const owner = state.user.id;"));
+  assert.ok(loader.includes('.eq("user_id", owner)'));
+  assert.match(loader, /if \(state\.user\?\.id !== owner \|\| requestId !== memoryLoadRequestId\) return;/);
+});
+
+test("Memory writes and status messages stay scoped to the initiating account", () => {
+  const start = app.indexOf('$("#memory-form")?.addEventListener("submit"');
+  const end = app.indexOf('$("#memory-cancel-edit")?.addEventListener', start);
+  assert.ok(start >= 0 && end > start, "memory form handler must exist");
+  const handler = app.slice(start, end);
+  assert.ok(handler.includes("const owner = state.user.id;"));
+  assert.ok(handler.includes("user_id: owner"));
+  assert.match(handler, /if \(state\.user\?\.id === owner\) toast/);
+});
+
+test("Chat persistence attaches messages and files to the authenticated account", () => {
+  assert.match(chat, /user_id:owner/);
+  assert.match(chat, /\.eq\("user_id",owner\)/);
+  assert.match(chat, /\.from\("user_files"\)\.update\(\{message_id:messageId\}\)/);
+});
+
+
+test("Mis archivos rolls back a Storage object when metadata creation fails", () => {
+  const start = app.indexOf("async function uploadLibraryFiles");
+  const end = app.indexOf("async function libraryDownload", start);
+  assert.ok(start >= 0 && end > start, "library upload handler must exist");
+  const upload = app.slice(start, end);
+  assert.match(upload, /if\(row\.error\|\|!row\.data\?\.id\)/);
+  assert.match(upload, /storage\.from\("user-files"\)\.remove\(\[path\]\)/);
+});
+
+test("Mis archivos and memory ignore responses from superseded account sessions", () => {
+  assert.match(app, /let libraryLoadRequestId=0/);
+  assert.match(app, /requestId!==libraryLoadRequestId\|\|state\.user\?\.id!==owner/);
+  assert.match(app, /let memoryLoadRequestId = 0/);
+  assert.match(app, /requestId !== memoryLoadRequestId/);
+});
+
+test("Chat history reads and opens are guarded against account-switch races", () => {
+  assert.match(chat, /let conversationListRequestId=0/);
+  assert.match(chat, /let openConversationRequestId=0/);
+  assert.match(chat, /if\(requestId!==conversationListRequestId\|\|state\.user\?\.id!==owner\)return;/);
+  assert.match(chat, /const isCurrent=\(\)=>requestId===openConversationRequestId&&state\.user\?\.id===owner/);
+  assert.match(chat, /function startNewChat\(\) \{\s*openConversationRequestId\+=1;/);
+});
+
+test("Chat attachment writes use the captured owner and conversation", () => {
+  const start = chat.indexOf("async function uploadAttachments(items,ownerId,conversationId)");
+  const end = chat.indexOf("async function ensureConversation",start);
+  assert.ok(start >= 0 && end > start);
+  const upload=chat.slice(start,end);
+  assert.match(upload,/user_id:owner/);
+  assert.match(upload,/conversation_id:activeConversation/);
+  assert.match(upload,/if\(!isCurrent\(\)\)/);
+});
+
+test("Login function does not grant wildcard browser CORS", () => {
+  assert.doesNotMatch(login,/Access-Control-Allow-Origin"\s*:\s*"\*"/);
+  assert.match(login,/ALLOWED_ORIGINS/);
+  assert.match(login,/mincoreaistudio\.samugithub\.workers\.dev/);
+});
+
+
+test("OpenRouter Free Router is listed and routed through the existing gateway", () => {
+  assert.match(models, /apiModelId:\s*"openrouter\/free"/);
+  assert.match(models, /key:\s*"openrouter-free-router"/);
+  assert.match(gateway, /"openrouter\/free":\s*\{provider:"openrouter",model:"openrouter\/free"/);
+  assert.match(gateway, /"openrouter\/free"/);
+});
+
+test("New Hugging Face model candidates remain pending until paid inference is explicitly enabled", () => {
+  assert.match(models, /apiModelId:\s*"moonshotai\/Kimi-K3\.1-Pro:together"[\s\S]*?status:\s*"pending"/);
+  assert.match(models, /apiModelId:\s*"zai-org\/GLM-5\.3-Flash:fireworks-ai"[\s\S]*?status:\s*"pending"/);
+  assert.match(gateway, /"moonshotai\/Kimi-K3\.1-Pro:together":\s*\{provider:"huggingface"/);
+  assert.match(gateway, /"zai-org\/GLM-5\.3-Flash:fireworks-ai":\s*\{provider:"huggingface"/);
+  assert.match(gateway, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
+  assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
+});
+
+
+test("Hugging Face models are excluded from automatic routing unless paid inference is explicitly allowed", () => {
+  const guardStart = gateway.indexOf("const hfPaidEnabled=");
+  const candidateStart = gateway.indexOf("const candidates=order.filter", guardStart);
+  const candidateEnd = gateway.indexOf("if(!candidates.length)", candidateStart);
+  assert.ok(guardStart >= 0 && candidateStart > guardStart && candidateEnd > candidateStart);
+  const routingGuard = gateway.slice(guardStart, candidateEnd);
+  assert.match(routingGuard, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
+  assert.match(routingGuard, /MODELS\[id\]\.provider!=="huggingface"\s*\|\|\s*hfPaidEnabled/);
+});
+
+
+const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const styles = await readFile(new URL("../assets/css/styles.css", import.meta.url), "utf8");
+const codeStudio = await readFile(new URL("../assets/js/code-studio.js", import.meta.url), "utf8");
+
+test("Reference-inspired public landing, dashboard and dedicated chat view exist", () => {
+  assert.match(index, /id="public-landing"/);
+  assert.match(index, /id="landing-title"/);
+  assert.match(index, /data-view-panel="workspace"/);
+  assert.match(index, /data-view-panel="chat"/);
+  assert.match(index, /data-view="code-studio"/);
+  assert.match(index, /data-view="ai-agents"/);
+  assert.match(index, /data-view="3d-studio"/);
+  assert.match(app, /chat:\s*"Chat"/);
+  assert.match(app, /function showLanding\(show\)/);
+  assert.match(app, /showLanding\(!nextUser\)/);
+});
+
+test("Primary dashboard contains no invented project, uptime or user metrics", () => {
+  const start = index.indexOf('data-view-panel="workspace"');
+  const end = index.indexOf('data-view-panel="chat"', start);
+  assert.ok(start >= 0 && end > start);
+  const dashboard = index.slice(start, end);
+  assert.match(dashboard, /Fragmento ilustrativo/);
+  assert.match(dashboard, /Orquestación en desarrollo/);
+  assert.doesNotMatch(dashboard, /99\.9%|50,000|1,284|Active Projects|Code Deploys/);
+});
+
+test("Code Studio's contextual assistant sends project content to the Chat view", () => {
+  assert.match(index, /id="studio-agent-input"/);
+  assert.match(index, /id="studio-send-chat"/);
+  assert.match(codeStudio, /\$\("#studio-agent-input"\)\?\.value\.trim\(\)/);
+  assert.match(codeStudio, /\[data-view="chat"\]/);
+  assert.match(index, /id="studio-preview-frame"/);
+  assert.match(index, /sandbox=""/);
+});
+
+test("The refreshed interface includes responsive and reduced-motion styles", () => {
+  assert.match(styles, /\.landing-hero/);
+  assert.match(styles, /\.dashboard-main-grid/);
+  assert.match(styles, /\.studio-agent-card/);
+  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
+});
+
+test("The HTML document does not contain duplicate element IDs", () => {
+  const ids = [...index.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  const seen = new Set();
+  const duplicates = [];
+  for (const id of ids) {
+    if (seen.has(id)) duplicates.push(id);
+    seen.add(id);
+  }
+  assert.deepEqual(duplicates, []);
+});

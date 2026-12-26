@@ -4,7 +4,9 @@
   const models = Array.isArray(window.MINDCORE_MODELS) ? window.MINDCORE_MODELS : [];
   const logos = window.MINDCORE_BRAND_LOGOS || {};
   const $ = (selector, root = document) => root.querySelector(selector);
-  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], contextAttachments:[], messages:[], conversationId:"", conversationTitle:"", conversationSaved:false, expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null };
+  const state = { supabase:null, user:null, ready:Promise.resolve(), files:[], sentAttachments:[], contextAttachments:[], messages:[], conversationId:"", conversationTitle:"", conversationSaved:false, expanded:false, titleTimer:null, selectedModel:"auto", lastModel:null, reasoningLevel:"medium" };
+  let conversationListRequestId=0;
+  let openConversationRequestId=0;
   const MAX_FILE = 20 * 1024 * 1024;
   const MAX_TOTAL = 24 * 1024 * 1024;
   const MAX_ATTACHMENTS = 8;
@@ -163,11 +165,11 @@
     card.className = "attachment-card attachment-" + item.kind + (compact ? " attachment-compact" : "");
     const preview = document.createElement("div"); preview.className = "attachment-preview";
     if (item.kind === "image") {
-      const img = document.createElement("img"); img.src=item.url; img.alt="Vista previa de "+item.name; img.loading="lazy"; preview.append(img);
+      const img = document.createElement("img"); img.src=item.previewUrl||item.url; img.alt="Vista previa de "+item.name; img.loading="lazy"; preview.append(img);
     } else if (item.kind === "audio") {
-      const audio=document.createElement("audio");audio.src=item.url;audio.controls=true;audio.preload="metadata";preview.append(audio);
+      const audio=document.createElement("audio");audio.src=item.previewUrl||item.url;audio.controls=true;audio.preload="metadata";preview.append(audio);
     } else if (item.kind === "video") {
-      const video=document.createElement("video");video.src=item.url;video.controls=true;video.preload="metadata";video.playsInline=true;preview.append(video);
+      const video=document.createElement("video");video.src=item.previewUrl||item.url;video.controls=true;video.preload="metadata";video.playsInline=true;preview.append(video);
     } else {
       const symbol=document.createElement("span");symbol.className="attachment-file-symbol";
       symbol.textContent=item.kind==="pdf"?"PDF":item.kind==="archive"?"ZIP":item.kind==="html"?"</>":item.kind==="code"?"{ }":item.kind==="document"?extOf(item.name).toUpperCase().slice(0,4):(extOf(item.name).toUpperCase().slice(0,5)||"FILE");
@@ -180,7 +182,7 @@
     meta.textContent=item.mimeType+" · "+formatSize(item.size)+(item.uploaded?" · Guardado privado":" · Pendiente de envío")+(readReady?" · Lectura preparada":" · Solo almacenamiento/descarga");
     copy.append(name,meta);
     const actions=document.createElement("div");actions.className="attachment-actions";
-    const download=document.createElement("a");download.href=item.url;download.download=item.name;download.className="attachment-download";download.textContent="Descargar";
+    const download=document.createElement("a");download.href=item.downloadUrl||item.url;download.download=item.name;download.className="attachment-download";download.textContent="Descargar";
     actions.append(download);card.append(preview,copy,actions);
     if (item.text && ["code","html","archive","pdf","document"].includes(item.kind)) {
       const details=document.createElement("details");details.className="attachment-details";
@@ -190,7 +192,7 @@
     if (item.kind==="html") {
       const details=document.createElement("details");details.className="attachment-html-preview";
       const summary=document.createElement("summary");summary.textContent="Vista previa aislada (scripts desactivados)";
-      const frame=document.createElement("iframe");frame.src=item.url;frame.title="Vista previa de "+item.name;frame.setAttribute("sandbox","");frame.loading="lazy";
+      const frame=document.createElement("iframe");frame.src=item.previewUrl||item.url;frame.title="Vista previa de "+item.name;frame.setAttribute("sandbox","");frame.loading="lazy";
       details.append(summary,frame);card.append(details);
     }
     return card;
@@ -331,6 +333,7 @@
   $("#chat-back-button")?.addEventListener("click",collapseChat);
   $("#chat-new-button")?.addEventListener("click",startNewChat);
   function startNewChat() {
+    openConversationRequestId+=1;
     if(state.titleTimer)clearTimeout(state.titleTimer);
     state.titleTimer=null;
     $("#chat-title-cursor")?.classList.remove("typing");
@@ -390,9 +393,14 @@
       button.addEventListener("click",()=>setModel(key));menu.append(button);
     };
     addOption("auto","Auto · selección inteligente","Elige modelo, compatibilidad y límites","");
-    models.filter(model=>model.apiModelId).forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
+    models.filter(model=>model.apiModelId&&model.status==="verified").forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
     select.value=state.selectedModel;updateModelBadge(currentModel(),state.selectedModel==="auto");
   }
+  $("#reasoning-level")?.addEventListener("change",event=>{
+    state.reasoningLevel=event.target.value||"medium";
+    const labels={low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"};
+    toast("Razonamiento solicitado: "+(labels[state.reasoningLevel]||"Equilibrado")+". El proveedor aplicará su nivel compatible.");
+  });
   $("#model-picker-trigger")?.addEventListener("click",()=>{
     const menu=$("#model-picker-menu");if(!menu)return;menu.hidden=!menu.hidden;
     $("#model-picker-trigger").setAttribute("aria-expanded",String(!menu.hidden));
@@ -401,64 +409,82 @@
     const wrap=$(".model-picker-wrap");if(wrap&&!wrap.contains(event.target)){const menu=$("#model-picker-menu");if(menu)menu.hidden=true;$("#model-picker-trigger")?.setAttribute("aria-expanded","false");}
   });
 
-  async function uploadAttachments(items) {
+  async function uploadAttachments(items,ownerId,conversationId) {
     if(!items.length)return [];
-    if(!state.supabase||!state.user)throw new Error("Inicia sesión para guardar adjuntos de forma privada.");
-    if(!state.conversationId)state.conversationId=id();
+    const owner=ownerId||state.user?.id;
+    const activeConversation=conversationId||state.conversationId;
+    const client=state.supabase;
+    const isCurrent=()=>state.user?.id===owner&&state.conversationId===activeConversation;
+    if(!client||!owner||!isCurrent())throw new Error("La sesión cambió. Inicia sesión de nuevo.");
+    if(!activeConversation)throw new Error("No se pudo identificar la conversación.");
     const result=[];
     for(const item of items){
-      if(item.uploaded && item.path){
+      if(!isCurrent())throw new Error("La cuenta o conversación cambió durante la carga.");
+      if(item.uploaded&&item.path){
+        if(!String(item.path).startsWith(owner+"/"))throw new Error("El adjunto no pertenece a la cuenta activa.");
         result.push({path:item.path,name:item.name,mimeType:item.mimeType,size:item.size,kind:item.kind,extractedText:item.text||""});
         continue;
       }
       const safeName=item.name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]+/g,"_").slice(0,100)||"adjunto";
-      const path=state.user.id+"/chats/"+state.conversationId+"/"+item.id+"-"+safeName;
-      const upload=await state.supabase.storage.from("user-files").upload(path,item.file,{upsert:false,contentType:item.mimeType,cacheControl:"3600"});
+      const path=owner+"/chats/"+activeConversation+"/"+item.id+"-"+safeName;
+      const upload=await client.storage.from("user-files").upload(path,item.file,{upsert:false,contentType:item.mimeType,cacheControl:"3600"});
       if(upload.error)throw new Error("Error subiendo "+item.name+": "+upload.error.message);
-      const row=await state.supabase.from("user_files").insert({
-        user_id:state.user.id,bucket_id:"user-files",storage_path:path,
-        original_name:item.name.slice(0,255),mime_type:item.mimeType,size_bytes:item.size,
-        conversation_id:state.conversationId,extracted_text:String(item.text||"").slice(0,TEXT_LIMIT)
-      }).select("id").single();
-      if(row.error){
-        await state.supabase.storage.from("user-files").remove([path]);
-        throw new Error("No se pudo registrar "+item.name+": "+row.error.message);
+      if(!isCurrent()){
+        await client.storage.from("user-files").remove([path]).catch(()=>{});
+        throw new Error("La cuenta cambió durante la carga del adjunto.");
       }
-      item.path=path;item.uploaded=true;item.recordId=row.data?.id||"";
+      const row=await client.from("user_files").insert({
+        user_id:owner,bucket_id:"user-files",storage_path:path,
+        original_name:item.name.slice(0,255),mime_type:item.mimeType,size_bytes:item.size,
+        conversation_id:activeConversation,extracted_text:String(item.text||"").slice(0,TEXT_LIMIT)
+      }).select("id").single();
+      if(row.error||!row.data?.id){
+        await client.storage.from("user-files").remove([path]).catch(()=>{});
+        throw new Error("No se pudo registrar "+item.name+": "+(row.error?.message||"metadata no creada"));
+      }
+      if(!isCurrent())throw new Error("La cuenta cambió después de guardar el adjunto. El archivo permanece privado en la cuenta original.");
+      item.path=path;item.uploaded=true;item.recordId=row.data.id;
       result.push({path,name:item.name,mimeType:item.mimeType,size:item.size,kind:item.kind,extractedText:item.text||""});
     }
     return result;
   }
 
-  async function ensureConversation(prompt) {
+  async function ensureConversation(prompt,owner,conversationId) {
+    const client=state.supabase;
+    if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió antes de guardar la conversación.");
     if(state.conversationSaved)return;
-    if(!state.conversationId)state.conversationId=id();
     const title=state.conversationTitle||makeTitle(prompt);
-    const {error}=await state.supabase.from("conversations").insert({
-      id:state.conversationId,user_id:state.user.id,title:title
-    });
+    const {error}=await client.from("conversations").insert({id:conversationId,user_id:owner,title});
     if(error)throw new Error("No se pudo guardar la conversación: "+error.message);
+    if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió durante el guardado de la conversación.");
     state.conversationSaved=true;
   }
 
-  async function persistUserMessage(content) {
-    const {data,error}=await state.supabase.from("messages").insert({
-      conversation_id:state.conversationId,user_id:state.user.id,role:"user",content:content
+  async function persistUserMessage(content,owner,conversationId) {
+    const client=state.supabase;
+    if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió antes de guardar el mensaje.");
+    const title=state.conversationTitle||makeTitle(content);
+    const {data,error}=await client.from("messages").insert({
+      conversation_id:conversationId,user_id:owner,role:"user",content
     }).select("id").single();
     if(error)throw new Error("No se pudo guardar el mensaje: "+error.message);
-    const update=await state.supabase.from("conversations").update({
-      title:state.conversationTitle||makeTitle(content),updated_at:new Date().toISOString()
-    }).eq("id",state.conversationId).eq("user_id",state.user.id);
+    if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió después de guardar el mensaje.");
+    const update=await client.from("conversations").update({
+      title,updated_at:new Date().toISOString()
+    }).eq("id",conversationId).eq("user_id",owner);
     if(update.error)throw new Error("El mensaje se guardó, pero no se pudo actualizar el chat: "+update.error.message);
+    if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió después de guardar el historial.");
     return data.id;
   }
 
-  async function linkMessageAttachments(items,messageId) {
+  async function linkMessageAttachments(items,messageId,owner,conversationId) {
     const ids=items.map(item=>item.recordId).filter(Boolean);
     if(!ids.length)return;
+    if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió antes de vincular los adjuntos.");
     const {error}=await state.supabase.from("user_files").update({message_id:messageId})
-      .in("id",ids).eq("user_id",state.user.id);
+      .in("id",ids).eq("user_id",owner);
     if(error)throw new Error("Los archivos se guardaron, pero no se pudieron vincular al mensaje: "+error.message);
+    if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió al vincular los adjuntos.");
   }
 
   function renderConversationList(rows,activeId) {
@@ -485,36 +511,49 @@
   }
 
   async function refreshConversationList(activeId) {
+    const requestId=++conversationListRequestId;
     const host=$("#conversation-list");if(!host)return;
     if(!state.supabase||!state.user){renderConversationList([],"");return;}
-    const {data,error}=await state.supabase.from("conversations")
-      .select("id,title,created_at,updated_at").eq("user_id",state.user.id)
+    const owner=state.user.id,client=state.supabase;
+    const {data,error}=await client.from("conversations")
+      .select("id,title,created_at,updated_at").eq("user_id",owner)
       .order("updated_at",{ascending:false}).limit(40);
+    if(requestId!==conversationListRequestId||state.user?.id!==owner)return;
     if(error){renderConversationList([],"");toast("No se pudo cargar el historial: "+error.message);return;}
     renderConversationList(data||[],activeId||state.conversationId);
   }
 
   async function openConversation(conversationId) {
     if(!state.supabase||!state.user)return;
-    const {data:conversation,error:conversationError}=await state.supabase.from("conversations")
-      .select("id,title,created_at,updated_at").eq("id",conversationId).eq("user_id",state.user.id).maybeSingle();
+    const requestId=++openConversationRequestId;
+    const owner=state.user.id,client=state.supabase;
+    const isCurrent=()=>requestId===openConversationRequestId&&state.user?.id===owner;
+    const {data:conversation,error:conversationError}=await client.from("conversations")
+      .select("id,title,created_at,updated_at").eq("id",conversationId).eq("user_id",owner).maybeSingle();
+    if(!isCurrent())return;
     if(conversationError||!conversation){toast("No se pudo abrir esa conversación.");return;}
     const [messageResult,fileResult]=await Promise.all([
-      state.supabase.from("messages").select("id,role,content,provider,model,created_at")
-        .eq("conversation_id",conversationId).eq("user_id",state.user.id).order("created_at",{ascending:true}),
-      state.supabase.from("user_files").select("id,message_id,storage_path,original_name,mime_type,size_bytes,extracted_text,created_at")
-        .eq("conversation_id",conversationId).eq("user_id",state.user.id).order("created_at",{ascending:true})
+      client.from("messages").select("id,role,content,provider,model,created_at")
+        .eq("conversation_id",conversationId).eq("user_id",owner).order("created_at",{ascending:true}),
+      client.from("user_files").select("id,message_id,storage_path,original_name,mime_type,size_bytes,extracted_text,created_at")
+        .eq("conversation_id",conversationId).eq("user_id",owner).order("created_at",{ascending:true})
     ]);
+    if(!isCurrent())return;
     if(messageResult.error){toast("No se pudo restaurar el chat: "+messageResult.error.message);return;}
     if(fileResult.error){toast("No se pudieron restaurar los adjuntos: "+fileResult.error.message);return;}
     const attachmentsByMessage=new Map(),allAttachments=[];
     for(const row of fileResult.data||[]){
-      const signed=await state.supabase.storage.from("user-files").createSignedUrl(row.storage_path,3600);
-      if(signed.error||!signed.data?.signedUrl)continue;
+      const [preview,download]=await Promise.all([
+        client.storage.from("user-files").createSignedUrl(row.storage_path,3600),
+        client.storage.from("user-files").createSignedUrl(row.storage_path,3600,{download:row.original_name})
+      ]);
+      if(!isCurrent())return;
+      if(preview.error||!preview.data?.signedUrl||download.error||!download.data?.signedUrl)continue;
       const item={
         id:row.id,recordId:row.id,name:row.original_name,size:Number(row.size_bytes||0),
         mimeType:row.mime_type||"application/octet-stream",kind:kindOf({name:row.original_name,type:row.mime_type||""}),
-        url:signed.data.signedUrl,path:row.storage_path,uploaded:true,text:row.extracted_text||""
+        url:preview.data.signedUrl,previewUrl:preview.data.signedUrl,downloadUrl:download.data.signedUrl,
+        path:row.storage_path,uploaded:true,text:row.extracted_text||""
       };
       allAttachments.push(item);
       const key=row.message_id||"";
@@ -564,10 +603,14 @@
     return selected.reverse();
   }
 
-  async function callGateway(messages,attachments,conversationId) {
+  async function callGateway(messages,attachments,conversationId,reasoningLevel,accessToken) {
     const requested=state.selectedModel==="auto"?"auto":(currentModel()?.apiModelId||"");
     if(!requested)throw new Error("No se encontró el identificador API del modelo seleccionado.");
-    const response=await state.supabase.functions.invoke("ai-gateway",{body:{model:requested,messages:messages.slice(-20),attachments:attachments,conversationId:conversationId}});
+    if(!accessToken)throw new Error("No se pudo fijar la sesión para esta solicitud.");
+    const response=await state.supabase.functions.invoke("ai-gateway",{
+      headers:{Authorization:"Bearer "+accessToken},
+      body:{model:requested,messages:messages.slice(-20),attachments:attachments,conversationId:conversationId,reasoningLevel:reasoningLevel||"medium"}
+    });
     if(response.error){
       let message="";
       try{if(response.error.context&&typeof response.error.context.json==="function"){const data=await response.error.context.json();message=data.message||data.error||"";}}catch{}
@@ -585,29 +628,60 @@
     if(!state.supabase){$("#top-auth-button")?.click();toast("No se pudo conectar con Supabase.");return;}
     if(!state.user){const session=await state.supabase.auth.getUser().catch(()=>null);state.user=session?.data?.user||null;}
     if(!state.user){$("#top-auth-button")?.click();toast("Inicia sesión para usar el chat y guardar adjuntos.");return;}
+    const owner=state.user.id;
+    const {data:sessionData,error:sessionError}=await state.supabase.auth.getSession();
+    const accessToken=sessionData?.session?.access_token||"";
+    if(sessionError||!accessToken||sessionData?.session?.user?.id!==owner||state.user?.id!==owner){
+      toast("La sesión cambió. Vuelve a iniciar sesión para enviar el mensaje.");return;
+    }
+    if(!state.conversationId)state.conversationId=id();
+    const conversationId=state.conversationId;
+    const isCurrent=()=>state.user?.id===owner&&state.conversationId===conversationId;
     const send=$("#composer-form button[type='submit']");if(send)send.disabled=true;
     const waiting=appendMessage("assistant","Preparando adjuntos y contexto…");
     try{
       expandChat(prompt||"Analizar archivos adjuntos");
-      if(!state.conversationId)state.conversationId=id();
       const userText=prompt||"Analiza los archivos adjuntos. Describe el contenido que puedas leer y cualquier límite de formato.";
-      await ensureConversation(userText);
+      await ensureConversation(userText,owner,conversationId);
+      if(!isCurrent())throw new Error("La sesión cambió al preparar la conversación.");
       const items=state.files.slice();
       const contextItems=selectContextAttachments(items);
-      const uploaded=await uploadAttachments(contextItems);
-      const messageId=await persistUserMessage(userText);
-      await linkMessageAttachments(items,messageId);
+      const uploaded=await uploadAttachments(contextItems,owner,conversationId);
+      // Keep every attachment as a real private file, even when only a subset fits the model context.
+      await uploadAttachments(items,owner,conversationId);
+      if(!isCurrent())throw new Error("La sesión cambió antes de guardar el mensaje.");
+      const messageId=await persistUserMessage(userText,owner,conversationId);
+      await linkMessageAttachments(items,messageId,owner,conversationId);
+      if(!isCurrent())throw new Error("La sesión cambió antes de mostrar el mensaje.");
       state.messages.push({role:"user",content:userText});
       appendMessage("user",userText,items);
       state.sentAttachments.push(...items);
       state.contextAttachments=contextItems;
       waiting.remove();input.value="";state.files=[];renderTray();
       const pending=appendMessage("assistant","Analizando archivos y eligiendo modelo compatible…");
-      const result=await callGateway(state.messages,uploaded,state.conversationId);
+      state.reasoningLevel=$("#reasoning-level")?.value||state.reasoningLevel||"medium";
+      const result=await callGateway(state.messages,uploaded,conversationId,state.reasoningLevel,accessToken);
+      if(!isCurrent())return;
       pending.remove();
       state.messages.push({role:"assistant",content:result.text});
       const used=modelForId(result.model)||currentModel()||{name:result.model||"Modelo",logoKey:result.provider==="Google AI Studio"?"gemini":""};
-      appendMessage("assistant",result.text,[],{provider:result.provider||used.provider||"IA",modelName:used.name,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      const reasoningLabel={low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"};
+      const appliedLabel={low:"Bajo",medium:"Medio",high:"Alto",minimal:"Mínimo"};
+      const reasoningMeta=result.reasoningApplied==="default"
+        ?"Razonamiento predeterminado (no compatible)"
+        :(reasoningLabel[result.reasoningRequested]||"Razonamiento")+" · aplicado "+(appliedLabel[result.reasoningApplied]||result.reasoningApplied||"según proveedor");
+      const generatedFiles=(Array.isArray(result.artifacts)?result.artifacts:[]).map(file=>({
+        id:file.id,recordId:file.id,name:file.name,size:Number(file.size||0),
+        mimeType:file.mimeType||"application/octet-stream",kind:file.kind||"code",
+        url:file.previewUrl||file.downloadUrl,previewUrl:file.previewUrl||file.downloadUrl,
+        downloadUrl:file.downloadUrl||file.previewUrl,path:file.path||"",uploaded:true,text:""
+      }));
+      appendMessage("assistant",result.text,generatedFiles,{provider:result.provider||used.provider||"IA",modelName:used.name+" · "+reasoningMeta,logoKey:used.logoKey,fallback:Boolean(result.fallback)});
+      if(generatedFiles.length){
+        state.sentAttachments.push(...generatedFiles);
+        state.contextAttachments=[...state.contextAttachments,...generatedFiles];
+      }
+      if(result.artifactError)toast("No todos los archivos pudieron guardarse: "+result.artifactError);
       if(result.fallback && used.key){state.selectedModel=used.key;const select=$("#model-select");if(select)select.value=used.key;}
       updateModelBadge(used,state.selectedModel==="auto");
       if(result.persisted===false)toast("La respuesta llegó, pero no se pudo guardar el mensaje del asistente. "+(result.persistError||"Revisa la configuración de Supabase."));
@@ -615,7 +689,9 @@
       if(result.fallback)toast("MindCore cambió a "+used.name+" y continuará desde el contexto actual.");
     }catch(error){
       waiting.remove();
-      if(state.conversationSaved)await refreshConversationList(state.conversationId).catch(()=>{});
+      if(!isCurrent())return;
+      if(state.conversationSaved)await refreshConversationList(conversationId).catch(()=>{});
+      if(!isCurrent())return;
       appendMessage("assistant","No se pudo completar la solicitud: "+(error.message||"error desconocido")+"\n\nEl mensaje enviado queda guardado en tu historial si alcanzó a registrarse. Los archivos ya subidos permanecen en tu almacenamiento privado.");
       toast(error.message||"No se pudo enviar la solicitud.");
     }finally{
@@ -635,6 +711,8 @@
       await refreshConversationList();
     }).catch(()=>{state.user=null;renderConversationList([],"");});
     state.supabase.auth.onAuthStateChange((_event,session)=>{
+      conversationListRequestId+=1;
+      openConversationRequestId+=1;
       const nextUser=session?.user||null;
       const previousId=state.user?.id||null;
       if(previousId&&previousId!==nextUser?.id)startNewChat();

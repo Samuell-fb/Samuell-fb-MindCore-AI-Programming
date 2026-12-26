@@ -1,44 +1,82 @@
 # Plan de pruebas MindCore
 
-## Validación estática realizada en la rama feature
-- JavaScript de `assets/js/app.js`: sintaxis validada con V8.
-- JavaScript de `assets/js/chat-experience.js`: sintaxis validada con V8.
-- JavaScript de `assets/js/models.js`: sintaxis validada con V8.
-- `assets/js/brand-logos.js`: sintaxis validada con V8.
-- Verificación de presencia de vistas Code Studio, AI Agents y 3D Studio.
-- Verificación de que el DeepSeek antiguo de OpenRouter ya no aparece en el gateway ni en el catálogo.
-- TypeScript de `ai-gateway`: revisión estática de cambios realizada; falta `deno check`/compilación de Edge Function en el entorno Supabase.
+## Validaciones automáticas
 
-## Pruebas pendientes
-### Frontend
-- Abrir Preview en Android y escritorio.
-- Navegar entre todas las vistas.
-- Editar HTML, actualizar iframe preview con scripts bloqueados y permitidos, descargar el archivo.
-- Pedir un plan de agente desde la vista Agents y comprobar que el chat se abre.
+El workflow `.github/workflows/quality.yml` valida:
+- Sintaxis de JavaScript con Node.js 22.
+- Pruebas estáticas de regresión en `tests/mindcore-static-guards.test.mjs`.
+- Tests Deno de helpers de artefactos.
+- Tipos de las cuatro Supabase Edge Functions.
 
-### Auth y RLS
-- Registrar, confirmar correo, iniciar sesión por número/correo, recuperar contraseña, cerrar sesión.
-- Verificar Turnstile en hostname `workers.dev`.
-- Con dos cuentas distintas comprobar que no se leen chats, archivos, Skills, memorias ni assets entre propietarios.
+El commit `e1eb41f` pasó GitHub Actions pull_request #180 (**SUCCESS**). Estas pruebas no sustituyen pruebas de navegador ni E2E.
 
-### Chat y adjuntos
-- Crear conversación, enviar mensaje, recargar y restaurar historial.
-- Subir PNG/PDF/ZIP/HTML, comprobar límites, preview, URL firmada y descarga.
-- Confirmar que un archivo desconocido se conserva sin afirmar que fue leído.
-- Crear un archivo real desde IA, descargarlo y comparar hash cuando el pipeline de salida exista.
+## Auth y CAPTCHA
 
-### Modelos
-- Probar cada proveedor configurado con una solicitud de prueba.
-- Probar errores 401, 402, 403, 429 y 5xx.
-- Confirmar fallback, modelo/proveedor real y costos.
-- Para Hugging Face, añadir `HF_TOKEN` y realizar una petición controlada a DeepInfra.
+- Registrar una cuenta nueva y confirmar correo.
+- Iniciar sesión por correo y por número de cuenta.
+- Probar contraseña incorrecta, recuperación y logout.
+- Completar Turnstile en el hostname oficial.
+- Verificar que mensajes de error no permitan enumerar usuarios.
+- Verificar la respuesta HTTP OPTIONS de `login-by-number` v10 desde navegador. El código CORS restringido ya está desplegado; la preflight aún no se declara aprobada.
 
-### 3D
-- Consultar `agents.md`, `gradio_api/info` y `config` para cada Space.
-- Cargar imagen de prueba, iniciar tarea, seguir estado y descargar GLB.
-- Abrir archivo en el visor y verificar en otra sesión.
+## Historial y memoria
 
-### Producción
-- No fusionar PR hasta revisar migraciones y pruebas.
-- Aplicar migraciones con respaldo.
-- Desplegar Edge Function, revisar logs y después fusionar/desplegar Worker.
+- Crear conversación, enviar mensajes, recargar y restaurar.
+- Abrir conversación antigua y continuar.
+- Crear, editar, pausar/reactivar y borrar recuerdos.
+- Comprobar que solo recuerdos activos del propietario entren al contexto.
+- Cerrar sesión y reingresar; confirmar que no se conserva contenido de la cuenta anterior.
+
+## Mis archivos
+
+Con cuenta A:
+- Subir PNG, PDF, MP4, MP3, TXT, HTML, ZIP y un archivo binario.
+- Comprobar propietario, bucket, ruta y metadata.
+- Previsualizar solo los formatos admitidos; HTML debe mostrarse como texto.
+- Descargar mediante URL firmada y comprobar su expiración.
+- Eliminar y comprobar que desaparecen metadata y objeto.
+- Confirmar que archivos internos de Code Studio no aparecen como elementos de la biblioteca.
+
+## Code Studio
+
+- Crear/importar archivos HTML, CSS y JS.
+- Guardar, recargar y comprobar restauración desde Supabase.
+- Borrar archivo remoto y confirmar que no reaparece desde caché local antiguo.
+- Verificar iframe sandbox/CSP y exportación ZIP.
+- Revisar el uso desde Android y escritorio.
+
+## Aislamiento A/B (obligatorio antes de fusionar)
+
+Con dos cuentas reales e independientes:
+- A crea chat, recuerdo, adjunto y archivo privado.
+- B inicia sesión y no debe ver los recursos de A.
+- Probar acceso a UUID de fila y ruta de Storage de A: B debe recibir denegación.
+- B no debe poder crear URLs firmadas de rutas de A.
+- Cambiar de cuenta sin recargar y comprobar limpieza de UI/Blob URLs.
+- Repetir logout/login y recarga.
+- Repetir en Code Studio.
+
+Esta matriz todavía no se ha ejecutado.
+
+## Modelos de IA
+
+- Probar cada proveedor con una solicitud mínima autenticada.
+- Probar respuestas 401, 402, 403, 429, 5xx, timeout y fallback.
+- Mostrar proveedor/modelo realmente utilizado.
+- Probar `openrouter/free` con `OPENROUTER_API_KEY`.
+- Probar DeepSeek/Kimi/GLM con `HF_TOKEN`; revisar crédito y autorización antes de habilitar inferencia con coste.
+- No declarar un modelo funcional solo por estar en el catálogo.
+
+## AI Agents y 3D Studio
+
+- AI Agents: probar plan, tarea persistente, eventos, aprobación, cancelación y artefactos cuando el orquestador esté implementado.
+- 3D: probar autenticación HF, esquema del Space, cola, resultado GLB/GLTF, guardado privado y visor cuando exista el flujo real.
+- Actualmente AI Agents es planificador y 3D Studio solo inspecciona esquemas; no marcar generación como terminada.
+
+## URL de prueba
+
+Las pruebas públicas del producto se realizan en la única URL oficial:
+
+**https://mincoreaistudio.samugithub.workers.dev/**
+
+No crear ni comunicar otra URL para mostrar cambios. La prueba visual de producción se realiza después de que los cambios estén integrados y desplegados en el Worker oficial.

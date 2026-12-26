@@ -1,77 +1,101 @@
 # MindCore AI Programming
 
-Plataforma web de programación asistida por IA, con chat multimodelo, Skills, gestión privada de archivos y módulos de creación. La memoria de largo plazo y varios módulos avanzados están en desarrollo por fases.
+Plataforma web responsive de IA para programar y crear, construida con HTML5, CSS3, JavaScript, Supabase y Cloudflare Workers.
 
-## Página publicada
+## Página oficial
 
 **https://mincoreaistudio.samugithub.workers.dev/**
 
-El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backend está basado en Supabase. No subas secretos ni credenciales al repositorio.
+Esta es la única URL pública oficial del producto. Los cambios de la rama de desarrollo no se consideran publicados hasta que se integren y se verifique el despliegue del mismo Worker.
 
-## Estado del proyecto
+## Arquitectura
 
-- Frontend responsive HTML5/CSS/JavaScript.
-- Supabase Auth con número de cuenta, PostgreSQL con RLS y Storage privado.
-- Edge Functions existentes: `ai-gateway`, `skills-catalog-sync` y `login-by-number`.
-- Catálogo de modelos Gemini, Groq y OpenRouter.
-- Integración Hugging Face para DeepSeek V4.1 Flash-1214 preparada en la rama `feature/chat-history-persistence`; requiere `HF_TOKEN` y prueba real antes de desplegar.
-- Skills integradas y biblioteca personal.
-- Catálogo de complementos separado de Skills y modelos.
-- Code Studio local con preview HTML aislado y descarga en la rama de desarrollo.
-- AI Agents con planificación desde el chat; la ejecución autónoma de herramientas sigue pendiente.
-- 3D Studio con referencias oficiales a Spaces; generación, cola de tareas y visor siguen pendientes.
+- **Frontend:** HTML5, CSS3 y JavaScript sin migrar a un framework.
+- **Backend:** Supabase Auth, PostgreSQL con RLS, Storage privado y Edge Functions.
+- **Hosting:** Cloudflare Worker `mincoreaistudio`.
+- **Repositorio:** [Samuell-fb/MindCore AI Programming](https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming).
+- **Producción:** rama `main`.
+- **Desarrollo:** rama `feature/mindcore-next-phase`, PR #2 abierto como borrador.
 
-**Importante:** la presencia de una vista no significa que el módulo esté integrado de extremo a extremo. Consulta `docs/PROJECT_AUDIT.md` y `docs/PROGRESS.md` para el estado real por fase.
+## Capacidades implementadas en la rama de desarrollo
 
-## Modelos y proveedores
+- **Cuentas:** registro con correo y contraseña, número de cuenta y login por número o correo; integración de Turnstile/CAPTCHA.
+- **Chat multimodelo:** adaptadores de Google AI Studio, Groq, OpenRouter y Hugging Face en el gateway.
+- **Memoria:** recuerdos manuales con crear, editar, pausar, reactivar, buscar y borrar.
+- **Historial:** conversaciones y mensajes persistentes en Supabase.
+- **Mis archivos:** biblioteca privada con carga, listado por propietario, vista previa de formatos compatibles, descarga firmada y eliminación.
+- **Code Studio:** editor multiparchivo HTML/CSS/JS, importación, guardado, sincronización privada, preview aislado, descarga individual y ZIP. No incluye terminal ni ejecución de código de servidor.
+- **Skills:** catálogo integrado y biblioteca personal. Una Skill es un paquete reutilizable de instrucciones y recursos para una tarea especializada.
+- **Complementos:** catálogo separado de modelos y Skills; una ficha no equivale a una integración OAuth/API activa.
+- **AI Agents:** planificador asistido desde el chat; todavía no es un orquestador autónomo.
+- **3D Studio:** inspección de esquemas de Hugging Face Spaces para TRELLIS.2 y Hunyuan3D 2.1; todavía no inicia generaciones.
 
-| Modelo | Proveedor | ID API |
+La presencia de una vista o de código no significa que una función haya pasado pruebas E2E. Los módulos privados siguen requiriendo comprobación de sesión y aislamiento con dos cuentas.
+
+## Modelos de IA
+
+| Modelo | Proveedor | Identificador | Estado en MindCore |
+|---|---|---|---|
+| Gemini 4 Hydrogen | Google AI Studio | `gemini-4-hydrogen` | Catálogo existente; disponibilidad del proveedor por comprobar |
+| Gemini 3.8 Flash | Google AI Studio | `gemini-3.8-flash` | Catálogo existente; disponibilidad del proveedor por comprobar |
+| Gemini 3.5 Flash-Lite | Google AI Studio | `gemini-3.5-flash-lite` | Catálogo existente; disponibilidad del proveedor por comprobar |
+| GPT OSS 20B / 120B | Groq | `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | Catálogo existente; cuota y credenciales requeridas |
+| Qwen 3.8 27B | Groq | `qwen/qwen3.8-27b` | Catálogo existente; cuota y credenciales requeridas |
+| GLM 5.3 | OpenRouter | `z-ai/glm-5.3:free` | Catálogo existente; sujeto a límites |
+| Nemotron 3 Ultra | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | Catálogo existente; sujeto a límites |
+| Nemotron 3.5 Super VL | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | Catálogo existente; sujeto a límites |
+| OpenRouter Free Router | OpenRouter | `openrouter/free` | Seleccionable; falta una llamada real de verificación desde MindCore |
+| DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | Configuración/prueba pendiente |
+| Kimi K3.1 Pro | Hugging Face / Together | `moonshotai/Kimi-K3.1-Pro:together` | Configuración/prueba pendiente |
+| GLM 5.3 Flash | Hugging Face / Fireworks | `zai-org/GLM-5.3-Flash:fireworks-ai` | Configuración/prueba pendiente |
+
+Los tres modelos de Hugging Face están incluidos en el catálogo y reconocidos por `ai-gateway` v16. Para usarlos se requiere `HF_TOKEN`, disponibilidad del proveedor y una prueba de inferencia. El gateway mantiene bloqueada la inferencia que pueda generar cargos mientras no se habilite expresamente `HF_INFERENCE_ALLOW_PAID=true`. No se anuncian como uso gratuito ilimitado.
+
+## Modelos de IA 3D
+
+| Space | Flujo documentado | Estado |
 |---|---|---|
-| Gemini 4 Hydrogen | Google AI Studio | `gemini-4-hydrogen` |
-| Gemini 3.8 Flash | Google AI Studio | `gemini-3.8-flash` |
-| Gemini 3.5 Flash-Lite | Google AI Studio | `gemini-3.5-flash-lite` |
-| GPT OSS 20B | Groq | `openai/gpt-oss-20b` |
-| Qwen 3.8 27B | Groq | `qwen/qwen3.8-27b` |
-| GPT OSS 120B | Groq | `openai/gpt-oss-120b` |
-| GLM 5.3 | OpenRouter | `z-ai/glm-5.3:free` |
-| Nemotron 3 Ultra | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` |
-| Nemotron 3.5 Super VL | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` |
-| DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` |
+| Microsoft TRELLIS.2 | Imagen a modelo 3D GLB | Inspección de API; generación pendiente |
+| Tencent Hunyuan3D 2.1 | Texto e imagen a 3D | Inspección de API; generación pendiente |
+| Stability AI Stable Fast 3D | Candidato de imagen a 3D | Deshabilitado hasta verificar su API |
 
-DeepSeek ya no está en la lista de OpenRouter de MindCore. La integración Hugging Face requiere `HF_TOKEN`, está en una rama de revisión y no se ha probado con una llamada real. Hugging Face Inference Providers no ofrece créditos mensuales incluidos a cuentas Free según la documentación de precios consultada; no se anuncia uso ilimitado gratuito.
+Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asociada. 3D Studio aún no tiene cola persistente, generación GLB/GLTF, almacenamiento de resultados ni visor final.
 
-Guías:
-- [Claves y proveedores](docs/API_KEYS.md)
-- [Catálogo de modelos](docs/MODEL_CATALOG.md)
-- [Fuentes de investigación](docs/RESEARCH_SOURCES.md)
+## Estado de infraestructura verificado
 
-## Publicación
+- Supabase `ai-gateway`: versión **15**, activa, JWT requerido.
+- Supabase `login-by-number`: versión **10**, activa; el código desplegado tiene CORS con orígenes permitidos y sin comodín.
+- Supabase `three-d-gateway`: versión **1**, activa; inspección de esquemas, no generación.
+- Supabase `skills-catalog-sync`: versión **8**, activa.
+- GitHub Actions del commit `e1eb41f`: workflow pull_request **#180 SUCCESS**.
+- Cloudflare Worker oficial: el último deployment consultado seguía siendo el de **23 de diciembre de 2026**; el frontend de la rama no se ha integrado a producción.
 
-- Rama de producción: `main`.
-- Cloudflare Workers Builds publica commits de `main` conservando la URL oficial.
-- Configuración de Static Assets y Preview: `wrangler.jsonc`.
-- Exclusiones de assets públicos: `.assetsignore`.
+La preflight HTTP de CORS, los flujos autenticados desde navegador y el aislamiento entre dos cuentas reales aún necesitan pruebas manuales.
 
-La guía antigua de Netlify se conserva solo como documento histórico: [publicación manual antigua](docs/MANUAL_NETLIFY_RELEASE.md).
+## Publicación y seguridad
 
-## Skills y complementos
-
-- Skills: consulta [skills/README.md](skills/README.md). Las Skills integradas usan `SKILL.md`.
-- Complementos: consulta [plugins/README.md](plugins/README.md). Una ficha de catálogo no representa por sí sola una conexión OAuth/API real.
-
-## Seguridad
-
-- Claves de proveedores solo en Supabase Edge Function Secrets.
-- Bucket `user-files` privado y protegido por RLS/Storage policies.
-- El código de archivos adjuntos se debe tratar como contenido no confiable.
-- No ejecutar archivos importados como programas.
-- Revisa [docs/PROJECT_AUDIT.md](docs/PROJECT_AUDIT.md) para advertencias de seguridad aún abiertas.
+- No publiques secretos en GitHub ni en el frontend.
+- `HF_TOKEN`, `GEMINI_API_KEY`, `GROQ_API_KEY` y `OPENROUTER_API_KEY` son secretos de servidor.
+- El bucket `user-files` es privado y limita cada objeto a 20 MiB.
+- RLS debe verificarse con dos cuentas reales antes de integrar el PR.
+- El repositorio permanece **público** por decisión del propietario; no hay ningún cambio de visibilidad pendiente.
+- No se fusionará el PR ni se actualizará el Worker oficial hasta completar las pruebas de aceptación y revisar la compatibilidad del backend.
 
 ## Documentación
 
-- [Auditoría del proyecto](docs/PROJECT_AUDIT.md)
-- [Arquitectura](docs/ARCHITECTURE.md)
-- [Progreso](docs/PROGRESS.md)
-- [Persistencia de chat](docs/CHAT_PERSISTENCE.md)
-- [3D Studio](docs/3D_STUDIO.md)
-- [API keys](docs/API_KEYS.md)
+- Auditoría: `docs/PROJECT_AUDIT.md`
+- Progreso: `docs/PROGRESS.md`
+- Arquitectura: `docs/ARCHITECTURE.md`
+- Despliegue: `docs/DEPLOYMENT.md`
+- Modelos: `docs/MODELS_AND_PROVIDERS.md`
+- Claves: `docs/API_KEYS.md`
+- Archivos: `docs/FILE_PIPELINE.md`
+- 3D Studio: `docs/3D_STUDIO.md`
+- Pruebas: `docs/TEST_PLAN.md`
+- Skills: `skills/README.md`
+- Complementos: `plugins/README.md`
+
+
+## Diseño de interfaz
+
+La portada, el dashboard, el chat y Code Studio siguen una identidad visual futurista basada en las referencias del proyecto: núcleo neural violeta/cian, superficies oscuras, navegación móvil y panel de asistencia contextual. Las capacidades aún no terminadas aparecen marcadas como parciales o en desarrollo.
