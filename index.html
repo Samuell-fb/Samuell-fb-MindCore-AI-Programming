@@ -23,20 +23,21 @@
       </a>
       <div class="workspace-label">WORKSPACE</div>
       <nav class="main-nav" aria-label="Navegación principal">
-        <button class="nav-link active" type="button" data-view="workspace"><span class="nav-icon">⌘</span><span>Espacio de trabajo</span><kbd>1</kbd></button>
-        <button class="nav-link" type="button" data-view="skills"><span class="nav-icon">✳</span><span>Skills de IA</span><span class="nav-count">04</span></button>
-        <button class="nav-link" type="button" data-view="plugins"><span class="nav-icon">⌘</span><span>Complementos</span></button>
+        <div class="workspace-label nav-section-label">WORKSPACE</div>
+        <button class="nav-link active" type="button" data-view="workspace"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
+        <button class="nav-link" type="button" data-view="chat"><span class="nav-icon">✧</span><span>Chat</span></button>
+        <button class="nav-link" type="button" data-view="code-studio"><span class="nav-icon">⌘</span><span>Code Studio</span></button>
+        <button class="nav-link" type="button" data-view="ai-agents"><span class="nav-icon">◈</span><span>AI Agents</span></button>
+        <div class="workspace-label nav-section-label">CAPACIDADES</div>
+        <button class="nav-link" type="button" data-view="skills"><span class="nav-icon">✳</span><span>Skills Marketplace</span><span class="nav-count">04</span></button>
+        <button class="nav-link" type="button" data-view="3d-studio"><span class="nav-icon">◇</span><span>3D Studio</span></button>
+        <button class="nav-link" type="button" data-view="models"><span class="nav-icon">◎</span><span>Modelos de IA</span></button>
+        <div class="workspace-label nav-section-label">BIBLIOTECA</div>
         <button class="nav-link" type="button" data-view="files"><span class="nav-icon">▤</span><span>Mis archivos</span></button>
         <button class="nav-link" type="button" data-view="memory"><span class="nav-icon">◉</span><span>Memoria</span></button>
-        <button class="nav-link" type="button" data-view="models"><span class="nav-icon">◇</span><span>Modelos de IA</span></button>
-        <div class="workspace-label nav-section-label">CREACIÓN</div>
-        <button class="nav-link" type="button" data-view="code-studio"><span class="nav-icon">⌘</span><span>Code Studio</span></button>
-        <button class="nav-link" type="button" data-view="ai-agents"><span class="nav-icon">✧</span><span>AI Agents</span></button>
-        <button class="nav-link" type="button" data-view="3d-studio"><span class="nav-icon">◈</span><span>3D Studio</span></button>
+        <button class="nav-link" type="button" data-view="plugins"><span class="nav-icon">⌘</span><span>Complementos</span></button>
       </nav>
       <div class="sidebar-divider"></div>
-      <div class="workspace-label">PROYECTO</div>
-      <button class="project-link" type="button" data-view="workspace"><span class="project-dot"></span><span><strong>Mi primer proyecto</strong><small>Espacio personal</small></span><span class="project-menu">···</span></button>
       <div class="workspace-label conversations-label">CONVERSACIONES</div>
       <div class="conversation-list" id="conversation-list" aria-label="Chats guardados">
         <p class="conversation-list-empty">Inicia sesión para ver tus chats guardados.</p>
@@ -71,11 +72,15 @@
         <section class="view-panel active" data-view-panel="workspace">
           <div class="welcome-banner">
             <div class="welcome-copy">
-              <div class="eyebrow"><span class="eyebrow-line"></span> TU ENTORNO DE PROGRAMACIÓN CON IA</div>
-              <h1>Las ideas toman forma<br><span>cuando empiezas a crear.</span></h1>
-              <p>Un espacio para programar, aprender y construir proyectos con distintos modelos de inteligencia artificial.</p>
+              <div class="eyebrow"><span class="eyebrow-line"></span> MINDCORE AI PROGRAMMING · TU ESTUDIO DIGITAL</div>
+              <h1>Programa con inteligencia.<br><span>Construye el futuro.</span></h1>
+              <p>Un entorno para programar, aprender y crear con modelos de IA, archivos privados y herramientas especializadas.</p>
               <div class="welcome-tags"><span>✦ Multi-modelo</span><span>⌘ Skills especializadas</span><span>◉ Memoria personal</span></div>
             </div>
+              <div class="dashboard-hero-actions">
+                <button class="primary-button" type="button" data-view="code-studio">Abrir Code Studio <span aria-hidden="true">↗</span></button>
+                <button class="secondary-button" type="button" data-view="chat">Probar MindCore AI</button>
+              </div>
             <div class="core-visual" aria-hidden="true">
               <div class="core-orbit orbit-a"></div><div class="core-orbit orbit-b"></div><div class="core-orbit orbit-c"></div>
               <div class="core-glow"></div>
@@ -106,18 +111,88 @@
               <div class="visual-node node-one"></div><div class="visual-node node-two"></div><div class="visual-node node-three"></div>
             </div>
           </div>
-
-          <div class="dashboard-stats">
-            <article class="stat-card"><span class="stat-icon cyan">◇</span><div><small>ARQUITECTURA</small><strong>Multi-IA</strong><span>Un solo espacio de trabajo</span></div></article>
-            <article class="stat-card"><span class="stat-icon purple">✳</span><div><small>SKILLS BASE</small><strong>04</strong><span>Especializadas en programación</span></div></article>
-            <article class="stat-card"><span class="stat-icon green">◉</span><div><small>BACKEND</small><strong>Supabase</strong><span>Autenticación y datos privados</span></div></article>
+          <div class="dashboard-facts" aria-label="Componentes de MindCore">
+            <article class="dashboard-fact"><span class="dashboard-fact-icon violet">⌘</span><div><strong>Code Studio</strong><small>Editor multiparchivo y preview aislado</small></div><button type="button" data-view="code-studio" aria-label="Abrir Code Studio">↗</button></article>
+            <article class="dashboard-fact"><span class="dashboard-fact-icon cyan">◇</span><div><strong>IA multimodelo</strong><small>Varios proveedores desde un gateway</small></div><button type="button" data-view="models" aria-label="Ver modelos de IA">↗</button></article>
+            <article class="dashboard-fact"><span class="dashboard-fact-icon green">▤</span><div><strong>Archivos privados</strong><small>Biblioteca conectada a Supabase Storage</small></div><button type="button" data-view="files" aria-label="Abrir mis archivos">↗</button></article>
           </div>
 
-          <div class="workspace-heading">
-            <div><span class="section-kicker">TU ESTUDIO DIGITAL</span><h2>Espacio de trabajo</h2></div>
-            <div class="workspace-heading-right"><span class="preview-badge">MÓDULOS POR FASES</span><span class="date-label">MINDCORE WORKSPACE</span></div>
+          <div class="dashboard-section-heading">
+            <div><span class="section-kicker">WORKSPACE / OVERVIEW</span><h2>Tu centro de creación</h2><p>Accede a tus herramientas y continúa donde estabas.</p></div>
+            <span class="dashboard-live-note"><i></i> Estado del servicio en la barra superior</span>
           </div>
 
+          <div class="dashboard-main-grid">
+            <section class="glass-card dashboard-code-card">
+              <div class="dashboard-card-heading">
+                <div><span class="section-kicker">ENTORNO DE DESARROLLO</span><h3>Code Studio</h3><p>Editor HTML, CSS y JavaScript con almacenamiento privado.</p></div>
+                <span class="dashboard-card-icon violet">⌘</span>
+              </div>
+              <div class="dashboard-code-window" aria-label="Vista ilustrativa del entorno de código; abre Code Studio para editar tus archivos reales">
+                <div class="dashboard-code-top"><span class="window-dots"><i></i><i></i><i></i></span><span>index.html</span><small>HTML5</small></div>
+                <pre><code><span class="code-muted">01</span> <span class="code-tag">&lt;main</span> <span class="code-attr">class</span>=<span class="code-string">"mindcore-app"</span><span class="code-tag">&gt;</span>
+<span class="code-muted">02</span>   <span class="code-tag">&lt;h1&gt;</span><span class="code-text">Construye una idea</span><span class="code-tag">&lt;/h1&gt;</span>
+<span class="code-muted">03</span>   <span class="code-tag">&lt;p&gt;</span><span class="code-text">Diseña, prueba y aprende.</span><span class="code-tag">&lt;/p&gt;</span>
+<span class="code-muted">04</span>   <span class="code-tag">&lt;button</span> <span class="code-attr">type</span>=<span class="code-string">"button"</span><span class="code-tag">&gt;</span>
+<span class="code-muted">05</span>     <span class="code-function">Empezar a crear</span>
+<span class="code-muted">06</span>   <span class="code-tag">&lt;/button&gt;</span>
+<span class="code-muted">07</span> <span class="code-tag">&lt;/main&gt;</span></code></pre>
+                <div class="dashboard-code-status"><span><i></i> Preview aislado disponible</span><small>Fragmento ilustrativo</small></div>
+              </div>
+              <div class="dashboard-card-footer"><span>Abre el editor para trabajar con tus archivos guardados.</span><button class="primary-button" type="button" data-view="code-studio">Entrar al editor ↗</button></div>
+            </section>
+
+            <aside class="dashboard-side-stack">
+              <section class="glass-card dashboard-agent-card">
+                <div class="dashboard-card-heading">
+                  <div><span class="section-kicker">MINDCORE TASK MANAGER</span><h3>AI Agents</h3></div>
+                  <span class="dashboard-card-icon cyan">✧</span>
+                </div>
+                <p>Convierte un objetivo en subtareas y criterios de aceptación con planificación asistida por IA.</p>
+                <div class="dashboard-status-line"><span class="status-chip status-assisted">Planificación asistida</span><span class="status-muted">Orquestación en desarrollo</span></div>
+                <button class="secondary-button" type="button" data-view="ai-agents">Abrir AI Agents ↗</button>
+              </section>
+
+              <section class="glass-card dashboard-3d-card">
+                <div class="dashboard-card-heading">
+                  <div><span class="section-kicker">CREACIÓN 3D</span><h3>3D Studio</h3></div>
+                  <span class="dashboard-card-icon violet">◈</span>
+                </div>
+                <p>Consulta los esquemas de TRELLIS.2 y Hunyuan3D. La generación de modelos sigue en integración.</p>
+                <button class="text-action" type="button" data-view="3d-studio">Explorar 3D Studio ↗</button>
+              </section>
+            </aside>
+          </div>
+
+          <section class="dashboard-skills-section">
+            <div class="dashboard-section-heading compact">
+              <div><span class="section-kicker">SKILLS MARKETPLACE</span><h2>Herramientas especializadas</h2><p>Instrucciones reutilizables para tareas concretas de programación.</p></div>
+              <button class="text-action" type="button" data-view="skills">Ver Marketplace ↗</button>
+            </div>
+            <div class="dashboard-skill-grid">
+              <article class="dashboard-skill-card"><span class="dashboard-skill-icon cyan">⌘</span><div><strong>Frontend Builder</strong><small>HTML · CSS · JavaScript</small></div><span class="dashboard-skill-origin">Integrada</span></article>
+              <article class="dashboard-skill-card"><span class="dashboard-skill-icon violet">⌕</span><div><strong>Code Reviewer</strong><small>Calidad y revisión de código</small></div><span class="dashboard-skill-origin">Integrada</span></article>
+              <article class="dashboard-skill-card"><span class="dashboard-skill-icon green">◇</span><div><strong>Database Planner</strong><small>SQL y arquitectura de datos</small></div><span class="dashboard-skill-origin">Integrada</span></article>
+              <article class="dashboard-skill-card"><span class="dashboard-skill-icon orange">✳</span><div><strong>Programming Tutor</strong><small>Aprendizaje paso a paso</small></div><span class="dashboard-skill-origin">Integrada</span></article>
+            </div>
+          </section>
+
+          <div class="dashboard-bottom-grid">
+            <section class="glass-card dashboard-chat-launch">
+              <div><span class="section-kicker">ASISTENTE MULTIMODELO</span><h3>¿Qué quieres construir hoy?</h3><p>Inicia una conversación, adjunta archivos compatibles y elige el modelo adecuado para tu tarea.</p></div>
+              <button class="primary-button" type="button" data-view="chat">Abrir chat de IA ↗</button>
+            </section>
+            <section class="glass-card dashboard-storage-launch">
+              <span class="dashboard-card-icon cyan">▤</span><div><span class="section-kicker">TU BIBLIOTECA</span><h3>Mis archivos</h3><p>Consulta y administra los archivos guardados en tu espacio privado.</p></div><button class="secondary-button" type="button" data-view="files">Ver archivos ↗</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="view-panel chat-page" data-view-panel="chat" hidden>
+          <div class="page-title-row chat-page-heading">
+            <div><span class="section-kicker">MINDCORE / CONVERSACIONES</span><h1>Chat de programación</h1><p>Consulta modelos, comparte archivos y continúa tus conversaciones guardadas.</p></div>
+            <button class="secondary-button" type="button" id="chat-page-new-button">＋ Nueva conversación</button>
+          </div>
           <div class="workspace-grid">
             <section class="chat-panel glass-card" id="chat-panel">
               <div class="chat-session-bar" id="chat-session-bar" hidden><button class="chat-back-button" type="button" id="chat-back-button" aria-label="Volver al espacio de trabajo">←</button><span class="chat-brand-avatar" aria-hidden="true">✦</span><div class="chat-session-copy"><small>MINDCORE · CONVERSACIÓN</small><strong id="chat-session-title"><span id="chat-session-title-text">Nueva conversación</span><span id="chat-title-cursor" aria-hidden="true"></span></strong><span id="chat-session-subtitle">Asistente de programación · conectado</span></div><span class="chat-session-state"><i></i><span>IA ACTIVA</span></span><button class="chat-new-button" type="button" id="chat-new-button" aria-label="Nueva conversación" title="Nueva conversación">＋</button></div>
@@ -165,16 +240,6 @@
               </section>
             </aside>
           </div>
-          <section class="module-showcase">
-            <div class="module-heading"><div><span class="section-kicker">MINDCORE TOOLKIT</span><h2>Módulos para construir mejor.</h2><p>Herramientas independientes que se irán activando por fases.</p></div><span class="preview-badge">EN DESARROLLO</span></div>
-            <div class="module-grid">
-              <article class="module-card"><span class="module-icon cyan">⌘</span><div><h3>Code Assistant</h3><p>Generación y explicación de código con distintos modelos.</p></div><span class="module-arrow">↗</span></article>
-              <article class="module-card"><span class="module-icon purple">⌕</span><div><h3>Smart Debugger</h3><p>Diagnóstico de errores y propuestas de corrección.</p></div><span class="module-arrow">↗</span></article>
-              <article class="module-card"><span class="module-icon green">◈</span><div><h3>Code Analyzer</h3><p>Revisión de estructura, legibilidad y seguridad.</p></div><span class="module-arrow">↗</span></article>
-              <article class="module-card"><span class="module-icon orange">✧</span><div><h3>Programming Tutor</h3><p>Aprendizaje por pasos con ejemplos comprensibles.</p></div><span class="module-arrow">↗</span></article>
-            </div>
-            <div class="personal-tool-actions"><div><strong>Amplía tu entorno.</strong><span>Crea Skills con tus instrucciones y registra tus propios complementos.</span></div><button class="secondary-button" type="button" data-view="skills">＋ Mis Skills</button><button class="secondary-button" type="button" data-view="plugins">＋ Complementos</button></div>
-          </section>
         </section>
 
         <section class="view-panel" data-view-panel="skills" hidden>
@@ -371,12 +436,12 @@
           <div class="info-strip"><span class="info-symbol">i</span><div><strong>La cuota de GPU depende del token utilizado.</strong><p>Hugging Face ZeroGPU aplica límites diarios por cuenta. No se anuncia una generación gratuita ilimitada ni se comparte un token de propietario sin límites por usuario.</p></div></div>
         </section>
       </div>
-      <footer class="app-footer"><span>© 2026 MindCore AI Programming</span><span><i class="footer-pulse"></i> CONSTRUYENDO EL FUTURO DEL CÓDIGO</span></footer>
+      <footer class="app-footer"><span>© 2026 MindCore AI Programming</span><span><i class="footer-pulse"></i> HTML5 · SUPABASE · CLOUDFLARE</span></footer>
     </main>
     <nav class="mobile-tabbar" aria-label="Navegación móvil">
       <button type="button" class="mobile-tab active" data-view="workspace" aria-label="Inicio"><span>⌂</span><small>Inicio</small></button>
+      <button type="button" class="mobile-tab" data-view="chat" aria-label="Chat"><span>✧</span><small>Chat</small></button>
       <button type="button" class="mobile-tab" data-view="code-studio" aria-label="Código"><span>⌘</span><small>Código</small></button>
-      <button type="button" class="mobile-tab" data-view="ai-agents" aria-label="Agentes"><span>✧</span><small>Agentes</small></button>
       <button type="button" class="mobile-tab" data-view="files" aria-label="Archivos"><span>▤</span><small>Archivos</small></button>
       <button type="button" class="mobile-tab" id="mobile-account-tab" aria-label="Perfil"><span>♙</span><small>Perfil</small></button>
     </nav>
