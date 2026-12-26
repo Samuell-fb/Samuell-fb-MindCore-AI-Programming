@@ -37,6 +37,7 @@
   let dirty = false;
   let saving = false;
   let loading = false;
+  let loadRequestId = 0;
   let previewScripts = false;
   let authSubscription = null;
 
@@ -249,48 +250,58 @@
     }
   }
   async function loadProject() {
-    if (loading) return;
-    const owner = user?.id || null;
-    ownerKey = owner || "guest";
-    files = readLocal(ownerKey);
-    const localState = (() => {
-      try { return JSON.parse(localStorage.getItem(storageKey()) || "null"); } catch { return null; }
+    const requestId=++loadRequestId;
+    const owner=user?.id||null;
+    const activeClient=client;
+    const isCurrent=()=>requestId===loadRequestId&&(user?.id||null)===owner;
+    ownerKey=owner||"guest";
+    files=readLocal(ownerKey);
+    const localState=(()=>{
+      try{return JSON.parse(localStorage.getItem(storageKey())||"null");}catch{return null;}
     })();
-    active = localState?.active && Object.prototype.hasOwnProperty.call(files,localState.active) ? localState.active : "index.html";
-    dirty = false;
-    if (owner && client) {
-      loading = true; status("Sincronizando desde Supabase…","loading");
-      try {
-        const prefix = owner + "/code-studio/";
-        const result = await client.from("user_files").select("storage_path,original_name,size_bytes")
-          .eq("user_id",owner).eq("bucket_id","user-files").like("storage_path",prefix + "%")
+    active=localState?.active&&Object.prototype.hasOwnProperty.call(files,localState.active)?localState.active:"index.html";
+    dirty=false;
+    if(owner&&activeClient){
+      loading=true;status("Sincronizando desde Supabase…","loading");
+      try{
+        const prefix=owner+"/code-studio/";
+        const result=await activeClient.from("user_files").select("storage_path,original_name,size_bytes")
+          .eq("user_id",owner).eq("bucket_id","user-files").like("storage_path",prefix+"%")
           .order("created_at",{ascending:false}).limit(50);
-        if (result.error) throw result.error;
-        const cloudFiles = {};
-        for (const row of result.data || []) {
-          if (user?.id !== owner) return;
-          if (!String(row.storage_path || "").startsWith(prefix)) continue;
-          const name = safeName(row.original_name);
-          if (!name || Number(row.size_bytes || 0) > STUDIO_MAX_FILE_BYTES) continue;
-          const downloaded = await client.storage.from("user-files").download(row.storage_path);
-          if (downloaded.error || !downloaded.data) continue;
-          if (user?.id !== owner) return;
-          cloudFiles[name] = await downloaded.data.text();
+        if(!isCurrent())return;
+        if(result.error)throw result.error;
+        const cloudFiles={},unavailable=[];
+        for(const row of result.data||[]){
+          if(!isCurrent())return;
+          if(!String(row.storage_path||"").startsWith(prefix))continue;
+          const name=safeName(row.original_name);
+          if(!name||Number(row.size_bytes||0)>STUDIO_MAX_FILE_BYTES)continue;
+          const downloaded=await activeClient.storage.from("user-files").download(row.storage_path);
+          if(!isCurrent())return;
+          if(downloaded.error||!downloaded.data){unavailable.push(name);continue;}
+          cloudFiles[name]=await downloaded.data.text();
+          if(!isCurrent())return;
         }
-        if (user?.id !== owner) return;
-        // Once remote files exist, Supabase is authoritative. Do not merge stale
-        // local files that may have been deleted from another device/session.
-        if (Object.keys(cloudFiles).length) files = cloudFiles;
-        status("Proyecto sincronizado","saved"); persistLocal();
-      } catch (error) {
+        // A successful remote listing is authoritative, including an empty
+        // listing. This prevents deleted cloud files from reappearing from localStorage.
+        files=Object.keys(cloudFiles).length?cloudFiles:{...DEFAULTS};
+        status(unavailable.length?"Proyecto parcialmente sincronizado · "+unavailable.length+" archivo(s) no disponible(s)":"Proyecto sincronizado","saved");
+        persistLocal();
+        if(unavailable.length)toast("Algunos archivos remotos no se pudieron descargar. No se restauraron copias locales antiguas.");
+      }catch(error){
+        if(!isCurrent())return;
         status("Borrador local · Falló la sincronización","error");
-        toast("No se pudo recuperar Code Studio: " + (error.message || "error desconocido"));
-      } finally { loading = false; }
-    } else {
+        toast("No se pudo recuperar Code Studio: "+(error.message||"error desconocido"));
+      }finally{
+        if(requestId===loadRequestId)loading=false;
+      }
+    }else{
+      loading=false;
       status("Borrador local · Sin sesión","local");
     }
-    if (!Object.prototype.hasOwnProperty.call(files,active)) active = Object.keys(files)[0] || "index.html";
-    renderFileList(); updatePreview();
+    if(!isCurrent())return;
+    if(!Object.prototype.hasOwnProperty.call(files,active))active=Object.keys(files)[0]||"index.html";
+    renderFileList();updatePreview();
   }
   async function deleteFile(name) {
     if (!Object.prototype.hasOwnProperty.call(files,name)) return;
