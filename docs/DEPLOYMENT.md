@@ -49,3 +49,14 @@ El workflow de calidad ahora comprueba la sintaxis JavaScript, regresiones está
 ## Build Preview más reciente · 26 de diciembre de 2026
 
 El commit `9dd5fe90e336f2f5fa292d68f8ef8e238448e571` generó Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac`, con resultado SUCCESS. Preview estable: `https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev`. URL única de esa compilación: `https://35d4434f-mincoreaistudio.samugithub.workers.dev`. El Worker de producción sigue vinculado a `main` y no ha sido actualizado. El cambio de CORS de login-by-number permanece en la rama y requiere despliegue/verificación posterior.
+
+
+## URL oficial frente a Preview · 26 de diciembre de 2026
+
+**Producción (URL oficial que se conserva):** https://mincoreaistudio.samugithub.workers.dev/
+
+**Preview de la rama de desarrollo:** https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev
+
+El Preview build `b226eaa6-39b3-462b-94db-0d64bde9ace2` terminó SUCCESS para `50ad40f2dc5d64c7d7c159c783072d7141c00041`. El Worker oficial sigue con el despliegue creado el 23 de diciembre de 2026 porque el PR #2 aún no se ha integrado en `main`.
+
+Supabase `login-by-number` se actualizó a la versión 10 con CORS restringido. La prueba de red OPTIONS no se pudo realizar desde el entorno de trabajo debido a resolución DNS; verificar desde un navegador servido por la URL oficial antes de cerrar QA de autenticación.
