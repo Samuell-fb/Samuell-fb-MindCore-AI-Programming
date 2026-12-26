@@ -15,7 +15,90 @@
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
-  <div class="app-shell">
+  <section class="public-landing" id="public-landing" aria-labelledby="landing-title">
+    <header class="landing-header">
+      <a class="landing-brand" href="#landing-top" aria-label="MindCore AI Programming, inicio">
+        <span class="landing-brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>MindCore</strong><small>AI PROGRAMMING</small></span>
+      </a>
+      <nav class="landing-nav" aria-label="Navegación pública">
+        <a href="#landing-platform">Plataforma</a>
+        <a href="#landing-capabilities">Capacidades</a>
+        <a href="#landing-skills">Skills</a>
+        <a href="https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming#readme" target="_blank" rel="noopener noreferrer">Documentación ↗</a>
+      </nav>
+      <div class="landing-header-actions">
+        <button type="button" class="landing-signin" id="landing-signin">Iniciar sesión</button>
+        <button type="button" class="landing-get-started" id="landing-start">Crear cuenta <span aria-hidden="true">→</span></button>
+      </div>
+    </header>
+
+    <main id="landing-top">
+      <section class="landing-hero" id="landing-platform">
+        <div class="landing-hero-copy">
+          <span class="landing-eyebrow"><i></i> MINDCORE 2.0 · TU ESTUDIO DIGITAL</span>
+          <h1 id="landing-title">Programa con inteligencia.<br><span>Construye el futuro.</span></h1>
+          <p>Un espacio para crear software con IA multimodelo, editar proyectos, organizar archivos y aprender con Skills especializadas.</p>
+          <div class="landing-hero-actions">
+            <button class="landing-cta-primary" type="button" id="landing-start-hero"><span aria-hidden="true">⌘</span> Empezar a crear <b aria-hidden="true">→</b></button>
+            <a class="landing-cta-secondary" href="#landing-capabilities"><span aria-hidden="true">⌄</span> Explorar la plataforma</a>
+          </div>
+          <div class="landing-trust-row">
+            <span class="landing-trust-icon">HTML5</span><span class="landing-trust-icon">CSS3</span><span class="landing-trust-icon">JavaScript</span><i></i><span>Supabase + Cloudflare</span>
+          </div>
+        </div>
+        <div class="landing-visual" aria-label="Ilustración del núcleo neural de MindCore">
+          <div class="landing-visual-grid"></div>
+          <div class="landing-orbit landing-orbit-a"></div>
+          <div class="landing-orbit landing-orbit-b"></div>
+          <div class="landing-orbit landing-orbit-c"></div>
+          <div class="landing-neural-glow"></div>
+          <svg class="landing-brain" viewBox="0 0 560 390" role="img" aria-label="Cerebro neural luminoso">
+            <defs>
+              <linearGradient id="landingBrainStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a56bff"/><stop offset=".48" stop-color="#6e70ff"/><stop offset="1" stop-color="#39e7ff"/></linearGradient>
+              <radialGradient id="landingBrainFill"><stop offset="0" stop-color="#8b55ff" stop-opacity=".29"/><stop offset="1" stop-color="#08101f" stop-opacity=".03"/></radialGradient>
+              <filter id="landingBrainGlow"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+            </defs>
+            <ellipse cx="280" cy="192" rx="226" ry="139" fill="none" stroke="url(#landingBrainStroke)" stroke-opacity=".45" stroke-width="1.2" stroke-dasharray="4 9"/>
+            <path d="M279 80c-18-31-63-35-88-13-25-6-53 11-56 39-25 11-34 38-24 62-18 22-9 53 12 65-1 29 23 49 50 45 16 25 52 31 77 11 16 5 32-1 42-15V90c-4-4-8-7-13-10Z" fill="url(#landingBrainFill)" stroke="url(#landingBrainStroke)" stroke-width="3" filter="url(#landingBrainGlow)"/>
+            <path d="M281 80c18-31 63-35 88-13 25-6 53 11 56 39 25 11 34 38 24 62 18 22 9 53-12 65 1 29-23 49-50 45-16 25-52 31-77 11-16 5-32-1-42-15V90c4-4 8-7 13-10Z" fill="url(#landingBrainFill)" stroke="url(#landingBrainStroke)" stroke-width="3" filter="url(#landingBrainGlow)"/>
+            <g fill="none" stroke="url(#landingBrainStroke)" stroke-width="2" stroke-linecap="round">
+              <path d="M151 136h38l20 18h29M132 190h43l25-20h33M165 239h34l20-18h29M409 132h-38l-20 18h-29M428 190h-43l-25-20h-33M395 239h-34l-20-18h-29"/>
+              <path d="M196 98l19 23v20M170 177l22 14v29M211 255l18-17v-22M364 98l-19 23v20M390 177l-22 14v29M349 255l-18-17v-22"/>
+              <path d="M257 108v45l-18 19v37M303 108v45l18 19v37M255 245v-29l-18-19M305 245v-29l18-19"/>
+            </g>
+            <g fill="#83eaff" filter="url(#landingBrainGlow)"><circle cx="151" cy="136" r="4"/><circle cx="132" cy="190" r="4"/><circle cx="165" cy="239" r="4"/><circle cx="409" cy="132" r="4"/><circle cx="428" cy="190" r="4"/><circle cx="395" cy="239" r="4"/><circle cx="257" cy="108" r="3.5"/><circle cx="303" cy="108" r="3.5"/><circle cx="280" cy="191" r="5"/></g>
+          </svg>
+          <div class="landing-float-card landing-code-float"><span class="landing-window-dots"><i></i><i></i><i></i></span><small>index.html</small><code><b>&lt;MindCore /&gt;</b><br>Build your next idea.</code><span class="landing-float-tag">CODE STUDIO</span></div>
+          <div class="landing-float-card landing-model-float"><span class="landing-float-mark">✦</span><div><strong>IA multimodelo</strong><small>Selecciona el modelo para tu tarea</small></div></div>
+          <div class="landing-core-label">MINDCORE / NEURAL CORE</div>
+          <div class="landing-platform-ring"><span></span><b></b></div>
+        </div>
+      </section>
+
+      <div class="landing-tech-strip" aria-label="Tecnologías de la plataforma">
+        <span>UN WORKSPACE CONECTADO</span><b>HTML5</b><b>CSS3</b><b>JavaScript</b><b>Supabase</b><b>Cloudflare Workers</b>
+      </div>
+
+      <section class="landing-capabilities" id="landing-capabilities">
+        <div class="landing-section-heading"><span class="landing-eyebrow"><i></i> CONSTRUYE A TU MANERA</span><h2>Todo tu proceso creativo.<br><span>En un mismo espacio.</span></h2><p>Herramientas conectadas a tu cuenta, con capacidades y estados transparentes.</p></div>
+        <div class="landing-feature-grid">
+          <article class="landing-feature-card"><span class="landing-feature-icon violet">⌘</span><h3>Code Studio</h3><p>Editor multiparchivo, guardado privado y vista previa aislada para proyectos web.</p><span class="landing-feature-state">Editor disponible</span></article>
+          <article class="landing-feature-card"><span class="landing-feature-icon cyan">✧</span><h3>Chat multimodelo</h3><p>Conversa con los proveedores configurados y selecciona el modelo apropiado.</p><span class="landing-feature-state">Con gateway integrado</span></article>
+          <article class="landing-feature-card"><span class="landing-feature-icon green">▤</span><h3>Archivos y memoria</h3><p>Conserva tus archivos y recuerdos bajo controles de cuenta y almacenamiento privado.</p><span class="landing-feature-state">Supabase Storage</span></article>
+          <article class="landing-feature-card"><span class="landing-feature-icon orange">◈</span><h3>AI Agents y 3D Studio</h3><p>Planificación asistida y base de inspección de APIs para creación tridimensional.</p><span class="landing-feature-state pending">En desarrollo por fases</span></article>
+        </div>
+      </section>
+
+      <section class="landing-skills-band" id="landing-skills">
+        <div><span class="landing-eyebrow"><i></i> SKILLS MARKETPLACE</span><h2>Instrucciones especializadas.<br><span>Flujos de trabajo reutilizables.</span></h2><p>Usa Skills integradas o crea tu propia biblioteca de instrucciones para tareas concretas.</p></div>
+        <button class="landing-cta-secondary" type="button" id="landing-skills-link">Explorar MindCore <span aria-hidden="true">→</span></button>
+      </section>
+    </main>
+    <footer class="landing-footer"><span>© 2026 MindCore AI Programming</span><span>Creado para aprender, programar y construir.</span></footer>
+  </section>
+
+  <div class="app-shell" hidden>
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="MindCore, inicio" data-view="workspace">
         <span class="brand-mark"><span></span><span></span><span></span></span>
