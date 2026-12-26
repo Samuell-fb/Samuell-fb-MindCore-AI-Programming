@@ -1,85 +1,107 @@
 # Modelos y proveedores de MindCore
 
-Última revisión documental: 25 de diciembre de 2026.
+**Revisión:** 25 de diciembre de 2026.  
+**Única URL oficial del producto:** https://mincoreaistudio.samugithub.workers.dev/
 
 ## Arquitectura
 
-El navegador envía el identificador público del modelo y las preferencias de razonamiento a `ai-gateway`. El gateway valida la sesión de Supabase, el modelo permitido, la conversación, los adjuntos y el presupuesto de la solicitud. Las API keys viven solo en secretos del backend.
+El navegador envía el ID público del modelo y las preferencias al Supabase Edge Function `ai-gateway`. El gateway autentica la sesión, valida modelo, conversación y adjuntos, consulta los secretos del servidor y normaliza la respuesta. Las claves privadas nunca se colocan en HTML, JavaScript público ni localStorage.
 
-## DeepSeek movido a Hugging Face
+## Catálogo de la rama feature
 
-- Modelo base: `deepseek-ai/DeepSeek-V4.1-Flash-1214`
-- Proveedor: `deepinfra`
-- ID de inferencia: `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`
-- Endpoint: `https://router.huggingface.co/v1/chat/completions`
-- Secreto requerido: `HF_TOKEN`
-- Estado: adaptador preparado en esta rama, no desplegado ni probado con token real.
-- El catálogo lo marca como pendiente y el selector manual lo mantiene deshabilitado hasta la verificación.
+| Modelo | Proveedor | ID de MindCore | Estado real |
+|---|---|---|---|
+| Gemini 4 Hydrogen | Google AI Studio | `gemini-4-hydrogen` | Listado; comprobar disponibilidad/cuota de la API |
+| Gemini 3.8 Flash | Google AI Studio | `gemini-3.8-flash` | Listado; comprobar disponibilidad/cuota de la API |
+| Gemini 3.5 Flash-Lite | Google AI Studio | `gemini-3.5-flash-lite` | Listado; comprobar disponibilidad/cuota de la API |
+| GPT OSS 20B / 120B | Groq | `openai/gpt-oss-20b`, `openai/gpt-oss-120b` | Listado; requiere secreto/cuota del proveedor |
+| Qwen 3.8 27B | Groq | `qwen/qwen3.8-27b` | Listado; requiere secreto/cuota del proveedor |
+| GLM 5.3 | OpenRouter | `z-ai/glm-5.3:free` | Listado; sujeto a límites de modelos free |
+| Nemotron 3 Ultra | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | Listado; sujeto a límites de modelos free |
+| Nemotron 3.5 Super VL | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | Listado; sujeto a límites de modelos free |
+| OpenRouter Free Router | OpenRouter | `openrouter/free` | Seleccionable; no probado desde MindCore en una solicitud autenticada |
+| DeepSeek V4.1 Flash-1214 | HF / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | Pendiente de token, ruta y prueba real |
+| Kimi K3.1 Pro | HF / Together | `moonshotai/Kimi-K3.1-Pro:together` | Pendiente de token, ruta y prueba real |
+| GLM 5.3 Flash | HF / Fireworks | `zai-org/GLM-5.3-Flash:fireworks-ai` | Pendiente de token, ruta y prueba real |
 
-Hugging Face Inference Providers no incluye créditos mensuales a cuentas Free según su tabla de precios consultada. No anunciar uso gratuito ilimitado.
+Los IDs HF están presentes en `assets/js/models.js` y en el allowlist de Supabase `ai-gateway` v16. Eso confirma el registro y validación del ID en el código, no que la ruta de inferencia esté disponible o ya haya respondido con éxito.
 
+## Hugging Face Inference Providers
 
-## Nuevos modelos añadidos al catálogo
+El servidor usa el secreto `HF_TOKEN` para el endpoint oficial unificado:
+`https://router.huggingface.co/v1/chat/completions`.
 
-### OpenRouter Free Router
-- Identificador: `openrouter/free`.
-- Estado en MindCore: seleccionable; el ID y la ruta están documentados, pero la conexión desde la instancia no se considera probada hasta hacer una solicitud real.
-- El enrutador elige un modelo gratuito disponible y puede variar el modelo concreto entre solicitudes.
-- Precio de modelo: $0. OpenRouter publica límites para modelos gratuitos; el límite vigente depende de la cuenta y puede cambiar.
-- Requiere el secreto existente `OPENROUTER_API_KEY` en Supabase. No se añade ninguna clave al frontend.
+IDs registrados:
+- `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`
+- `moonshotai/Kimi-K3.1-Pro:together`
+- `zai-org/GLM-5.3-Flash:fireworks-ai`
 
-### Kimi K3.1 Pro mediante Hugging Face
-- Identificador: `moonshotai/Kimi-K3.1-Pro:together`.
-- Proveedor de inferencia identificado: Together.
-- Estado: pendiente y deshabilitado en el selector hasta configurar `HF_TOKEN`, verificar créditos y ejecutar una llamada real.
-- La ficha del modelo informa una ventana de contexto de 1,048,576 tokens. El uso y precio final dependen del proveedor.
+### Protección de costes
 
-### GLM 5.3 Flash mediante Hugging Face
-- Identificador: `zai-org/GLM-5.3-Flash:deepinfra`.
-- Proveedor de inferencia identificado: DeepInfra.
-- Estado: pendiente y deshabilitado en el selector hasta configurar `HF_TOKEN`, verificar créditos y ejecutar una llamada real.
-- El contexto y el coste quedan sujetos a la ficha y al proveedor activo.
+- El gateway v15 comprueba `HF_INFERENCE_ALLOW_PAID` tanto para selección manual como para candidatos automáticos.
+- Si la variable no es exactamente `true`, los modelos HF se excluyen de los candidatos. La selección manual de un modelo HF se rechaza con HTTP 402.
+- No modificar esta protección para hacer que una ruta de pago se active sin consentimiento del propietario.
+- Las cuentas Free de Hugging Face no reciben créditos mensuales para Inference Providers según la tabla oficial de precios consultada. Créditos comprados o un plan adecuado pueden habilitar el uso; no se promete inferencia gratuita ilimitada.
+- Las cuotas de Spaces ZeroGPU son un producto distinto y se miden por cuenta/día; no equivalen a créditos de Inference Providers.
 
-### Protección de costos de Hugging Face
-El gateway rechaza cualquier modelo de Hugging Face salvo que el secreto de servidor `HF_INFERENCE_ALLOW_PAID=true` esté configurado. Esa opción debe permanecer desactivada hasta que el propietario haya revisado los precios y autorizado el gasto. Nunca se pide ni almacena `HF_TOKEN` en el navegador.
+### Secrets requeridos
 
-El plan Free de Hugging Face no recibe créditos mensuales para Inference Providers; requiere comprar créditos o actualizar el plan. Por tanto, estos modelos no se anuncian como gratuitos.
+- `HF_TOKEN`: token del servidor con permiso necesario para inferencia.
+- `HF_INFERENCE_ALLOW_PAID=true`: solo después de que el propietario revise coste/cuota y autorice usar inferencia que puede generar cargos.
+
+No enviar ni pegar `HF_TOKEN` en el chat. Debe configurarse en Supabase → Edge Functions → Secrets.
+
+### Snapshot de precios publicados por Hugging Face
+
+Consulta realizada el 25 de diciembre de 2026. Son precios visibles por 1 millón de tokens y pueden cambiar; se muestran para que el propietario revise el coste, no para activar consumo automático.
+
+| Modelo | Proveedor fijado | Entrada / 1M tokens | Salida / 1M tokens |
+|---|---|---:|---:|
+| DeepSeek V4.1 Flash-1214 | DeepInfra | US$0.10 | US$0.29 |
+| Kimi K3.1 Pro | Together | US$2.00 | US$10.00 |
+| GLM 5.3 Flash | Fireworks | US$0.08 | US$0.25 |
+
+Fuentes: catálogo oficial de [DeepSeek](https://huggingface.co/inference/models?search=deepseek-ai%2FDeepSeek-V4.1-Flash-1214), [Kimi](https://huggingface.co/inference/models?search=moonshotai%2FKimi-K3.1-Pro) y [GLM 5.3 Flash](https://huggingface.co/zai-org/GLM-5.3-Flash?inference_api=true&inference_provider=fireworks-ai). Los precios finales y la disponibilidad dependen de la cuenta y pueden cambiar.
+
+## OpenRouter Free Router
+
+- ID: `openrouter/free`.
+- Requiere `OPENROUTER_API_KEY` en Supabase.
+- Escoge entre modelos gratuitos disponibles; el modelo concreto puede cambiar.
+- Tiene límites del proveedor y no equivale a capacidad ilimitada.
+- Está en el catálogo como seleccionable, pero falta una solicitud autenticada de humo desde la instancia MindCore.
 
 ## Niveles de razonamiento
 
-La interfaz dispone de cuatro niveles, pero el gateway solo envía parámetros cuando el modelo y proveedor los documentan:
+La UI tiene cuatro opciones, pero el gateway solo transmite parámetros que el proveedor/modelo soporte:
 
-| UI | Gemini 3.8 Flash | Gemini 3.5 Flash-Lite | Groq GPT-OSS / Qwen 3.8 | Hugging Face / OpenRouter |
-|---|---|---|---|---|
-| Rápido | `low` | `minimal` | `low` | Predeterminado hasta verificar soporte |
-| Equilibrado | `medium` | `medium` | `medium` | Predeterminado hasta verificar soporte |
-| Profundo | `high` | `high` | `high` | Predeterminado hasta verificar soporte |
-| Máximo | `high` (máximo admitido) | `high` (máximo admitido) | `high` (máximo admitido) | Predeterminado hasta verificar soporte |
+| UI | Gemini compatible | Groq GPT-OSS/Qwen | Hugging Face / OpenRouter |
+|---|---|---|---|
+| Rápido | `low` o `minimal` según modelo | `low` | Predeterminado hasta verificar soporte |
+| Equilibrado | `medium` | `medium` | Predeterminado hasta verificar soporte |
+| Profundo | `high` | `high` | Predeterminado hasta verificar soporte |
+| Máximo | Nivel máximo admitido por el modelo | `high` cuando se admite | Predeterminado hasta verificar soporte |
 
-### Detalles de implementación
-- Gemini 3.8 Flash y Gemini 3.5 Flash-Lite reciben `generationConfig.thinkingConfig.thinkingLevel`.
-- Para Gemini 3.5 Flash-Lite, Rápido se traduce a `minimal`, que es el nivel mínimo documentado.
-- Groq GPT-OSS 20B/120B y Qwen 3.8 27B reciben `reasoning_effort` con `low|medium|high`.
-- Qwen 3.8 27B usa `reasoning_format: "hidden"` para devolver solo la respuesta final.
-- GPT-OSS no admite `reasoning_format`; el gateway envía `include_reasoning: false`.
-- En modelos HF/OpenRouter sin comprobación específica, se conserva el ajuste predeterminado y la respuesta indica que no se aplicó el nivel solicitado.
-- Máximo no es un nivel universal. Se traduce al nivel más alto soportado, normalmente High.
-- Los niveles pueden cambiar latencia y consumo; no garantizan una respuesta correcta ni mejor.
-- MindCore no presenta cadenas de pensamiento privadas. Solo informa el nivel solicitado y el nivel aplicado.
+Máximo no es un nivel universal. No se exponen cadenas de pensamiento privadas; MindCore solo informa el ajuste solicitado/aplicado.
 
-## Modelos 3D
+## Modelos 3D (Hugging Face Spaces)
 
-Candidatos:
-- Microsoft TRELLIS.2: https://huggingface.co/spaces/microsoft/TRELLIS.2
-- Tencent Hunyuan3D 2.1: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1
-- Stability AI Stable Fast 3D: https://huggingface.co/spaces/stabilityai/stable-fast-3d
+| Space | Flujo indicado por la guía | Integración actual |
+|---|---|---|
+| Microsoft TRELLIS.2 | Imagen a 3D / salida GLB | Inspección de esquema; no genera |
+| Tencent Hunyuan3D 2.1 | Texto e imagen a 3D | Inspección de esquema; no genera |
+| Stability AI Stable Fast 3D | Candidato de imagen a 3D | Deshabilitado hasta validar la guía y esquema |
 
-No se añaden al selector de chat. Cada Space requiere leer `agents.md`, `/gradio_api/info` y `/config`, comprobar parámetros, formatos, licencia y cuota. En este momento los adapters 3D reales siguen pendientes.
+`three-d-gateway` v1 lee `agents.md`, `/gradio_api/info` y `/config` de TRELLIS.2 y Hunyuan3D 2.1. No envía tareas a GPU ni crea assets. La generación requerirá mapear parámetros exactos de cada Space, carga de ficheros, Gradio queue, seguimiento, guardado privado GLB/GLTF, cuotas y pruebas reales.
 
-## Referencias oficiales
-- Gemini Thinking: https://ai.google.dev/gemini-api/docs/thinking
-- Groq Reasoning: https://console.groq.com/docs/reasoning
-- Groq API reference: https://console.groq.com/docs/api-reference
-- Hugging Face Reasoning Controls: https://huggingface.co/docs/inference-providers/guides/reasoning-controls
-- Hugging Face Pricing: https://huggingface.co/docs/inference-providers/pricing
-- Hugging Face Providers: https://huggingface.co/docs/inference-providers/providers
+## Fuentes oficiales
+
+- Hugging Face Inference Providers: https://huggingface.co/docs/inference-providers/index
+- HF Inference Providers pricing: https://huggingface.co/docs/inference-providers/pricing
+- HF Providers: https://huggingface.co/docs/inference-providers/providers
+- HF reasoning controls: https://huggingface.co/docs/inference-providers/guides/reasoning-controls
+- Spaces as Agent Tools: https://huggingface.co/docs/hub/spaces-agents
+- Spaces API endpoints: https://huggingface.co/docs/hub/spaces-api-endpoints
+- TRELLIS.2 guide: https://huggingface.co/spaces/microsoft/TRELLIS.2/agents.md
+- Hunyuan3D guide: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/agents.md
+

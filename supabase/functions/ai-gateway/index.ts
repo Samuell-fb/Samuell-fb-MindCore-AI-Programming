@@ -30,7 +30,7 @@ const MODELS: Record<string, ModelSpec> = {
   "openrouter/free": {provider:"openrouter",model:"openrouter/free",modalities:["text","image"]},
   "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4.1-Flash-1214",inferenceProvider:"deepinfra",modalities:["text","image"]},
   "moonshotai/Kimi-K3.1-Pro:together": {provider:"huggingface",model:"moonshotai/Kimi-K3.1-Pro",inferenceProvider:"together",modalities:["text","image"]},
-  "zai-org/GLM-5.3-Flash:deepinfra": {provider:"huggingface",model:"zai-org/GLM-5.3-Flash",inferenceProvider:"deepinfra",modalities:["text","image"]},
+  "zai-org/GLM-5.3-Flash:fireworks-ai": {provider:"huggingface",model:"zai-org/GLM-5.3-Flash",inferenceProvider:"fireworks-ai",modalities:["text","image"]},
 };
 function normalizeReasoningLevel(value:unknown):ReasoningLevel {
   return value==="low"||value==="high"||value==="max"||value==="medium"?value:"medium";

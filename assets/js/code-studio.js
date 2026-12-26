@@ -340,13 +340,25 @@
     } catch (error) { toast("No se pudo preparar el ZIP: " + (error.message || "error desconocido")); }
   }
   function sendProjectToChat() {
-    const prompt = "Revisa este proyecto de Code Studio. Identifica errores, seguridad, accesibilidad y mejoras concretas. No afirmes ejecutar el proyecto ni modificar mis archivos automáticamente.\n\n" +
+    const instruction = $("#studio-agent-input")?.value.trim() ||
+      "Revisa este proyecto de Code Studio. Identifica errores, seguridad, accesibilidad y mejoras concretas. No afirmes ejecutar el proyecto ni modificar mis archivos automáticamente.";
+    const prompt = instruction + "\n\n" +
       Object.entries(files).map(([name,content]) => "ARCHIVO: " + name + "\n" + content.slice(0,10000)).join("\n\n");
     const input = $("#prompt-input"), form = $("#composer-form");
     if (!input || !form) { toast("No se encontró el chat principal."); return; }
-    document.querySelector('[data-view="workspace"]')?.click();
-    input.value = prompt; input.focus(); form.requestSubmit();
+    document.querySelector('[data-view="chat"]')?.click();
+    input.value = prompt; input.focus();
+    form.requestSubmit();
   }
+
+  document.querySelectorAll("[data-studio-prompt]").forEach(button => {
+    button.addEventListener("click", () => {
+      const field = $("#studio-agent-input");
+      if (!field) return;
+      field.value = button.dataset.studioPrompt || "";
+      field.focus();
+    });
+  });
   function addNewFile() {
     const raw = window.prompt("Nombre del archivo nuevo (ej. helpers.js):","helpers.js");
     if (!raw) return;
