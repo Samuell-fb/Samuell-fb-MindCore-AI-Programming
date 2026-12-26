@@ -17,8 +17,8 @@ El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backen
 - Adaptador Hugging Face para DeepSeek V4.1 Flash-1214 preparado; requiere HF_TOKEN y prueba real antes de activarse.
 - Skills integradas y biblioteca personal.
 - Catálogo de complementos separado de Skills y modelos.
-- **Mis archivos:** carga a Supabase Storage privado, listado por cuenta, vista previa de imagen/audio/vídeo/PDF y texto, descarga con enlaces firmados temporales y eliminación coordinada de objeto y metadata. La vista previa de HTML muestra el código como texto y nunca lo ejecuta.
-- **Code Studio:** editor multiparchivo HTML/CSS/JS y formatos de texto/código, importación, borrador local separado por cuenta, sincronización con Storage privado, preview en iframe sandbox con CSP, descarga individual y exportación ZIP. No incluye terminal ni ejecución de proyectos en servidor.
+- **Mis archivos:** carga a Supabase Storage privado, listado por cuenta, vista previa de imagen/audio/vídeo/PDF y texto, descarga con enlaces firmados temporales y eliminación coordinada de objeto y metadata. La vista previa de HTML muestra el código como texto y nunca lo ejecuta. Los archivos internos de Code Studio quedan fuera de esta biblioteca.
+- **Code Studio:** editor multiparchivo HTML/CSS/JS y formatos de texto/código, importación, borrador local separado por cuenta, sincronización con Storage privado, preview en iframe sandbox con CSP, descarga individual y exportación ZIP. La restauración usa los archivos remotos como fuente canónica cuando existen. No incluye terminal ni ejecución de proyectos en servidor.
 - Memoria manual: crear, editar, pausar/reactivar y eliminar recuerdos. Solo recuerdos activos se consultan como contexto en ai-gateway; no existe captura automática.
 - AI Agents tiene una vista de planificación desde el chat; la ejecución autónoma de herramientas sigue pendiente.
 - 3D Studio consulta los esquemas reales de TRELLIS.2 y Hunyuan3D 2.1 mediante `three-d-gateway` (v1 activa, JWT). La generación, cola persistente, almacenamiento de GLB y visor 3D siguen pendientes.
@@ -31,7 +31,7 @@ El frontend HTML5/CSS/JavaScript se sirve mediante Cloudflare Workers. El backen
 - El gateway valida la propiedad de la conversación y de cada adjunto antes de usarlos.
 - Los artefactos de texto/código que la IA genere con el bloque acordado pueden guardarse en Storage y asociarse al mensaje.
 
-**Importante:** la presencia de una vista no significa que esté probada de extremo a extremo. Las pruebas de navegación, recuperación de sesión, memoria y aislamiento entre dos cuentas aún deben completarse.
+**Importante:** la presencia de una vista no significa que esté probada de extremo a extremo. Las pruebas de navegación, recuperación de sesión, memoria y aislamiento entre dos cuentas aún deben completarse. La rama de continuación sigue en PR #2 y no está publicada en producción.
 
 ## Modelos y proveedores
 
@@ -74,6 +74,7 @@ Los cambios de la rama feature no deben considerarse publicados hasta que se int
 - Las claves de proveedores solo viven en Supabase Edge Function Secrets.
 - El bucket user-files es privado y está protegido por políticas RLS y de Storage.
 - Las URLs firmadas son temporales y no deben guardarse como rutas permanentes.
+- La función de event trigger `public.rls_auto_enable()` conserva su rol de habilitar RLS, pero su permiso EXECUTE fue revocado a PUBLIC, anon, authenticated y service_role mediante la migración `20261226001710`.
 - Los archivos, prompts y texto extraído son contenido no confiable.
 - La vista previa HTML de la biblioteca muestra texto; Code Studio utiliza iframe sandbox sin allow-same-origin y CSP restrictiva.
 - No se ejecutan archivos importados como programas en el servidor.
