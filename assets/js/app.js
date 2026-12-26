@@ -625,7 +625,7 @@
     anchor.href=data.signedUrl;anchor.rel="noopener noreferrer";anchor.download=file.original_name||"archivo";
     document.body.append(anchor);anchor.click();anchor.remove();
   }
-  let libraryPreviewUrl=null;
+
   function clearLibraryPreviewContent(){
     if(libraryPreviewUrl){URL.revokeObjectURL(libraryPreviewUrl);libraryPreviewUrl=null;}
     const host=$("#file-preview-content");if(host)host.replaceChildren();
