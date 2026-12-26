@@ -121,3 +121,59 @@ test("Hugging Face models are excluded from automatic routing unless paid infere
   assert.match(routingGuard, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
   assert.match(routingGuard, /MODELS\[id\]\.provider!=="huggingface"\s*\|\|\s*hfPaidEnabled/);
 });
+
+
+const index = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const styles = await readFile(new URL("../assets/css/styles.css", import.meta.url), "utf8");
+const codeStudio = await readFile(new URL("../assets/js/code-studio.js", import.meta.url), "utf8");
+
+test("Reference-inspired public landing, dashboard and dedicated chat view exist", () => {
+  assert.match(index, /id="public-landing"/);
+  assert.match(index, /id="landing-title"/);
+  assert.match(index, /data-view-panel="workspace"/);
+  assert.match(index, /data-view-panel="chat"/);
+  assert.match(index, /data-view="code-studio"/);
+  assert.match(index, /data-view="ai-agents"/);
+  assert.match(index, /data-view="3d-studio"/);
+  assert.match(app, /chat:\s*"Chat"/);
+  assert.match(app, /function showLanding\(show\)/);
+  assert.match(app, /showLanding\(!nextUser\)/);
+});
+
+test("Primary dashboard contains no invented project, uptime or user metrics", () => {
+  const start = index.indexOf('data-view-panel="workspace"');
+  const end = index.indexOf('data-view-panel="chat"', start);
+  assert.ok(start >= 0 && end > start);
+  const dashboard = index.slice(start, end);
+  assert.match(dashboard, /Fragmento ilustrativo/);
+  assert.match(dashboard, /Orquestación en desarrollo/);
+  assert.doesNotMatch(dashboard, /99\.9%|50,000|1,284|Active Projects|Code Deploys/);
+});
+
+test("Code Studio's contextual assistant sends project content to the Chat view", () => {
+  assert.match(index, /id="studio-agent-input"/);
+  assert.match(index, /id="studio-send-chat"/);
+  assert.match(codeStudio, /\$\("#studio-agent-input"\)\?\.value\.trim\(\)/);
+  assert.match(codeStudio, /\[data-view="chat"\]/);
+  assert.match(index, /id="studio-preview-frame"/);
+  assert.match(index, /sandbox=""/);
+});
+
+test("The refreshed interface includes responsive and reduced-motion styles", () => {
+  assert.match(styles, /\.landing-hero/);
+  assert.match(styles, /\.dashboard-main-grid/);
+  assert.match(styles, /\.studio-agent-card/);
+  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
+});
+
+test("The HTML document does not contain duplicate element IDs", () => {
+  const ids = [...index.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+  const seen = new Set();
+  const duplicates = [];
+  for (const id of ids) {
+    if (seen.has(id)) duplicates.push(id);
+    seen.add(id);
+  }
+  assert.deepEqual(duplicates, []);
+});
