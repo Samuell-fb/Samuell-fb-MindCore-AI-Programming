@@ -34,8 +34,8 @@ test("Manual memory reads discard stale responses after an account switch", () =
 });
 
 test("Memory writes and status messages stay scoped to the initiating account", () => {
-  const start = app.indexOf('$("#memory-form")');
-  const end = app.indexOf('$("#memory-cancel-edit")', start);
+  const start = app.indexOf('$("#memory-form")?.addEventListener("submit"');
+  const end = app.indexOf('$("#memory-cancel-edit")?.addEventListener', start);
   assert.ok(start >= 0 && end > start, "memory form handler must exist");
   const handler = app.slice(start, end);
   assert.ok(handler.includes("const owner = state.user.id;"));
