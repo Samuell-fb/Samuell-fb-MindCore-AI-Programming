@@ -110,3 +110,14 @@ test("New Hugging Face model candidates remain pending until paid inference is e
   assert.match(gateway, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
   assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
 });
+
+
+test("Hugging Face models are excluded from automatic routing unless paid inference is explicitly allowed", () => {
+  const guardStart = gateway.indexOf("const hfPaidEnabled=");
+  const candidateStart = gateway.indexOf("const candidates=order.filter", guardStart);
+  const candidateEnd = gateway.indexOf("if(!candidates.length)", candidateStart);
+  assert.ok(guardStart >= 0 && candidateStart > guardStart && candidateEnd > candidateStart);
+  const routingGuard = gateway.slice(guardStart, candidateEnd);
+  assert.match(routingGuard, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
+  assert.match(routingGuard, /MODELS\[id\]\.provider!=="huggingface"\s*\|\|\s*hfPaidEnabled/);
+});
