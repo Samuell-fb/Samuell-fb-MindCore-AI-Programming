@@ -334,7 +334,6 @@
   $("#chat-new-button")?.addEventListener("click",startNewChat);
   function startNewChat() {
     openConversationRequestId+=1;
-    if(!isCurrent())return;
     if(state.titleTimer)clearTimeout(state.titleTimer);
     state.titleTimer=null;
     $("#chat-title-cursor")?.classList.remove("typing");
