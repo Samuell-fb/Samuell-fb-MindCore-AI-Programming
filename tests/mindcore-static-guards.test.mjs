@@ -28,7 +28,8 @@ test("Manual memory reads are scoped to the signed-in owner", () => {
   const end = app.indexOf('$("#memory-form")', start);
   assert.ok(start >= 0 && end > start, "memory loader must exist");
   const loader = app.slice(start, end);
-  assert.match(loader, /\.eq\("user_id",\s*state\.user\.id\)/);
+  assert.ok(loader.includes('.eq("user_id", owner)'));
+  assert.match(loader, /if \(state\.user\?\.id !== owner\) return;/);
 });
 
 test("Chat persistence attaches messages and files to the authenticated account", () => {
