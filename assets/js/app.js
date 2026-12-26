@@ -485,12 +485,14 @@
       const {data,error}=await state.supabase.from("user_files")
         .select("id,user_id,bucket_id,storage_path,original_name,mime_type,size_bytes,conversation_id,message_id,created_at")
         .eq("user_id",owner).eq("bucket_id","user-files")
+        .not("storage_path","like",owner+"/code-studio/%")
         .order("created_at",{ascending:false}).limit(LIBRARY_PAGE_SIZE);
       if(error)throw error;
       if(state.user?.id!==owner)return;
       state.libraryFiles=(data||[]).filter(row=>
         row.user_id===owner&&row.bucket_id==="user-files"&&
-        String(row.storage_path||"").startsWith(owner+"/")
+        String(row.storage_path||"").startsWith(owner+"/")&&
+        !String(row.storage_path||"").startsWith(owner+"/code-studio/")
       );
       renderFileList();
       setLibraryStatus(state.libraryFiles.length+" archivo(s) privado(s) disponibles.","success");
