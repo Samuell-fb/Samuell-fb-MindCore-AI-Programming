@@ -20,7 +20,7 @@ El PR #2 no está fusionado. El frontend oficial sigue dependiendo de `main`; po
 | Landing/workspace | Implementado; prueba visual no completada | `index.html`, `assets/css/styles.css` | Revisar Android, tablet y escritorio. |
 | Auth y número de cuenta | Implementación presente; E2E pendiente | `assets/js/app.js`, `login-by-number`, Supabase Auth | Registro, confirmación, CAPTCHA, login número/correo, recuperación, logout y no enumeración. |
 | CAPTCHA/Turnstile | Integración presente; flujo real no verificado en navegador | Configuración pública de site key y CAPTCHA Supabase | Ejecutar registro/login desde el hostname oficial. |
-| Chat multimodelo | Parcial | `assets/js/chat-experience.js`, `assets/js/models.js`, `ai-gateway` v15 | Smoke tests por proveedor, streaming, errores, cuota, fallback y modalidad real. |
+| Chat multimodelo | Parcial | `assets/js/chat-experience.js`, `assets/js/models.js`, `ai-gateway` v16 | Smoke tests por proveedor, streaming, errores, cuota, fallback y modalidad real. |
 | Historial | Persistencia implementada; E2E pendiente | `public.conversations`, `public.messages`, frontend/gateway | Crear, recargar, restaurar, continuar y aislar A/B. |
 | Memoria manual | CRUD implementado; E2E pendiente | `public.memories`, `app.js`, `ai-gateway` | Crear/editar/pausar/reactivar/borrar y comprobar contexto solo del owner. |
 | Adjuntos de chat | Flujo Storage/metadata implementado; E2E pendiente | `public.user_files`, bucket privado, `chat-experience.js` | Probar carga, asociación, preview, restauración y formatos admitidos. |
