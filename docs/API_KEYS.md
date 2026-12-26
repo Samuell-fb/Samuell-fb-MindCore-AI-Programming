@@ -97,3 +97,17 @@ Fuentes oficiales:
 - https://huggingface.co/docs/inference-providers/providers
 - https://huggingface.co/docs/hub/spaces-agents
 - https://developers.cloudflare.com/workers/static-assets/
+
+
+## Estado de Hugging Face · 25 de diciembre de 2026
+
+Supabase `ai-gateway` v15 está activa y reconoce:
+- `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`
+- `moonshotai/Kimi-K3.1-Pro:together`
+- `zai-org/GLM-5.3-Flash:deepinfra`
+
+Estos modelos siguen pendientes de una llamada real desde MindCore. Se necesita `HF_TOKEN` con permiso adecuado y que el proveedor/modelo esté disponible. La variable `HF_INFERENCE_ALLOW_PAID=true` es el bloqueo del servidor para inferencia que pueda generar cargos; no se debe habilitar sin revisar saldo/precio y autorizar el gasto.
+
+El mismo secreto `HF_TOKEN` se utiliza actualmente por `three-d-gateway` v1 para inspeccionar los Spaces TRELLIS.2 y Hunyuan3D 2.1. La generación 3D aún no está implementada. Los tokens de Spaces ZeroGPU consumen la cuota de la cuenta asociada; no se debe compartir una cuenta/token como capacidad gratuita ilimitada para todos los usuarios.
+
+No compartas `HF_TOKEN` por chat. Configúralo manualmente en Supabase Edge Function Secrets.
