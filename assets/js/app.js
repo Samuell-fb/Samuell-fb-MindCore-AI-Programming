@@ -184,7 +184,9 @@
     });
   }
 
+  let memoryLoadRequestId = 0;
   async function loadMemories() {
+    const requestId = ++memoryLoadRequestId;
     const list = $("#memory-list");
     if (!list) return;
     if (!state.supabase || !state.user) {
@@ -204,7 +206,7 @@
       .limit(100);
     // A delayed response from a previous session must never overwrite the
     // memory list after the active account has changed.
-    if (state.user?.id !== owner) return;
+    if (state.user?.id !== owner || requestId !== memoryLoadRequestId) return;
     if (error) {
       state.memories = [];
       renderMemories();
@@ -477,27 +479,30 @@
     const description=document.createElement("p");description.textContent=message;
     empty.append(symbol,heading,description);return empty;
   }
+  let libraryLoadRequestId=0;
+  let libraryPreviewUrl=null;
   async function loadUserFileLibrary(){
+    const requestId=++libraryLoadRequestId;
     const list=$("#file-list"),count=$("#file-count");
     if(!list||!count)return;
     const owner=state.user?.id||null;
     if(!state.supabase||!owner){
-      state.libraryFiles=[];state.libraryOwnerId=null;
+      state.libraryFiles=[];state.libraryOwnerId=null;state.libraryBusy=false;
       count.textContent="0 elementos";
       list.replaceChildren(libraryEmpty("Inicia sesión para guardar y consultar tus archivos privados.","Biblioteca privada"));
       return;
     }
-    if(state.libraryBusy)return;
     state.libraryBusy=true;state.libraryOwnerId=owner;
     list.replaceChildren(libraryEmpty("Consultando tu almacenamiento privado…","Cargando biblioteca"));
+    const client=state.supabase;
     try{
-      const {data,error}=await state.supabase.from("user_files")
+      const {data,error}=await client.from("user_files")
         .select("id,user_id,bucket_id,storage_path,original_name,mime_type,size_bytes,conversation_id,message_id,created_at")
         .eq("user_id",owner).eq("bucket_id","user-files")
         .not("storage_path","like",owner+"/code-studio/%")
         .order("created_at",{ascending:false}).limit(LIBRARY_PAGE_SIZE);
       if(error)throw error;
-      if(state.user?.id!==owner)return;
+      if(requestId!==libraryLoadRequestId||state.user?.id!==owner)return;
       state.libraryFiles=(data||[]).filter(row=>
         row.user_id===owner&&row.bucket_id==="user-files"&&
         String(row.storage_path||"").startsWith(owner+"/")&&
@@ -506,12 +511,13 @@
       renderFileList();
       setLibraryStatus(state.libraryFiles.length+" archivo(s) privado(s) disponibles.","success");
     }catch(error){
+      if(requestId!==libraryLoadRequestId||state.user?.id!==owner)return;
       state.libraryFiles=[];
       count.textContent="0 elementos";
       list.replaceChildren(libraryEmpty("No se pudo consultar Supabase: "+(error.message||"error desconocido"),"Error al cargar"));
       setLibraryStatus("No se pudo actualizar la biblioteca.","error");
     }finally{
-      state.libraryBusy=false;
+      if(requestId===libraryLoadRequestId)state.libraryBusy=false;
     }
   }
   function renderFileList(){
@@ -556,47 +562,64 @@
       setLibraryStatus("Inicia sesión antes de subir archivos privados.","error");
       toast("Necesitas iniciar sesión para usar tu biblioteca privada.");return;
     }
-    const owner=state.user.id;
+    const owner=state.user.id,client=state.supabase;
+    let uploadedCount=0,failedCount=0;
     for(const file of incoming){
       if(state.user?.id!==owner)break;
       if(file.size>LIBRARY_MAX_FILE_BYTES){
+        failedCount++;
         setLibraryStatus(file.name+" supera el límite de 20 MB.","error");continue;
       }
       const id=window.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(16).slice(2);
       const safeName=String(file.name||"archivo").normalize("NFKC")
         .replace(/[\\/]+/g,"_").replace(/[^a-zA-Z0-9._-]+/g,"_").replace(/^\.+/,"").slice(0,100)||"archivo";
       const path=owner+"/library/"+id+"-"+safeName;
+      let objectUploaded=false;
       setLibraryStatus("Subiendo "+file.name+"…","uploading");
       try{
-        const upload=await state.supabase.storage.from("user-files").upload(path,file,{
+        const upload=await client.storage.from("user-files").upload(path,file,{
           upsert:false,contentType:file.type||"application/octet-stream",cacheControl:"3600"
         });
         if(upload.error)throw upload.error;
-        const row=await state.supabase.from("user_files").insert({
+        objectUploaded=true;
+        if(state.user?.id!==owner){
+          await client.storage.from("user-files").remove([path]).catch(()=>{});
+          break;
+        }
+        const row=await client.from("user_files").insert({
           user_id:owner,bucket_id:"user-files",storage_path:path,
           original_name:String(file.name||safeName).slice(0,255),
           mime_type:file.type||"application/octet-stream",size_bytes:file.size,
           extracted_text:null,conversation_id:null,message_id:null
         }).select("id").single();
-        if(row.error){
-          await state.supabase.storage.from("user-files").remove([path]);
-          throw row.error;
+        if(row.error||!row.data?.id){
+          const cleanup=await client.storage.from("user-files").remove([path]);
+          objectUploaded=false;
+          if(cleanup.error)throw new Error("Falló el registro de metadata y no se pudo limpiar el objeto: "+cleanup.error.message);
+          throw row.error||new Error("Supabase no devolvió el identificador del archivo.");
         }
+        uploadedCount++;
       }catch(error){
-        setLibraryStatus("No se pudo subir "+file.name+": "+(error.message||"error desconocido"),"error");
-        continue;
+        if(objectUploaded&&state.user?.id===owner){
+          await client.storage.from("user-files").remove([path]).catch(()=>{});
+        }
+        failedCount++;
+        if(state.user?.id===owner){
+          setLibraryStatus("No se pudo subir "+file.name+": "+(error.message||"error desconocido"),"error");
+        }else break;
       }
     }
     if(state.user?.id===owner){
       await loadUserFileLibrary();
-      toast("Carga terminada. Revisa los archivos guardados en tu biblioteca.");
+      toast("Carga finalizada: "+uploadedCount+" correcto(s), "+failedCount+" con error.");
     }
   }
   async function libraryDownload(file){
-    const owner=state.user?.id;
+    const owner=state.user?.id,client=state.supabase;
     if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
-    const {data,error}=await state.supabase.storage.from("user-files")
+    const {data,error}=await client.storage.from("user-files")
       .createSignedUrl(file.storage_path,300,{download:file.original_name||true});
+    if(state.user?.id!==owner)throw new Error("La sesión cambió durante la descarga.");
     if(error||!data?.signedUrl)throw error||new Error("No se pudo crear el enlace temporal.");
     const anchor=document.createElement("a");
     anchor.href=data.signedUrl;anchor.rel="noopener noreferrer";anchor.download=file.original_name||"archivo";
@@ -645,17 +668,20 @@
         host.append(pre);
       }
     }
+    if(state.user?.id!==owner){clearLibraryPreviewContent();throw new Error("La sesión cambió durante la vista previa.");}
     if(!dialog.open)dialog.showModal();
   }
   async function deleteLibraryFile(file){
-    const owner=state.user?.id;
+    const owner=state.user?.id,client=state.supabase;
     if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
     if(!window.confirm("¿Eliminar definitivamente "+(file.original_name||"este archivo")+"?"))return;
-    const {error:storageError}=await state.supabase.storage.from("user-files").remove([file.storage_path]);
+    const {error:storageError}=await client.storage.from("user-files").remove([file.storage_path]);
     if(storageError)throw storageError;
-    const {error:rowError}=await state.supabase.from("user_files").delete()
+    if(state.user?.id!==owner)throw new Error("La sesión cambió durante la eliminación; revisa el archivo al volver a entrar.");
+    const {error:rowError}=await client.from("user_files").delete()
       .eq("id",file.id).eq("user_id",owner).eq("bucket_id","user-files");
     if(rowError)throw rowError;
+    if(state.user?.id!==owner)return;
     state.libraryFiles=state.libraryFiles.filter(row=>row.id!==file.id);
     renderFileList();toast("Archivo eliminado de tu biblioteca.");
   }
@@ -665,6 +691,7 @@
     await uploadLibraryFiles(event.target.files);event.target.value="";
   });
   $("#file-list")?.addEventListener("click",async event=>{
+    const owner=state.user?.id;
     const button=event.target.closest("[data-library-action]");if(!button)return;
     const file=state.libraryFiles.find(row=>row.id===button.dataset.fileId);if(!file)return;
     const action=button.dataset.libraryAction;
@@ -673,7 +700,7 @@
       if(action==="download")await libraryDownload(file);
       else if(action==="preview")await previewLibraryFile(file);
       else if(action==="delete")await deleteLibraryFile(file);
-    }catch(error){toast("No se pudo completar la acción: "+(error.message||"error desconocido"));}
+    }catch(error){if(state.user?.id===owner)toast("No se pudo completar la acción: "+(error.message||"error desconocido"));}
     finally{if(button.isConnected)button.disabled=false;}
   });
   $("#file-preview-close")?.addEventListener("click",closeLibraryPreview);
@@ -1776,6 +1803,10 @@
       const nextUser = session?.user || null;
       state.user = nextUser;
       if (previousUserId !== (nextUser?.id || null)) {
+        memoryLoadRequestId += 1;
+        libraryLoadRequestId += 1;
+        state.libraryBusy = false;
+        closeLibraryPreview();
         state.memories = [];
         state.libraryFiles = [];
         resetMemoryForm();
