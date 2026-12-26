@@ -12,7 +12,7 @@ MindCore dispone de un frontend HTML5/CSS/JavaScript, Supabase Auth, PostgreSQL 
 
 El PR #2 incorpora además `AI Agents` como planificador desde el chat y `3D Studio` para inspección de esquemas de Spaces. Ninguno debe presentarse como motor autónomo ni como generador 3D terminado.
 
-La implementación de Mis archivos y Code Studio está en la rama de continuación. En esta sesión se corrigió la separación entre los archivos internos del editor y la biblioteca, y se ajustó la restauración remota para evitar mezclar archivos locales obsoletos con la copia guardada en Supabase. Se añadieron comprobaciones estáticas al workflow de GitHub Actions.
+La implementación de Mis archivos y Code Studio está en la rama de continuación. En esta sesión se corrigió la separación entre los archivos internos del editor y la biblioteca, y se ajustó la restauración remota para evitar mezclar archivos locales obsoletos con la copia guardada en Supabase. Se añadieron comprobaciones estáticas al workflow de GitHub Actions. También se protegió la carga asíncrona de memoria para descartar respuestas tardías de una sesión anterior al cambiar de cuenta.
 
 La producción permanece en `main`. No se fusionó el PR ni se desplegó la rama de continuación a producción.
 
