@@ -31,6 +31,8 @@ jobs:
           node --check assets/js/chat-experience.js
           node --check assets/js/code-studio.js
           node --check assets/js/three-d-studio.js
+      - name: Run MindCore security regression checks
+        run: node --test tests/*.test.mjs
 
   edge-function-types:
     name: Supabase Edge Function type check
