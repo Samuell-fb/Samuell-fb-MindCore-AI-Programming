@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const app = await readFile(new URL("../assets/js/app.js", import.meta.url), "utf8");
 const studio = await readFile(new URL("../assets/js/code-studio.js", import.meta.url), "utf8");
 const chat = await readFile(new URL("../assets/js/chat-experience.js", import.meta.url), "utf8");
+const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
 
 test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
   assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
@@ -13,7 +14,8 @@ test("Mis archivos excludes internal Code Studio objects at query and render tim
 
 test("Code Studio restores the remote project as the canonical copy", () => {
   assert.match(studio, /const cloudFiles = \{\};/);
-  assert.match(studio, /if \(Object\.keys\(cloudFiles\)\.length\) files = cloudFiles;/);
+  assert.match(studio, /files=Object\.keys\(cloudFiles\)\.length\?cloudFiles:\{\.\.\.DEFAULTS\};/);
+  assert.match(studio, /listing is authoritative, including an empty/i);
   assert.match(studio, /\.eq\("user_id",owner\)/);
 });
 
@@ -47,4 +49,45 @@ test("Chat persistence attaches messages and files to the authenticated account"
   assert.match(chat, /user_id:state\.user\.id/);
   assert.match(chat, /\.eq\("user_id",state\.user\.id\)/);
   assert.match(chat, /\.from\("user_files"\)\.update\(\{message_id:messageId\}\)/);
+});
+
+
+test("Mis archivos rolls back a Storage object when metadata creation fails", () => {
+  const start = app.indexOf("async function uploadLibraryFiles");
+  const end = app.indexOf("async function libraryDownload", start);
+  assert.ok(start >= 0 && end > start, "library upload handler must exist");
+  const upload = app.slice(start, end);
+  assert.match(upload, /if\(row\.error\|\|!row\.data\?\.id\)/);
+  assert.match(upload, /storage\.from\("user-files"\)\.remove\(\[path\]\)/);
+});
+
+test("Mis archivos and memory ignore responses from superseded account sessions", () => {
+  assert.match(app, /let libraryLoadRequestId=0/);
+  assert.match(app, /requestId!==libraryLoadRequestId\|\|state\.user\?\.id!==owner/);
+  assert.match(app, /let memoryLoadRequestId = 0/);
+  assert.match(app, /requestId !== memoryLoadRequestId/);
+});
+
+test("Chat history reads and opens are guarded against account-switch races", () => {
+  assert.match(chat, /let conversationListRequestId=0/);
+  assert.match(chat, /let openConversationRequestId=0/);
+  assert.match(chat, /if\(requestId!==conversationListRequestId\|\|state\.user\?\.id!==owner\)return;/);
+  assert.match(chat, /const isCurrent=\(\)=>requestId===openConversationRequestId&&state\.user\?\.id===owner/);
+  assert.match(chat, /function startNewChat\(\) \{\s*openConversationRequestId\+=1;/);
+});
+
+test("Chat attachment writes use the captured owner and conversation", () => {
+  const start = chat.indexOf("async function uploadAttachments(items,ownerId,conversationId)");
+  const end = chat.indexOf("async function ensureConversation",start);
+  assert.ok(start >= 0 && end > start);
+  const upload=chat.slice(start,end);
+  assert.match(upload,/user_id:owner/);
+  assert.match(upload,/conversation_id:activeConversation/);
+  assert.match(upload,/if\(!isCurrent\(\)\)/);
+});
+
+test("Login function does not grant wildcard browser CORS", () => {
+  assert.doesNotMatch(login,/Access-Control-Allow-Origin"\s*:\s*"\*"/);
+  assert.match(login,/ALLOWED_ORIGINS/);
+  assert.match(login,/mincoreaistudio\.samugithub\.workers\.dev/);
 });
