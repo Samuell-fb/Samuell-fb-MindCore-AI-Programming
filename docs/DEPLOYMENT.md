@@ -44,3 +44,8 @@ El conector usado aquí puede leer/editar archivos, pero no el campo About/Descr
 
 ## Revisión de Preview y seguridad · 26 de diciembre de 2026
 El workflow de calidad ahora comprueba la sintaxis JavaScript, regresiones estáticas y tipos de las cuatro Edge Functions activas. La migración 20261226003035_index_messages_user_id está aplicada en Supabase y su índice se verificó. El cambio de CORS de login-by-number todavía está solo en la rama, no en la versión desplegada de Supabase. El PR #2 sigue Draft y no se ha promovido a producción. Verificar que la nueva ejecución CI y el build Preview correspondan al último SHA antes de la revisión final.
+
+
+## Build Preview más reciente · 26 de diciembre de 2026
+
+El commit `9dd5fe90e336f2f5fa292d68f8ef8e238448e571` generó Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac`, con resultado SUCCESS. Preview estable: `https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev`. URL única de esa compilación: `https://35d4434f-mincoreaistudio.samugithub.workers.dev`. El Worker de producción sigue vinculado a `main` y no ha sido actualizado. El cambio de CORS de login-by-number permanece en la rama y requiere despliegue/verificación posterior.
