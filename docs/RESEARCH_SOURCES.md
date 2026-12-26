@@ -1,38 +1,33 @@
 # Fuentes oficiales de investigación de MindCore
 
-Consultadas el 22 de diciembre de 2026.
-
-## Hugging Face Inference Providers
-- Pricing and billing: https://huggingface.co/docs/inference-providers/pricing
-  - La documentación vigente consultada indica que las cuentas Free no reciben créditos mensuales incluidos para Inference Providers. Se requiere comprar créditos o un plan que incluya créditos.
-- Providers and model routing: https://huggingface.co/docs/inference-providers/providers
-  - El proveedor se puede fijar mediante el sufijo correspondiente en el identificador del modelo.
-- InferenceClient reference: https://huggingface.co/docs/huggingface.js/inference/classes/InferenceClient
-  - El SDK expone `chatCompletion`; este gateway usa la ruta REST OpenAI-compatible publicada por Hugging Face.
-- DeepSeek V4.1 Flash-1214: https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214?inference_api=true&inference_provider=deepinfra
-  - El catálogo muestra DeepInfra como proveedor y modalidades texto/imagen. Precio de referencia consultado: US$0.10 por 1M tokens de entrada y US$0.29 por 1M tokens de salida, sujeto a cambios.
-
-## Hugging Face Spaces / 3D
-- Spaces as Agent Tools: https://huggingface.co/docs/hub/spaces-agents
-  - Los Spaces compatibles publican `agents.md`, `/gradio_api/info`, carga de archivos y flujo de cola/poll.
-  - Auth para Spaces: header `X-HF-Authorization: Bearer HF_TOKEN`.
-- TRELLIS.2 agents.md: https://huggingface.co/spaces/microsoft/TRELLIS.2/agents.md
-  - API base `https://microsoft-trellis-2.hf.space`, esquema `/gradio_api/info`, upload `/gradio_api/upload`, ejecución `/gradio_api/queue/join`, stream `/gradio_api/queue/data`.
-- Hunyuan3D 2.1 agents.md: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/agents.md
-  - API base `https://tencent-hunyuan3d-2-1.hf.space`, esquema `/gradio_api/info` y el flujo de cola Gradio.
-- Stable Fast 3D agents.md: https://huggingface.co/spaces/stabilityai/stable-fast-3d/agents.md
-  - No fue accesible durante esta revisión; no se fijaron parámetros ni endpoint.
-- ZeroGPU quotas: https://huggingface.co/docs/hub/spaces-zerogpu
-  - La tabla consultada indica 5 minutos GPU diarios para cuenta Free y 40 minutos para PRO, sujetos a condiciones vigentes.
-
-## Cloudflare Workers Static Assets
-- Configuration and bindings: https://developers.cloudflare.com/workers/static-assets/binding/
-- Static assets: https://developers.cloudflare.com/workers/static-assets/
-  - La carpeta configurada en Wrangler determina los assets publicados; `.assetsignore` permite excluir archivos internos.
+Última actualización documental: 26 de diciembre de 2026.
 
 ## Supabase
-- API keys: https://supabase.com/docs/guides/getting-started/api-keys
-- Edge Function secrets: https://supabase.com/docs/guides/functions/secrets
-- Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
 
-La revisión documental no equivale a una prueba de llamadas reales. Ningún proveedor o Space se considera probado en producción hasta ejecutar una prueba con credenciales válidas.
+- Event Triggers: https://supabase.com/docs/guides/database/postgres/event-triggers
+  - Documenta el patrón `SECURITY DEFINER` para habilitar RLS en tablas nuevas del esquema public.
+- Function privileges / database security: https://supabase.com/docs/guides/database/functions
+  - Las funciones tienen EXECUTE por defecto; revoca PUBLIC y roles que no deban invocarlas.
+- Database Advisor 0028/0029:
+  - https://supabase.com/docs/guides/observability/advisors?queryGroups=lint&lint=0029_authenticated_security_definer_function_executable
+  - El hallazgo se resuelve revocando EXECUTE a PUBLIC, anon y authenticated cuando el endpoint no debe ser público.
+- Leaked password protection: https://supabase.com/docs/guides/auth/password-security
+  - La documentación indica que la protección de contraseñas filtradas está disponible en Pro y superior. La organización MindCore consultada se encuentra en plan Free.
+
+## Cloudflare Workers Builds
+
+- Git integration: https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/
+- GitHub integration: https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/
+- Configuration: https://developers.cloudflare.com/workers/ci-cd/builds/configuration/
+  - Workers Builds conecta GitHub mediante la GitHub App instalada y autorizada. Para repositorios privados debe conservar acceso al repositorio seleccionado.
+  - Los commits de ramas feature pueden producir Preview; el Preview no promueve por sí mismo a producción.
+
+## Hugging Face / 3D
+
+- Spaces as Agent Tools: https://huggingface.co/docs/hub/spaces-agents
+- TRELLIS.2: https://huggingface.co/spaces/microsoft/TRELLIS.2/agents.md
+- Hunyuan3D 2.1: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/agents.md
+- ZeroGPU quotas: https://huggingface.co/docs/hub/spaces-zerogpu
+- Inference Providers pricing: https://huggingface.co/docs/inference-providers/pricing
+
+La revisión documental no equivale a llamadas reales. No se considera activado un proveedor o Space hasta completar una llamada de prueba autenticada, revisar coste/cuota y validar el resultado.
