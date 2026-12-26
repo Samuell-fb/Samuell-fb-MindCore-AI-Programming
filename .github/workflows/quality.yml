@@ -50,3 +50,7 @@ jobs:
         run: deno check supabase/functions/ai-gateway/index.ts
       - name: Check three-d-gateway TypeScript
         run: deno check supabase/functions/three-d-gateway/index.ts
+      - name: Check login-by-number TypeScript
+        run: deno check supabase/functions/login-by-number/index.ts
+      - name: Check skills-catalog-sync TypeScript
+        run: deno check supabase/functions/skills-catalog-sync/index.ts
