@@ -19,3 +19,10 @@ El conector GitHub disponible en esta sesión permite revisar y actualizar archi
 5. Guarda los cambios.
 
 La descripción evita presentar AI Agents como autónomo y 3D Studio como generador terminado. Esos módulos siguen en desarrollo.
+
+
+Descripción corta recomendada para el campo About de GitHub:
+
+MindCore AI Programming | Plataforma web de IA para programar y crear, con chat multimodelo, memoria personal, archivos privados, Skills y Code Studio.
+
+Nota: este texto está preparado en la documentación; el conector disponible no ofrece una operación confirmada para editar el campo About ni cambiar la visibilidad del repositorio.
