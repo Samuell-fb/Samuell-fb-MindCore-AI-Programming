@@ -177,3 +177,16 @@ test("The HTML document does not contain duplicate element IDs", () => {
   }
   assert.deepEqual(duplicates, []);
 });
+
+test("The application binds navigation buttons with the plural selector helper", () => {
+  assert.ok(app.includes('$$("[data-view]").forEach((button) => button.addEventListener("click"'));
+  assert.ok(!app.includes('$("[data-view]").forEach((button) => button.addEventListener("click"'));
+});
+
+test("Static built-in Skill details buttons open a working details dialog", () => {
+  assert.match(app, /const skillsGrid = \$\("#skills-grid"\)/);
+  assert.match(app, /skillsGrid\?\.addEventListener\("click"/);
+  assert.match(app, /button\.skill-open\[data-skill\]/);
+  assert.match(app, /dialog\.showModal\(\)/);
+  assert.match(app, /closeButton\.addEventListener\("click", \(\) => dialog\.close\(\)\)/);
+});
