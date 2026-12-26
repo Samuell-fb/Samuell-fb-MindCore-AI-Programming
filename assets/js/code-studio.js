@@ -266,16 +266,21 @@
           .eq("user_id",owner).eq("bucket_id","user-files").like("storage_path",prefix + "%")
           .order("created_at",{ascending:false}).limit(50);
         if (result.error) throw result.error;
+        const cloudFiles = {};
         for (const row of result.data || []) {
           if (user?.id !== owner) return;
+          if (!String(row.storage_path || "").startsWith(prefix)) continue;
           const name = safeName(row.original_name);
           if (!name || Number(row.size_bytes || 0) > STUDIO_MAX_FILE_BYTES) continue;
           const downloaded = await client.storage.from("user-files").download(row.storage_path);
           if (downloaded.error || !downloaded.data) continue;
           if (user?.id !== owner) return;
-          files[name] = await downloaded.data.text();
+          cloudFiles[name] = await downloaded.data.text();
         }
         if (user?.id !== owner) return;
+        // Once remote files exist, Supabase is authoritative. Do not merge stale
+        // local files that may have been deleted from another device/session.
+        if (Object.keys(cloudFiles).length) files = cloudFiles;
         status("Proyecto sincronizado","saved"); persistLocal();
       } catch (error) {
         status("Borrador local · Falló la sincronización","error");
@@ -284,7 +289,7 @@
     } else {
       status("Borrador local · Sin sesión","local");
     }
-    if (!Object.prototype.hasOwnProperty.call(files,active)) active = "index.html";
+    if (!Object.prototype.hasOwnProperty.call(files,active)) active = Object.keys(files)[0] || "index.html";
     renderFileList(); updatePreview();
   }
   async function deleteFile(name) {
