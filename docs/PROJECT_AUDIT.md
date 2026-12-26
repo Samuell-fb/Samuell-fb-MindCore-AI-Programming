@@ -131,6 +131,6 @@ Esta auditoría no es certificación de seguridad ni prueba de penetración. No 
 1. Configurar `HF_TOKEN` en Supabase Edge Function Secrets. No compartir su valor por chat.
 2. Revisar saldo/precio de Hugging Face antes de permitir inferencia de pago.
 3. Facilitar dos cuentas independientes para la matriz A/B, sin enviar contraseñas.
-4. Cambiar la visibilidad del repositorio a privado y actualizar About desde GitHub Settings.
+4. El propietario puede copiar el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md` a About cuando disponga del acceso de edición del metadato. No se requiere cambiar la visibilidad.
 5. Revocar/rotar la clave OpenRouter incrustada en el HTML de referencia adjunto.
 
