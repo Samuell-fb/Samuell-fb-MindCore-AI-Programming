@@ -107,3 +107,12 @@ El trabajo de continuación está en una rama de desarrollo. PR #2 sigue abierto
 - No se ha podido ejecutar una prueba visual desde este entorno. El acceso directo HTTP no estuvo disponible en la herramienta; esto no se interpreta como fallo del Worker.
 - Supabase advisor ya no reporta `unindexed_foreign_keys` para `messages.user_id`; quedan 8 avisos informativos de índices no usados (incluye el índice nuevo que aún no ha recibido tráfico) y `auth_leaked_password_protection` deshabilitado por plan Free.
 - A/B con sesiones reales, Turnstile, URLs firmadas, carga/descarga en navegador y dispositivos siguen pendientes.
+
+
+## Aclaración de URL oficial y estado de backend · 26 de diciembre de 2026
+
+La URL oficial del producto es `https://mincoreaistudio.samugithub.workers.dev/`. El dominio es el hostname de producción del Worker `mincoreaistudio`; las URLs con `feature-` o prefijos únicos son únicamente Preview. El Worker oficial mantiene su versión desplegada el 23 de diciembre de 2026, porque `main` todavía no recibió el PR #2.
+
+La Edge Function `login-by-number` sí se desplegó en Supabase a la versión 10 usando el código revisado de `feature/mindcore-next-phase`. Esta versión elimina CORS universal y permite el origen oficial y los previews de MindCore. El despliegue se verificó mediante el inventario de Edge Functions y la lectura de la función activa. La prueba HTTP de preflight no se pudo completar desde este entorno por un fallo de resolución DNS; no se declara esa prueba de red como aprobada.
+
+El Preview más reciente de Cloudflare para el commit `50ad40f2dc5d64c7d7c159c783072d7141c00041` terminó SUCCESS: build `b226eaa6-39b3-462b-94db-0d64bde9ace2`. Esto valida la compilación de Preview, no la actualización de producción.
