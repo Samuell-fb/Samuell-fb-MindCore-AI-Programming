@@ -34,7 +34,8 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
   const viewNames = {
-    workspace: "Espacio de trabajo",
+    workspace: "Dashboard",
+    chat: "Chat",
     skills: "Skills de IA",
     files: "Mis archivos",
     memory: "Memoria",
@@ -78,7 +79,9 @@
     if (view === "code-studio") window.MINDCORE_CODE_STUDIO?.reload?.();
   }
 
-  $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+  $("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+  $("#chat-back-button")?.addEventListener("click", () => navigate("workspace"));
+  $("#chat-page-new-button")?.addEventListener("click", () => $("#chat-new-button")?.click());
   $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
   $("#help-button")?.addEventListener("click", () => toast("Consulta README.md y docs/ para ver la arquitectura y la configuración."));
   $("#mobile-account-tab")?.addEventListener("click", () => $("#top-auth-button")?.click());
