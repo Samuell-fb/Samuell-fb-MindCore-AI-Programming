@@ -7,8 +7,8 @@ const studio = await readFile(new URL("../assets/js/code-studio.js", import.meta
 const chat = await readFile(new URL("../assets/js/chat-experience.js", import.meta.url), "utf8");
 
 test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
-  assert.match(app, /\.not\("storage_path","like",owner\+"\\/code-studio\\/%"\)/);
-  assert.match(app, /!String\(row\.storage_path\|\|""\)\.startsWith\(owner\+"\\/code-studio\\/"\)/);
+  assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
+  assert.ok(app.includes('!String(row.storage_path||"").startsWith(owner+"/code-studio/")'));
 });
 
 test("Code Studio restores the remote project as the canonical copy", () => {
