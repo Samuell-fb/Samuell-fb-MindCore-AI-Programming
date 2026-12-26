@@ -8,22 +8,35 @@
 - Assets: `assets.directory = "./"`
 - Exclusiones: `.assetsignore`
 
-Cloudflare Workers Builds ejecuta `npx wrangler deploy` en `main`. El comando de Preview en la rama de desarrollo es `npx wrangler preview`; `wrangler.jsonc` debe mantener `"previews": {}`.
+Cloudflare Workers Builds está conectado al repositorio de GitHub. Los commits de la rama configurada disparan builds; los commits del PR pueden producir un Preview independiente. Una Preview no promueve código a producción.
 
-## Flujo seguro recomendado
-1. Trabajar en rama feature.
-2. Revisar diff y comprobar que no hay claves ni archivos privados.
-3. Ejecutar comprobaciones de sintaxis, pruebas y compilación Preview.
-4. Revisar PR, migraciones y cambios de Edge Functions.
-5. Aplicar migraciones solo después de respaldo y revisión.
-6. Desplegar Edge Functions necesarias y comprobar logs.
-7. Fusionar el PR a `main` después de aprobar la revisión.
-8. Confirmar build exitoso en Cloudflare y probar la URL pública.
+## Estado observado el 25–26 de diciembre de 2026
+- El Worker de producción existe y mantiene la URL oficial.
+- El último deployment de producción consultado por API fue el 23 de diciembre de 2026 a las 02:33 UTC.
+- Cloudflare comentó un Preview del PR #2 para el commit `a8ccb7db0a7af99157b24e6b8f11fd394351a2f1` el 24 de diciembre a las 00:52 UTC.
+- Esta sesión agregó nuevos commits a la rama; el resultado Preview del último commit debe confirmarse en el comentario de Cloudflare del PR.
+- No se hizo un despliegue manual de producción.
+- PR #2 continúa abierto como borrador; `main` no se ha actualizado con esta rama.
 
-## Estado actual
-- La corrección de Wrangler con Static Assets y `previews: {}` ya llegó a `main` y Cloudflare confirmó un despliegue exitoso.
-- Los módulos Code Studio, AI Agents, 3D Studio y el nuevo adaptador Hugging Face están en `feature/chat-history-persistence`; no deben considerarse desplegados en producción hasta que se fusione el PR.
-- La migración de historial en ese PR todavía requiere revisar/aplicar en Supabase.
-- El adapter Hugging Face requiere `HF_TOKEN` en Edge Function Secrets y una llamada real de prueba.
+## Flujo seguro de publicación
+1. Trabajar en `feature/mindcore-next-phase`.
+2. Revisar el diff, secretos, configuración y migraciones.
+3. Ejecutar GitHub Actions y corregir fallos.
+4. Abrir Preview de Cloudflare y probar Android/escritorio.
+5. Ejecutar E2E con dos cuentas para chats, memoria, archivos y almacenamiento.
+6. Revisar y aprobar PR #2.
+7. Antes de fusionar, confirmar compatibilidad de migraciones/Edge Functions con producción.
+8. Fusionar solamente con aprobación explícita.
+9. Confirmar el nuevo deployment de producción y probar la URL oficial.
 
-No cambies el Worker a una rama feature para intentar publicar cambios no revisados.
+## Supabase
+- La migración de historial está registrada en producción como `20261223010515_chat_history_persistence`; el archivo de la rama usa ahora ese mismo timestamp.
+- La migración `20261226001710_restrict_rls_auto_enable_execute` ya se aplicó y verificó en el proyecto.
+- No vuelvas a aplicar esas migraciones manualmente.
+- La clave `HF_TOKEN` y claves de proveedores deben permanecer solo en Edge Function Secrets.
+
+## Privacidad del repositorio
+GitHub reportó el repositorio como público durante esta revisión. Para cambiarlo a privado, primero verifica en GitHub Settings → Applications → Installed GitHub Apps que Cloudflare Workers & Pages tenga acceso a este repositorio (no solo a repositorios públicos). Después cambia la visibilidad desde GitHub Settings → General → Danger Zone y valida que Cloudflare conserve acceso y siga generando Previews. La acción GitHub disponible en esta sesión no permite cambiar la visibilidad.
+
+## Integración de GitHub About
+El conector usado aquí puede leer/editar archivos, pero no el campo About/Description del repositorio. Usa el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md` y actualízalo manualmente en GitHub.
