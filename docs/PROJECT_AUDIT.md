@@ -131,3 +131,8 @@ Se encontraron y corrigieron en la rama riesgos de carrera y consistencia:
 - Se añadió y verificó el índice public.messages_user_id_idx.
 
 Las correcciones del frontend están en feature/mindcore-next-phase; la Edge Function de login todavía no se ha actualizado en producción. Las pruebas estáticas no prueban por sí solas RLS ni Storage. A/B, logout/login, recarga, enlaces firmados, Turnstile y pruebas visuales siguen pendientes.
+
+
+## Resultado CI y Preview · 26 de diciembre de 2026
+
+El commit `9dd5fe90e336f2f5fa292d68f8ef8e238448e571` pasó las ejecuciones GitHub Actions push #164 y pull_request #165. La suite incluye 11 regresiones estáticas, chequeo de sintaxis JS, pruebas Deno y `deno check` de las cuatro Edge Functions activas. Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac` también terminó en SUCCESS y corresponde al mismo SHA. La prueba visual directa y E2E A/B no se pudieron realizar en este entorno y no se declaran aprobadas.
