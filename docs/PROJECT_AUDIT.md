@@ -136,3 +136,10 @@ Las correcciones del frontend están en feature/mindcore-next-phase; la Edge Fun
 ## Resultado CI y Preview · 26 de diciembre de 2026
 
 El commit `9dd5fe90e336f2f5fa292d68f8ef8e238448e571` pasó las ejecuciones GitHub Actions push #164 y pull_request #165. La suite incluye 11 regresiones estáticas, chequeo de sintaxis JS, pruebas Deno y `deno check` de las cuatro Edge Functions activas. Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac` también terminó en SUCCESS y corresponde al mismo SHA. La prueba visual directa y E2E A/B no se pudieron realizar en este entorno y no se declaran aprobadas.
+
+
+## Estado de publicación oficial y Edge Function · 26 de diciembre de 2026
+
+La URL canónica del sitio es `https://mincoreaistudio.samugithub.workers.dev/`. El Worker de producción `mincoreaistudio` continúa en su despliegue del 23 de diciembre de 2026; el Preview de la rama no debe confundirse con esa URL. El último Preview build `b226eaa6-39b3-462b-94db-0d64bde9ace2` corresponde al commit `50ad40f2dc5d64c7d7c159c783072d7141c00041` y terminó correctamente.
+
+La Edge Function `login-by-number` está desplegada en Supabase como versión 10 con CORS limitado a los orígenes MindCore permitidos. La revisión del inventario y del código activo confirma la versión y que ya no contiene el comodín CORS. La petición HTTP OPTIONS desde este entorno no pudo ejecutarse porque la resolución DNS al endpoint Supabase falló; por lo tanto, la preflight de red sigue sin validación externa.
