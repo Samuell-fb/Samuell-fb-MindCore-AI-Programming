@@ -8,6 +8,7 @@ docs/
 supabase/
 skills/
 plugins/
+tests/
 README.md
 .gitignore
 netlify.toml
