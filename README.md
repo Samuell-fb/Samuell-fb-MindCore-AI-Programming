@@ -103,3 +103,11 @@ La rama feature/mindcore-next-phase contiene correcciones recientes para la cons
 - Commit de referencia: `9dd5fe90e336f2f5fa292d68f8ef8e238448e571`.
 - GitHub Actions: ejecución push #164 y pull_request #165 completadas con éxito; sintaxis, 11 pruebas estáticas de regresión y comprobación Deno/TypeScript de cuatro Edge Functions.
 - Cloudflare Preview: build `4f630e72-b580-4418-95fd-e63581db23ac` completado con éxito para el mismo commit. La prueba visual desde navegador y E2E con cuentas reales siguen pendientes.
+
+
+## Sitio oficial y Preview de desarrollo
+
+- **Sitio oficial de producción:** https://mincoreaistudio.samugithub.workers.dev/ (Worker `mincoreaistudio`, despliegue actualmente enlazado a `main`).
+- **Preview de la rama:** https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev (solo para validación; no reemplaza la URL oficial).
+- La última compilación de Preview corresponde al commit `50ad40f2dc5d64c7d7c159c783072d7141c00041` y terminó correctamente. El Worker oficial aún tiene el despliegue anterior del 23 de diciembre de 2026; no afirmar que el frontend de esta rama ya está publicado en producción.
+- Supabase `login-by-number` se actualizó a la versión 10 el 26 de diciembre de 2026 para limitar CORS al origen oficial y a los previews autorizados.
