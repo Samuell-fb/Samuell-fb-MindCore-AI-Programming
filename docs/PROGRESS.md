@@ -113,3 +113,17 @@ No se ha creado ni se utilizará una URL alternativa para presentar MindCore. La
 - La portada pública se muestra cuando no hay sesión; después de iniciar sesión o restaurar una sesión se muestra el workspace. El cierre de sesión devuelve a la portada.
 - No se modificó el esquema de Supabase, los secretos ni el Worker de producción.
 - El repositorio permanece público por decisión del propietario. El texto recomendado de GitHub About está actualizado en `docs/GITHUB_ABOUT_DESCRIPTION.md`, pero la conexión actual no puede escribir los metadatos del repositorio.
+
+
+## Verificación del rediseño de interfaz · 25 de diciembre de 2026
+
+- Rama `feature/mindcore-next-phase`, HEAD `785fb13c1d6f5180e563d64409a94424a8751aa1`.
+- Se añadió la portada pública responsive inspirada en la primera referencia visual, con hero neural, navegación y CTA de registro.
+- El área autenticada se reorganizó como Dashboard, Chat, Code Studio, AI Agents, Skills, 3D Studio, Modelos, Mis archivos, Memoria y Complementos.
+- Dashboard y Chat son vistas separadas. La navegación móvil prioriza Inicio, Chat, Código, Archivos y Perfil.
+- Code Studio incluye un asistente contextual que envía una copia del proyecto al chat; no modifica los archivos del usuario automáticamente.
+- Se mantuvieron los flujos Supabase/Auth, el historial, las Skills, la biblioteca privada y el preview aislado.
+- Se añadieron guardas estáticas para portada, rutas de navegación, asistente, iframe sandbox, responsive y ausencia de IDs duplicados.
+- GitHub Actions push #256 para este HEAD: **SUCCESS**. Sintaxis JavaScript y pruebas estáticas pasaron; tests Deno de artefactos y type checks de las cuatro Edge Functions pasaron.
+- No se ha fusionado el PR ni se ha actualizado el Worker oficial. Las pruebas E2E de Auth, sesión A/B y navegación visual desde dispositivos reales siguen pendientes.
+- El repositorio permanece público por decisión del propietario.
