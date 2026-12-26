@@ -96,3 +96,10 @@ Descripción corta del repositorio: consulta [docs/GITHUB_ABOUT_DESCRIPTION.md](
 ## Estado de verificación (26 de diciembre de 2026)
 
 La rama feature/mindcore-next-phase contiene correcciones recientes para la consistencia de archivos y el aislamiento de sesión: subida de Mis archivos con comprobación de metadata y limpieza compensatoria, respuestas obsoletas descartadas al cambiar de cuenta, restauración de Code Studio desde la copia remota incluso cuando está vacía, y consultas de historial/adjuntos vinculadas al propietario capturado. El PR #2 permanece Draft. Antes de integrarlo siguen pendientes las pruebas E2E con dos cuentas, Auth/Turnstile y revisión visual móvil/escritorio. AI Agents todavía no ejecuta herramientas autónomas y 3D Studio todavía no crea modelos; ambas capacidades están identificadas como pendientes.
+
+
+## Verificación de la revisión correctiva · 26 de diciembre de 2026
+
+- Commit de referencia: `9dd5fe90e336f2f5fa292d68f8ef8e238448e571`.
+- GitHub Actions: ejecución push #164 y pull_request #165 completadas con éxito; sintaxis, 11 pruebas estáticas de regresión y comprobación Deno/TypeScript de cuatro Edge Functions.
+- Cloudflare Preview: build `4f630e72-b580-4418-95fd-e63581db23ac` completado con éxito para el mismo commit. La prueba visual desde navegador y E2E con cuentas reales siguen pendientes.
