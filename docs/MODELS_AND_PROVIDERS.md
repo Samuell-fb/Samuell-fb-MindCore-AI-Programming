@@ -22,7 +22,7 @@ El navegador envía el ID público del modelo y las preferencias al Supabase Edg
 | OpenRouter Free Router | OpenRouter | `openrouter/free` | Seleccionable; no probado desde MindCore en una solicitud autenticada |
 | DeepSeek V4.1 Flash-1214 | HF / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | Pendiente de token, ruta y prueba real |
 | Kimi K3.1 Pro | HF / Together | `moonshotai/Kimi-K3.1-Pro:together` | Pendiente de token, ruta y prueba real |
-| GLM 5.3 Flash | HF / DeepInfra | `zai-org/GLM-5.3-Flash:deepinfra` | Pendiente de token, ruta y prueba real |
+| GLM 5.3 Flash | HF / Fireworks | `zai-org/GLM-5.3-Flash:fireworks-ai` | Pendiente de token, ruta y prueba real |
 
 Los IDs HF están presentes en `assets/js/models.js` y en el allowlist de Supabase `ai-gateway` v15. Eso confirma el registro y validación del ID en el código, no que la ruta de inferencia esté disponible o ya haya respondido con éxito.
 
@@ -34,7 +34,7 @@ El servidor usa el secreto `HF_TOKEN` para el endpoint oficial unificado:
 IDs registrados:
 - `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`
 - `moonshotai/Kimi-K3.1-Pro:together`
-- `zai-org/GLM-5.3-Flash:deepinfra`
+- `zai-org/GLM-5.3-Flash:fireworks-ai`
 
 ### Protección de costes
 
@@ -50,6 +50,18 @@ IDs registrados:
 - `HF_INFERENCE_ALLOW_PAID=true`: solo después de que el propietario revise coste/cuota y autorice usar inferencia que puede generar cargos.
 
 No enviar ni pegar `HF_TOKEN` en el chat. Debe configurarse en Supabase → Edge Functions → Secrets.
+
+### Snapshot de precios publicados por Hugging Face
+
+Consulta realizada el 25 de diciembre de 2026. Son precios visibles por 1 millón de tokens y pueden cambiar; se muestran para que el propietario revise el coste, no para activar consumo automático.
+
+| Modelo | Proveedor fijado | Entrada / 1M tokens | Salida / 1M tokens |
+|---|---|---:|---:|
+| DeepSeek V4.1 Flash-1214 | DeepInfra | US$0.10 | US$0.29 |
+| Kimi K3.1 Pro | Together | US$2.00 | US$10.00 |
+| GLM 5.3 Flash | Fireworks | US$0.08 | US$0.25 |
+
+Fuentes: catálogo oficial de [DeepSeek](https://huggingface.co/inference/models?search=deepseek-ai%2FDeepSeek-V4.1-Flash-1214), [Kimi](https://huggingface.co/inference/models?search=moonshotai%2FKimi-K3.1-Pro) y [GLM 5.3 Flash](https://huggingface.co/zai-org/GLM-5.3-Flash?inference_api=true&inference_provider=fireworks-ai). Los precios finales y la disponibilidad dependen de la cuenta y pueden cambiar.
 
 ## OpenRouter Free Router
 
