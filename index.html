@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#090d19">
-  <meta name="description" content="MindCore AI Studio: programa, aprende y crea con herramientas de inteligencia artificial.">
-  <title>MindCore AI Studio</title>
+  <meta name="description" content="MindCore AI Programming: chat multimodelo, memoria controlada, proyectos, Skills, Code Studio y creación asistida con IA.">
+  <meta property="og:title" content="MindCore AI Programming">
+  <meta property="og:description" content="Diseña, programa y crea con un entorno de IA multimodelo conectado a tus proyectos.">
+  <meta property="og:type" content="website">
+  <title>MindCore AI Programming</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230d1728'/%3E%3Cpath d='M12 42V22l10 12 10-12 10 12 10-12v20' fill='none' stroke='%2369e6ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
@@ -26,17 +29,24 @@
         <button class="nav-link" type="button" data-view="files"><span class="nav-icon">▤</span><span>Mis archivos</span></button>
         <button class="nav-link" type="button" data-view="memory"><span class="nav-icon">◉</span><span>Memoria</span></button>
         <button class="nav-link" type="button" data-view="models"><span class="nav-icon">◇</span><span>Modelos de IA</span></button>
+        <div class="workspace-label nav-section-label">CREACIÓN</div>
+        <button class="nav-link" type="button" data-view="code-studio"><span class="nav-icon">⌘</span><span>Code Studio</span></button>
+        <button class="nav-link" type="button" data-view="ai-agents"><span class="nav-icon">✧</span><span>AI Agents</span></button>
+        <button class="nav-link" type="button" data-view="3d-studio"><span class="nav-icon">◈</span><span>3D Studio</span></button>
       </nav>
       <div class="sidebar-divider"></div>
       <div class="workspace-label">PROYECTO</div>
       <button class="project-link" type="button" data-view="workspace"><span class="project-dot"></span><span><strong>Mi primer proyecto</strong><small>Espacio personal</small></span><span class="project-menu">···</span></button>
+      <div class="workspace-label conversations-label">CONVERSACIONES</div>
+      <div class="conversation-list" id="conversation-list" aria-label="Chats guardados">
+        <p class="conversation-list-empty">Inicia sesión para ver tus chats guardados.</p>
+      </div>
       <div class="sidebar-spacer"></div>
       <div class="phase-card">
-        <div class="phase-card-top"><span class="tiny-live"></span><span>DESARROLLO ACTIVO</span></div>
-        <strong>Construyendo MindCore</strong>
-        <p>La base visual está lista. Las conexiones reales se activarán por fases.</p>
-        <div class="phase-progress"><span></span></div>
-        <div class="phase-footer"><span>Fase 1 de 5</span><span>Interfaz</span></div>
+        <div class="phase-card-top"><span class="tiny-live"></span><span>ESTADO DEL PROYECTO</span></div>
+        <strong>Workspace en evolución</strong>
+        <p>Chat, memoria, archivos y herramientas avanzan por fases. Las capacidades no verificadas permanecen identificadas como pendientes.</p>
+        <div class="phase-footer"><span>Rama de revisión</span><span>MindCore 2.0</span></div>
       </div>
       <div class="sidebar-user">
         <div class="avatar">MC</div><div class="sidebar-user-copy"><strong>Invitado</strong><small>Vista previa</small></div>
@@ -90,7 +100,7 @@
                 </g>
                 <path d="M278 69v245" stroke="#9e7dff" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="3 7"/>
               </svg>
-              <div class="core-label label-top">MINDCORE / NEURAL ENGINE</div><div class="core-label label-bottom">AI SYSTEM ONLINE</div>
+              <div class="core-label label-top">MINDCORE / NEURAL CORE</div><div class="core-label label-bottom">CREATIVE WORKSPACE</div>
               <div class="core-code-card"><span>● ● ●</span><small>assistant_core.js</small><code>const mind = await<br>MindCore.build(idea);</code><b>✓ READY TO CREATE</b></div>
               <div class="core-metric"><span>NEURAL CORE</span><strong>ACTIVE</strong><i></i></div>
               <div class="visual-node node-one"></div><div class="visual-node node-two"></div><div class="visual-node node-three"></div>
@@ -105,7 +115,7 @@
 
           <div class="workspace-heading">
             <div><span class="section-kicker">TU ESTUDIO DIGITAL</span><h2>Espacio de trabajo</h2></div>
-            <div class="workspace-heading-right"><span class="preview-badge">VISTA PREVIA</span><span class="date-label">PRIMERA VERSIÓN</span></div>
+            <div class="workspace-heading-right"><span class="preview-badge">MÓDULOS POR FASES</span><span class="date-label">MINDCORE WORKSPACE</span></div>
           </div>
 
           <div class="workspace-grid">
@@ -130,7 +140,7 @@
                 <textarea id="prompt-input" rows="2" placeholder="Describe lo que quieres programar..." maxlength="12000"></textarea>
                 <div class="composer-bottom">
                   <div class="composer-tools"><button class="tool-button attach-pill" type="button" id="attach-button"><span>＋</span> Adjuntar</button><input id="file-picker" type="file" accept="*/*" multiple hidden><span class="composer-hint">Imágenes · audio · vídeo · código · ZIP · documentos</span></div>
-                  <div class="composer-send-area"><div class="model-picker-wrap"><button class="model-chip model-picker-trigger" id="model-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="model-chip-logo" id="active-model-logo">✦</span><span class="model-chip-copy"><small id="active-model-provider">MINDCORE AUTO</small><strong id="active-model-name">Selección inteligente</strong></span><span class="model-picker-chevron">⌄</span></button><div class="model-picker-menu" id="model-picker-menu" role="listbox" aria-label="Elegir modelo" hidden></div></div><button class="send-button" type="submit" aria-label="Enviar mensaje">↑</button></div>
+                  <div class="composer-send-area"><label class="sr-only" for="reasoning-level">Nivel de razonamiento</label><select id="reasoning-level" class="reasoning-select" aria-label="Nivel de razonamiento" title="El modelo aplicará el nivel disponible que admita su proveedor"><option value="low">Rápido</option><option value="medium" selected>Equilibrado</option><option value="high">Profundo</option><option value="max">Máximo</option></select><div class="model-picker-wrap"><button class="model-chip model-picker-trigger" id="model-picker-trigger" type="button" aria-haspopup="listbox" aria-expanded="false"><span class="model-chip-logo" id="active-model-logo">✦</span><span class="model-chip-copy"><small id="active-model-provider">MINDCORE AUTO</small><strong id="active-model-name">Selección inteligente</strong></span><span class="model-picker-chevron">⌄</span></button><div class="model-picker-menu" id="model-picker-menu" role="listbox" aria-label="Elegir modelo" hidden></div></div><button class="send-button" type="submit" aria-label="Enviar mensaje">↑</button></div>
                 </div>
               </form>
               <p class="disclaimer">Los archivos se guardan en tu espacio privado. La IA recibe el texto o los formatos multimodales compatibles; no se ejecutan archivos adjuntos.</p>
@@ -141,7 +151,7 @@
                 <div class="rail-heading"><div><span class="section-kicker">CONFIGURACIÓN</span><h3>Modelo activo</h3></div><span class="rail-icon">◇</span></div>
                 <label class="sr-only" for="model-select">Seleccionar modelo</label>
                 <select id="model-select" class="model-select" aria-label="Seleccionar modelo" hidden><option value="auto">Auto · Selección inteligente</option></select>
-                <div class="active-model-summary" id="active-model-summary"><span class="model-chip-logo">✦</span><div><small>ENRUTAMIENTO</small><strong>Auto · selección inteligente</strong><span>Reintento automático si el proveedor limita el uso.</span></div></div>
+                <div class="active-model-summary" id="active-model-summary"><span class="model-chip-logo">✦</span><div><small>ENRUTAMIENTO</small><strong>Auto · selección inteligente</strong><span>Reintento automático si el proveedor limita el uso.</span></div></div><div class="reasoning-help"><strong>Razonamiento por proveedor</strong><p>Los niveles Rápido, Equilibrado, Profundo y Máximo usan parámetros reales cuando el modelo los admite. Si no, se conserva el modo predeterminado.</p></div>
                 <div class="provider-row"><span class="provider-indicator"></span><span>Conectores configurados en Supabase</span><small>Multi</small></div>
               </section>
               <section class="glass-card compact-card">
@@ -151,7 +161,7 @@
                 <div class="mini-skill"><span class="mini-skill-icon green">◇</span><div><strong>Database Planner</strong><small>SQL · Arquitectura</small></div><span class="skill-status">Base</span></div>
               </section>
               <section class="glass-card memory-card">
-                <div class="memory-card-orb">◉</div><div><span class="section-kicker">MEMORIA PERSONAL</span><h3>Un asistente que aprende tu contexto.</h3><p>La memoria privada se guardará por cuenta, con controles para revisar y eliminar recuerdos.</p><button class="text-action" type="button" data-view="memory">Explorar memoria ↗</button></div>
+                <div class="memory-card-orb">◉</div><div><span class="section-kicker">MEMORIA PERSONAL</span><h3>Tu contexto, bajo tu control.</h3><p>Guarda recuerdos manualmente, revísalos, edítalos, páusalos o elimínalos. Solo los recuerdos activos se usan como contexto.</p><button class="text-action" type="button" data-view="memory">Explorar memoria ↗</button></div>
               </section>
             </aside>
           </div>
@@ -192,18 +202,51 @@
 
         <section class="view-panel" data-view-panel="files" hidden>
           <div class="page-title-row"><div><span class="section-kicker">TUS RECURSOS</span><h1>Mis archivos</h1><p>Adjuntos, documentos y recursos de tus proyectos.</p></div><button class="primary-button" type="button" id="files-add-button">＋ Añadir archivos</button></div>
-          <div class="upload-zone" id="upload-zone"><div class="upload-icon">⇧</div><h2>Deja tus archivos aquí</h2><p>O selecciona archivos desde tu dispositivo. Esta vista previa los mantiene localmente en el navegador.</p><button class="secondary-button" type="button" id="files-browse-button">Seleccionar archivos</button><small>El almacenamiento privado en Supabase se conectará en la fase 4.</small></div>
+          <div class="upload-zone" id="upload-zone"><div class="upload-icon">⇧</div><h2>Sube a tu biblioteca privada</h2><p>Los archivos se guardan en Supabase Storage dentro de tu cuenta. Los formatos que la IA no pueda leer seguirán disponibles para descargar.</p><button class="secondary-button" type="button" id="files-browse-button">Seleccionar archivos</button><small>Límite actual: 20 MB por archivo. Requiere iniciar sesión.</small></div>
           <input type="file" id="files-picker" multiple hidden>
-          <div class="files-section-heading"><h2>Archivos seleccionados</h2><span id="file-count">0 elementos</span></div>
-          <div class="file-list" id="file-list"><div class="empty-files"><span>▤</span><strong>Aún no hay archivos</strong><p>Los archivos que selecciones aparecerán aquí durante esta sesión.</p></div></div>
-          <div class="secondary-note">Los tipos de archivo se conservarán en sus metadatos. Nunca se ejecutarán archivos subidos como código en el servidor.</div>
+          <div class="files-section-heading"><h2>Mi biblioteca</h2><span id="file-count">0 elementos</span></div>
+          <div class="file-list" id="file-list"><div class="empty-files"><span>▤</span><strong>Tu biblioteca está vacía</strong><p>Inicia sesión para guardar archivos privados.</p></div></div>
+          <div class="secondary-note">Los archivos se almacenan en el bucket privado <code>user-files</code>. Las descargas usan enlaces firmados temporales. MindCore nunca ejecuta automáticamente archivos subidos.</div>
         </section>
 
         <section class="view-panel" data-view-panel="memory" hidden>
-          <div class="page-title-row"><div><span class="section-kicker">CONTEXTO PERSISTENTE</span><h1>Memoria</h1><p>El contexto que MindCore podrá recordar entre conversaciones.</p></div><span class="preview-badge">DISEÑO DE FASE 4</span></div>
-          <div class="memory-hero glass-card"><div class="memory-hero-visual">◉</div><div><span class="section-kicker">MEMORIA CONTROLADA POR TI</span><h2>Tu contexto, tus reglas.</h2><p>La memoria se asociará a tu cuenta. Podrás revisar cada recuerdo, editarlo, desactivarlo o eliminarlo.</p></div></div>
-          <div class="memory-grid"><article class="memory-tile"><span class="tile-icon cyan">⌘</span><h3>Preferencias</h3><p>Lenguajes, herramientas y estilo de respuesta.</p><span class="tile-state">Diseñada</span></article><article class="memory-tile"><span class="tile-icon purple">▤</span><h3>Proyectos</h3><p>Objetivos, decisiones y contexto de tus proyectos.</p><span class="tile-state">Diseñada</span></article><article class="memory-tile"><span class="tile-icon green">◷</span><h3>Historial útil</h3><p>Datos importantes que decidas conservar.</p><span class="tile-state">Diseñada</span></article></div>
-          <div class="secondary-note">Todavía no se guarda memoria. Primero se implementarán Auth, perfiles y políticas RLS.</div>
+          <div class="page-title-row">
+            <div><span class="section-kicker">CONTEXTO PERSISTENTE</span><h1>Memoria</h1><p>Guarda solo los datos que tú elijas conservar para futuras conversaciones.</p></div>
+            <span class="preview-badge">CONTROL MANUAL</span>
+          </div>
+          <div class="memory-hero glass-card">
+            <div class="memory-hero-visual">◉</div>
+            <div><span class="section-kicker">MEMORIA CONTROLADA POR TI</span><h2>Tu contexto, tus reglas.</h2><p>Los recuerdos se guardan en tu cuenta de Supabase. Puedes editarlos, pausarlos o eliminarlos cuando quieras. MindCore no añade recuerdos automáticamente.</p></div>
+          </div>
+          <div class="memory-workspace">
+            <form id="memory-form" class="glass-card memory-editor">
+              <div class="studio-panel-heading"><div><span class="section-kicker">NUEVO RECUERDO</span><h2 id="memory-form-title">Guardar un recuerdo</h2></div><span class="studio-preview-state">PRIVADO</span></div>
+              <div class="memory-editor-fields">
+                <label for="memory-label">Título</label>
+                <input id="memory-label" type="text" maxlength="100" required placeholder="Ej. Prefiero ejemplos en JavaScript">
+                <label for="memory-category">Categoría</label>
+                <select id="memory-category" class="model-select">
+                  <option value="preferences">Preferencias</option>
+                  <option value="projects">Proyectos</option>
+                  <option value="workflow">Forma de trabajar</option>
+                  <option value="general">General</option>
+                </select>
+                <label for="memory-content">Contenido</label>
+                <textarea id="memory-content" maxlength="5000" rows="5" required placeholder="Escribe el dato que quieres que MindCore tenga presente..."></textarea>
+                <div class="memory-editor-actions">
+                  <button class="secondary-button" id="memory-cancel-edit" type="button" hidden>Cancelar edición</button>
+                  <button class="primary-button" id="memory-submit" type="submit">Guardar recuerdo</button>
+                </div>
+              </div>
+              <p class="memory-privacy-note">No guardes contraseñas, claves API, información financiera ni datos sensibles. Los recuerdos activos pueden aparecer como contexto en tus conversaciones, pero no sustituyen las instrucciones del sistema.</p>
+            </form>
+            <section class="glass-card memory-list-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">TU BIBLIOTECA</span><h2>Recuerdos guardados</h2></div><span class="studio-preview-state" id="memory-count">0 RECUERDOS</span></div>
+              <div class="memory-list-toolbar"><label class="search-box"><span>⌕</span><input id="memory-search" type="search" placeholder="Buscar recuerdos..."></label><button class="secondary-button" id="memory-refresh" type="button">↻ Actualizar</button></div>
+              <div id="memory-list" class="memory-list" aria-live="polite"><p class="memory-empty">Inicia sesión para consultar tu memoria privada.</p></div>
+            </section>
+          </div>
+          <div class="secondary-note">Los recuerdos se guardan solo cuando pulsas “Guardar recuerdo”. Puedes desactivar un recuerdo para que deje de incluirse en el contexto de la IA sin eliminarlo.</div>
         </section>
 
         <section class="view-panel" data-view-panel="models" hidden>
@@ -211,9 +254,132 @@
           <div class="models-grid model-catalog-grid" id="models-grid" aria-live="polite"></div>
           <div class="info-strip"><span class="info-symbol">◇</span><div><strong>Las claves nunca estarán en el navegador.</strong><p>Las solicitudes pasarán por una Edge Function de Supabase. Los secretos de cada proveedor vivirán exclusivamente en el servidor.</p></div></div>
         </section>
+
+        <section class="view-panel" data-view-panel="code-studio" hidden>
+          <div class="page-title-row">
+            <div><span class="section-kicker">ENTORNO DE DESARROLLO</span><h1>Code Studio</h1><p>Trabaja en archivos separados, sincroniza tu proyecto privado y prueba una vista previa aislada.</p></div>
+            <span class="preview-badge">EDITOR WEB · SIN TERMINAL</span>
+          </div>
+          <div class="studio-toolbar studio-project-toolbar">
+            <div class="studio-project-identity">
+              <div class="studio-file-tab"><span class="studio-file-dot"></span><strong>MindCore Web Project</strong><small>HTML · CSS · JS</small></div>
+              <span id="studio-save-status" class="studio-save-status" role="status">Borrador local</span>
+            </div>
+            <div class="studio-toolbar-actions">
+              <button class="secondary-button" id="studio-new-file-button" type="button">＋ Archivo</button>
+              <button class="secondary-button" id="studio-import-button" type="button">↑ Importar</button>
+              <input id="studio-import-picker" type="file" accept=".html,.htm,.css,.js,.mjs,.ts,.json,.md,.txt,.py" multiple hidden>
+              <button class="secondary-button" id="studio-save-button" type="button">Guardar proyecto</button>
+              <button class="secondary-button" id="studio-preview-button" type="button">▶ Vista previa</button>
+              <button class="secondary-button" id="studio-download-button" type="button">↓ Descargar archivo</button>
+            <button class="primary-button" id="studio-download-project-button" type="button">⇩ Descargar ZIP</button>
+            </div>
+          </div>
+          <div class="studio-layout studio-workspace-layout">
+            <aside class="glass-card studio-explorer-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">EXPLORADOR</span><h2>Archivos</h2></div><span class="studio-preview-state">PROJECT</span></div>
+              <div id="studio-file-tree" class="studio-file-tree" role="tree" aria-label="Archivos del proyecto"></div>
+              <div class="studio-explorer-footer"><span>●</span><small id="studio-storage-label">Borrador de este navegador</small></div>
+            </aside>
+            <section class="glass-card studio-editor-card">
+              <div id="studio-file-tabs" class="studio-file-tabs" role="tablist" aria-label="Pestañas de archivos"></div>
+              <div class="studio-panel-heading studio-editor-heading"><div><span class="section-kicker">EDITOR</span><h2 id="studio-current-file">index.html</h2></div><span id="studio-current-info" class="studio-local-state"><i></i> HTML5</span></div>
+              <label class="sr-only" for="studio-code-input">Contenido del archivo seleccionado</label>
+              <textarea id="studio-code-input" class="studio-code-input" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código" wrap="off" autocorrect="off"></textarea>
+              <div class="studio-editor-footer">
+                <label class="studio-toggle"><input id="studio-allow-scripts" type="checkbox"><span>Permitir JavaScript del proyecto en la vista previa aislada</span></label>
+                <span id="studio-char-count">0 caracteres</span>
+              </div>
+            </section>
+            <section class="glass-card studio-preview-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">VISTA PREVIA</span><h2>Resultado</h2></div><span class="studio-preview-state">SANDBOX</span></div>
+              <iframe id="studio-preview-frame" class="studio-preview-frame" title="Vista previa aislada del proyecto web" sandbox=""></iframe>
+              <p class="studio-footnote">Se ejecuta en un iframe sin acceso al origen principal. No existe terminal ni ejecución de código arbitrario en el servidor.</p>
+            </section>
+          </div>
+          <div class="studio-bottom-actions">
+            <div><strong>¿Necesitas ayuda con tu proyecto?</strong><span>Envía los archivos abiertos a MindCore para obtener revisión, explicación o mejoras.</span></div>
+            <button class="primary-button" id="studio-send-chat" type="button">Consultar a MindCore ↗</button>
+          </div>
+        </section>
+
+        <section class="view-panel" data-view-panel="ai-agents" hidden>
+          <div class="page-title-row">
+            <div><span class="section-kicker">PLANIFICACIÓN Y ORQUESTACIÓN</span><h1>AI Agents</h1><p>Define un objetivo y prepara un plan verificable con el asistente de MindCore.</p></div>
+            <span class="preview-badge">PLANIFICACIÓN ASISTIDA</span>
+          </div>
+          <div class="agent-hero glass-card">
+            <div class="agent-orb">✧</div>
+            <div><span class="section-kicker">MINDCORE TASK MANAGER</span><h2>Convierte una idea en un plan de trabajo.</h2><p>MindCore puede ayudarte a descomponer un objetivo, definir entregables y criterios de aceptación. La ejecución autónoma de herramientas y subagentes todavía no está habilitada.</p></div>
+          </div>
+          <div class="studio-layout agent-layout">
+            <section class="glass-card agent-plan-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA TAREA</span><h2>¿Qué quieres conseguir?</h2></div><span class="studio-preview-state">BORRADOR</span></div>
+              <label class="sr-only" for="agent-goal-input">Objetivo de la tarea</label>
+              <textarea id="agent-goal-input" class="agent-goal-input" maxlength="6000" placeholder="Ej. Analiza mi proyecto, identifica errores, propón una arquitectura y crea un plan de pruebas..."></textarea>
+              <div class="agent-plan-footer"><span>Se enviará como solicitud de planificación al chat.</span><button class="primary-button" id="agent-plan-button" type="button">Preparar plan ↗</button></div>
+            </section>
+            <section class="glass-card agent-status-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">CAPACIDADES</span><h2>Estado de los agentes</h2></div></div>
+              <div class="agent-status-row"><span class="agent-status-icon cyan">✓</span><div><strong>Planificación con IA</strong><small>Disponible a través del chat conectado.</small></div><span class="agent-state-ready">Disponible</span></div>
+              <div class="agent-status-row"><span class="agent-status-icon purple">⌘</span><div><strong>Edición de repositorios</strong><small>Requiere un adaptador de herramientas con permisos.</small></div><span class="agent-state-pending">Pendiente</span></div>
+              <div class="agent-status-row"><span class="agent-status-icon orange">▣</span><div><strong>Terminal y navegador</strong><small>Necesitan un sandbox y conectores seguros.</small></div><span class="agent-state-pending">Pendiente</span></div>
+              <div class="agent-status-row"><span class="agent-status-icon green">◷</span><div><strong>Tareas persistentes</strong><small>Requieren cola, eventos y recuperación en backend.</small></div><span class="agent-state-pending">Pendiente</span></div>
+            </section>
+          </div>
+          <div class="info-strip"><span class="info-symbol">i</span><div><strong>Sin agentes ficticios.</strong><p>Esta vista no afirma que haya tareas en ejecución ni muestra porcentajes simulados. Los estados cambiarán cuando exista un orquestador real.</p></div></div>
+        </section>
+
+        <section class="view-panel" data-view-panel="3d-studio" hidden>
+          <div class="page-title-row">
+            <div><span class="section-kicker">GENERACIÓN DE ACTIVOS</span><h1>3D Studio</h1><p>Un taller para preparar modelos 3D desde texto o imágenes, con una cola de tareas y visor como siguiente integración.</p></div>
+            <span class="preview-badge">INTEGRACIÓN EN PREPARACIÓN</span>
+          </div>
+          <div class="three-d-hero glass-card">
+            <div class="three-d-orb">◈</div>
+            <div><span class="section-kicker">MINDCORE / 3D WORKSHOP</span><h2>De una descripción a un activo tridimensional.</h2><p>La interfaz prepara los flujos. Antes de activar la generación se deben validar los endpoints, parámetros, licencias y cuotas de cada Space.</p></div>
+          </div>
+          <div class="three-d-workflow glass-card">
+            <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA GENERACIÓN</span><h2>Configura tu modelo</h2></div><span class="studio-preview-state">SIN EJECUTAR</span></div>
+            <label for="three-d-mode">Tipo de creación</label>
+            <select id="three-d-mode" class="model-select">
+              <option value="text">Texto a 3D</option>
+              <option value="image">Imagen a 3D</option>
+              <option value="multi-image">Varias imágenes a 3D</option>
+            </select>
+            <label for="three-d-model">Modelo candidato</label>
+            <select id="three-d-model" class="model-select">
+              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2 · Imagen a 3D</option>
+              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1 · Texto/imagen a 3D</option>
+              <option value="stabilityai/stable-fast-3d" disabled>Stable Fast 3D · Esquema por verificar</option>
+            </select>
+            <label for="three-d-prompt">Describe el objeto o personaje</label>
+            <textarea id="three-d-prompt" class="three-d-prompt" maxlength="3000" placeholder="Ej. Un robot explorador de estilo low-poly, con paneles de energía azules..."></textarea>
+            <div class="three-d-actions">
+              <span>Primero se consulta el esquema real del Space. Esta verificación no inicia una generación ni consume una ejecución GPU.</span>
+              <button class="secondary-button" id="three-d-inspect-button" type="button">Verificar API del modelo</button>
+              <button class="secondary-button" id="three-d-send-chat" type="button">Pedir ayuda al chat ↗</button>
+            </div>
+            <p id="three-d-schema-status" class="three-d-schema-status" role="status" aria-live="polite">Verificación de API disponible. Requiere iniciar sesión.</p>
+            <div id="three-d-schema-results" class="three-d-schema-results"></div>
+          </div>
+          <div class="three-d-model-grid">
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">MICROSOFT</span><h3>TRELLIS.2</h3><p>Conversión de imagen a 3D; consultar esquema y licencia del Space.</p><a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">TENCENT</span><h3>Hunyuan3D 2.1</h3><p>Flujo de imagen o texto a 3D sujeto a los endpoints reales del Space.</p><a href="https://huggingface.co/spaces/tencent/Hunyuan3D-2.1" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">STABILITY AI</span><h3>Stable Fast 3D</h3><p>Candidato para reconstrucción rápida desde una imagen.</p><a href="https://huggingface.co/spaces/stabilityai/stable-fast-3d" target="_blank" rel="noopener noreferrer">Revisar Space ↗</a><span class="three-d-model-state">Pendiente de verificación</span></article>
+          </div>
+          <div class="info-strip"><span class="info-symbol">i</span><div><strong>La cuota de GPU depende del token utilizado.</strong><p>Hugging Face ZeroGPU aplica límites diarios por cuenta. No se anuncia una generación gratuita ilimitada ni se comparte un token de propietario sin límites por usuario.</p></div></div>
+        </section>
       </div>
       <footer class="app-footer"><span>© 2026 MindCore AI Programming</span><span><i class="footer-pulse"></i> CONSTRUYENDO EL FUTURO DEL CÓDIGO</span></footer>
     </main>
+    <nav class="mobile-tabbar" aria-label="Navegación móvil">
+      <button type="button" class="mobile-tab active" data-view="workspace" aria-label="Inicio"><span>⌂</span><small>Inicio</small></button>
+      <button type="button" class="mobile-tab" data-view="code-studio" aria-label="Código"><span>⌘</span><small>Código</small></button>
+      <button type="button" class="mobile-tab" data-view="ai-agents" aria-label="Agentes"><span>✧</span><small>Agentes</small></button>
+      <button type="button" class="mobile-tab" data-view="files" aria-label="Archivos"><span>▤</span><small>Archivos</small></button>
+      <button type="button" class="mobile-tab" id="mobile-account-tab" aria-label="Perfil"><span>♙</span><small>Perfil</small></button>
+    </nav>
   </div>
 
   <dialog class="auth-dialog" id="auth-dialog" aria-labelledby="auth-title">
@@ -367,6 +533,11 @@
       <button class="primary-button full-width" type="submit">Guardar complemento privado</button>
     </form>
   </dialog>
+  <dialog class="file-preview-dialog" id="file-preview-dialog" aria-labelledby="file-preview-title">
+    <form method="dialog" class="file-preview-close-row"><button class="icon-button" id="file-preview-close" aria-label="Cerrar vista previa">×</button></form>
+    <div class="file-preview-heading"><span class="section-kicker">BIBLIOTECA PRIVADA</span><h2 id="file-preview-title">Vista previa</h2><p id="file-preview-meta"></p></div>
+    <div id="file-preview-content" class="file-preview-content"></div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="assets/js/config.js"></script>
@@ -376,5 +547,7 @@
   <script defer src="assets/js/brand-logos.js"></script>
   <script defer src="assets/js/app.js"></script>
   <script defer src="assets/js/chat-experience.js"></script>
+  <script defer src="assets/js/code-studio.js"></script>
+  <script defer src="assets/js/three-d-studio.js"></script>
 </body>
 </html>

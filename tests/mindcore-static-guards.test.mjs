@@ -1,0 +1,112 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const app = await readFile(new URL("../assets/js/app.js", import.meta.url), "utf8");
+const studio = await readFile(new URL("../assets/js/code-studio.js", import.meta.url), "utf8");
+const chat = await readFile(new URL("../assets/js/chat-experience.js", import.meta.url), "utf8");
+const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
+const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
+const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+
+test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
+  assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
+  assert.ok(app.includes('!String(row.storage_path||"").startsWith(owner+"/code-studio/")'));
+});
+
+test("Code Studio restores the remote project as the canonical copy", () => {
+  assert.match(studio, /const cloudFiles=\{\},unavailable=\[\];/);
+  assert.match(studio, /files=Object\.keys\(cloudFiles\)\.length\?cloudFiles:\{\.\.\.DEFAULTS\};/);
+  assert.match(studio, /listing is authoritative, including an empty/i);
+  assert.match(studio, /\.eq\("user_id",owner\)/);
+});
+
+test("Code Studio preview remains sandboxed and blocks network access", () => {
+  assert.match(studio, /frame\.setAttribute\("sandbox",previewScripts \? "allow-scripts" : ""\)/);
+  assert.match(studio, /connect-src 'none'/);
+  assert.doesNotMatch(studio, /allow-same-origin/);
+});
+
+test("Manual memory reads discard stale responses after an account switch", () => {
+  const start = app.indexOf("async function loadMemories()");
+  const end = app.indexOf('$("#memory-form")', start);
+  assert.ok(start >= 0 && end > start, "memory loader must exist");
+  const loader = app.slice(start, end);
+  assert.ok(loader.includes("const owner = state.user.id;"));
+  assert.ok(loader.includes('.eq("user_id", owner)'));
+  assert.match(loader, /if \(state\.user\?\.id !== owner \|\| requestId !== memoryLoadRequestId\) return;/);
+});
+
+test("Memory writes and status messages stay scoped to the initiating account", () => {
+  const start = app.indexOf('$("#memory-form")?.addEventListener("submit"');
+  const end = app.indexOf('$("#memory-cancel-edit")?.addEventListener', start);
+  assert.ok(start >= 0 && end > start, "memory form handler must exist");
+  const handler = app.slice(start, end);
+  assert.ok(handler.includes("const owner = state.user.id;"));
+  assert.ok(handler.includes("user_id: owner"));
+  assert.match(handler, /if \(state\.user\?\.id === owner\) toast/);
+});
+
+test("Chat persistence attaches messages and files to the authenticated account", () => {
+  assert.match(chat, /user_id:owner/);
+  assert.match(chat, /\.eq\("user_id",owner\)/);
+  assert.match(chat, /\.from\("user_files"\)\.update\(\{message_id:messageId\}\)/);
+});
+
+
+test("Mis archivos rolls back a Storage object when metadata creation fails", () => {
+  const start = app.indexOf("async function uploadLibraryFiles");
+  const end = app.indexOf("async function libraryDownload", start);
+  assert.ok(start >= 0 && end > start, "library upload handler must exist");
+  const upload = app.slice(start, end);
+  assert.match(upload, /if\(row\.error\|\|!row\.data\?\.id\)/);
+  assert.match(upload, /storage\.from\("user-files"\)\.remove\(\[path\]\)/);
+});
+
+test("Mis archivos and memory ignore responses from superseded account sessions", () => {
+  assert.match(app, /let libraryLoadRequestId=0/);
+  assert.match(app, /requestId!==libraryLoadRequestId\|\|state\.user\?\.id!==owner/);
+  assert.match(app, /let memoryLoadRequestId = 0/);
+  assert.match(app, /requestId !== memoryLoadRequestId/);
+});
+
+test("Chat history reads and opens are guarded against account-switch races", () => {
+  assert.match(chat, /let conversationListRequestId=0/);
+  assert.match(chat, /let openConversationRequestId=0/);
+  assert.match(chat, /if\(requestId!==conversationListRequestId\|\|state\.user\?\.id!==owner\)return;/);
+  assert.match(chat, /const isCurrent=\(\)=>requestId===openConversationRequestId&&state\.user\?\.id===owner/);
+  assert.match(chat, /function startNewChat\(\) \{\s*openConversationRequestId\+=1;/);
+});
+
+test("Chat attachment writes use the captured owner and conversation", () => {
+  const start = chat.indexOf("async function uploadAttachments(items,ownerId,conversationId)");
+  const end = chat.indexOf("async function ensureConversation",start);
+  assert.ok(start >= 0 && end > start);
+  const upload=chat.slice(start,end);
+  assert.match(upload,/user_id:owner/);
+  assert.match(upload,/conversation_id:activeConversation/);
+  assert.match(upload,/if\(!isCurrent\(\)\)/);
+});
+
+test("Login function does not grant wildcard browser CORS", () => {
+  assert.doesNotMatch(login,/Access-Control-Allow-Origin"\s*:\s*"\*"/);
+  assert.match(login,/ALLOWED_ORIGINS/);
+  assert.match(login,/mincoreaistudio\.samugithub\.workers\.dev/);
+});
+
+
+test("OpenRouter Free Router is listed and routed through the existing gateway", () => {
+  assert.match(models, /apiModelId:\s*"openrouter\/free"/);
+  assert.match(models, /key:\s*"openrouter-free-router"/);
+  assert.match(gateway, /"openrouter\/free":\s*\{provider:"openrouter",model:"openrouter\/free"/);
+  assert.match(gateway, /"openrouter\/free"/);
+});
+
+test("New Hugging Face model candidates remain pending until paid inference is explicitly enabled", () => {
+  assert.match(models, /apiModelId:\s*"moonshotai\/Kimi-K3\.1-Pro:together"[\s\S]*?status:\s*"pending"/);
+  assert.match(models, /apiModelId:\s*"zai-org\/GLM-5\.3-Flash:deepinfra"[\s\S]*?status:\s*"pending"/);
+  assert.match(gateway, /"moonshotai\/Kimi-K3\.1-Pro:together":\s*\{provider:"huggingface"/);
+  assert.match(gateway, /"zai-org\/GLM-5\.3-Flash:deepinfra":\s*\{provider:"huggingface"/);
+  assert.match(gateway, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
+  assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
+});

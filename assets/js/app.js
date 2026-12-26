@@ -16,7 +16,19 @@
     selectedModel: "auto",
     personalSkills: [],
     catalogSkills: [],
-    plugins: []
+    plugins: [],
+    memories: [],
+    editingMemoryId: null,
+    memoryBusy: false,
+    libraryFiles: [],
+    libraryBusy: false,
+    libraryOwnerId: null,
+    previewObjectUrl: null,
+    studioFiles: {},
+    activeStudioFile: "index.html",
+    studioDirty: false,
+    studioSaving: false,
+    studioOwnerId: null
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
@@ -27,7 +39,10 @@
     files: "Mis archivos",
     memory: "Memoria",
     models: "Modelos de IA",
-    plugins: "Complementos"
+    plugins: "Complementos",
+    "code-studio": "Code Studio",
+    "ai-agents": "AI Agents",
+    "3d-studio": "3D Studio"
   };
 
   function toast(message) {
@@ -58,11 +73,322 @@
     $("#sidebar")?.classList.remove("sidebar-open");
     if (view === "skills") loadPersonalSkills();
     if (view === "plugins") loadPlugins();
+    if (view === "memory") loadMemories();
+    if (view === "files") loadUserFileLibrary();
+    if (view === "code-studio") window.MINDCORE_CODE_STUDIO?.reload?.();
   }
 
   $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
   $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
   $("#help-button")?.addEventListener("click", () => toast("Consulta README.md y docs/ para ver la arquitectura y la configuración."));
+  $("#mobile-account-tab")?.addEventListener("click", () => $("#top-auth-button")?.click());
+
+  function sendPromptToMindCore(prompt) {
+    const text = String(prompt || "").trim();
+    const input = $("#prompt-input");
+    const form = $("#composer-form");
+    if (!text || !input || !form) {
+      toast("No se pudo preparar la solicitud. Abre el chat e inténtalo de nuevo.");
+      return;
+    }
+    navigate("workspace");
+    input.value = text;
+    input.focus();
+    form.requestSubmit();
+  }
+
+  function resetMemoryForm() {
+    state.editingMemoryId = null;
+    const form = $("#memory-form");
+    if (form) form.reset();
+    const title = $("#memory-form-title");
+    if (title) title.textContent = "Guardar un recuerdo";
+    const submit = $("#memory-submit");
+    if (submit) submit.textContent = "Guardar recuerdo";
+    const cancel = $("#memory-cancel-edit");
+    if (cancel) cancel.hidden = true;
+  }
+
+  function memoryDate(value) {
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) return "";
+    return date.toLocaleDateString("es-GT", {year:"numeric",month:"short",day:"numeric"});
+  }
+
+  function renderMemories() {
+    const list = $("#memory-list");
+    const count = $("#memory-count");
+    if (!list || !count) return;
+    const query = ($("#memory-search")?.value || "").trim().toLowerCase();
+    const visible = state.memories.filter(item =>
+      !query || (item.label + " " + item.content + " " + item.category).toLowerCase().includes(query)
+    );
+    count.textContent = state.memories.length + (state.memories.length === 1 ? " RECUERDO" : " RECUERDOS");
+    list.replaceChildren();
+    if (!state.user) {
+      const empty = document.createElement("p");
+      empty.className = "memory-empty";
+      empty.textContent = "Inicia sesión para consultar tu memoria privada.";
+      list.append(empty);
+      return;
+    }
+    if (!visible.length) {
+      const empty = document.createElement("p");
+      empty.className = "memory-empty";
+      empty.textContent = query ? "No hay recuerdos que coincidan con la búsqueda." : "Todavía no guardaste recuerdos. Añade uno usando el formulario.";
+      list.append(empty);
+      return;
+    }
+    visible.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "memory-item" + (item.is_active ? "" : " memory-item-paused");
+      const top = document.createElement("div");
+      top.className = "memory-item-top";
+      const copy = document.createElement("div");
+      copy.className = "memory-item-copy";
+      const label = document.createElement("strong");
+      label.textContent = item.label;
+      const meta = document.createElement("small");
+      meta.textContent = (item.category || "general") + " · " + memoryDate(item.updated_at || item.created_at);
+      copy.append(label, meta);
+      const status = document.createElement("span");
+      status.className = "memory-item-status" + (item.is_active ? " active" : "");
+      status.textContent = item.is_active ? "ACTIVA" : "PAUSADA";
+      top.append(copy, status);
+      const content = document.createElement("p");
+      content.className = "memory-item-content";
+      content.textContent = item.content;
+      const actions = document.createElement("div");
+      actions.className = "memory-item-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "text-action";
+      edit.dataset.memoryAction = "edit";
+      edit.dataset.memoryId = item.id;
+      edit.textContent = "Editar";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "text-action";
+      toggle.dataset.memoryAction = "toggle";
+      toggle.dataset.memoryId = item.id;
+      toggle.textContent = item.is_active ? "Pausar" : "Activar";
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "memory-delete-button";
+      remove.dataset.memoryAction = "delete";
+      remove.dataset.memoryId = item.id;
+      remove.textContent = "Eliminar";
+      actions.append(edit, toggle, remove);
+      card.append(top, content, actions);
+      list.append(card);
+    });
+  }
+
+  let memoryLoadRequestId = 0;
+  async function loadMemories() {
+    const requestId = ++memoryLoadRequestId;
+    const list = $("#memory-list");
+    if (!list) return;
+    if (!state.supabase || !state.user) {
+      state.memories = [];
+      renderMemories();
+      return;
+    }
+    const owner = state.user.id;
+    const loading = document.createElement("p");
+    loading.className = "memory-empty";
+    loading.textContent = "Cargando tus recuerdos privados…";
+    list.replaceChildren(loading);
+    const {data,error} = await state.supabase.from("memories")
+      .select("id,label,content,category,is_active,created_at,updated_at")
+      .eq("user_id", owner)
+      .order("updated_at", {ascending:false})
+      .limit(100);
+    // A delayed response from a previous session must never overwrite the
+    // memory list after the active account has changed.
+    if (state.user?.id !== owner || requestId !== memoryLoadRequestId) return;
+    if (error) {
+      state.memories = [];
+      renderMemories();
+      toast("No se pudo cargar la memoria: " + error.message);
+      return;
+    }
+    state.memories = data || [];
+    renderMemories();
+  }
+
+  $("#memory-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!state.supabase || !state.user) {
+      toast("Inicia sesión para guardar recuerdos privados.");
+      openAuth();
+      return;
+    }
+    const owner = state.user.id;
+    const editingMemoryId = state.editingMemoryId;
+    const wasEditing = Boolean(editingMemoryId);
+    const label = $("#memory-label")?.value.trim() || "";
+    const content = $("#memory-content")?.value.trim() || "";
+    const category = $("#memory-category")?.value || "general";
+    if (!label || !content) {
+      toast("Completa el título y el contenido del recuerdo.");
+      return;
+    }
+    if (content.length > 5000 || label.length > 100) {
+      toast("El título o el contenido supera el límite permitido.");
+      return;
+    }
+    const submit = $("#memory-submit");
+    if (state.memoryBusy) return;
+    state.memoryBusy = true;
+    if (submit) { submit.disabled = true; submit.textContent = state.editingMemoryId ? "Actualizando…" : "Guardando…"; }
+    try {
+      let result;
+      if (state.editingMemoryId) {
+        result = await state.supabase.from("memories").update({
+          label, content, category, updated_at: new Date().toISOString()
+        }).eq("id", editingMemoryId).eq("user_id", owner);
+      } else {
+        result = await state.supabase.from("memories").insert({
+          user_id: owner, label, content, category, is_active: true
+        });
+      }
+      if (result.error) throw result.error;
+      if (state.user?.id !== owner) return;
+      resetMemoryForm();
+      await loadMemories();
+      if (state.user?.id === owner) toast(wasEditing ? "Recuerdo actualizado." : "Recuerdo guardado en tu cuenta.");
+    } catch (error) {
+      if (state.user?.id === owner) toast("No se pudo guardar el recuerdo: " + (error.message || "error desconocido"));
+    } finally {
+      state.memoryBusy = false;
+      if (submit) submit.disabled = false;
+      if (state.user?.id === owner && !state.editingMemoryId && submit) submit.textContent = "Guardar recuerdo";
+    }
+  });
+
+  $("#memory-cancel-edit")?.addEventListener("click", resetMemoryForm);
+  $("#memory-search")?.addEventListener("input", renderMemories);
+  $("#memory-refresh")?.addEventListener("click", () => loadMemories());
+
+  $("#memory-list")?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-memory-action]");
+    if (!button || !state.supabase || !state.user) return;
+    const owner = state.user.id;
+    const item = state.memories.find(row => row.id === button.dataset.memoryId && row.user_id === owner);
+    if (!item) return;
+    const action = button.dataset.memoryAction;
+    if (action === "edit") {
+      state.editingMemoryId = item.id;
+      $("#memory-label").value = item.label;
+      $("#memory-content").value = item.content;
+      $("#memory-category").value = item.category || "general";
+      $("#memory-form-title").textContent = "Editar recuerdo";
+      $("#memory-submit").textContent = "Guardar cambios";
+      $("#memory-cancel-edit").hidden = false;
+      $("#memory-label").focus();
+      return;
+    }
+    if (action === "delete" && !window.confirm("¿Eliminar este recuerdo de forma permanente?")) return;
+    button.disabled = true;
+    try {
+      let result;
+      if (action === "toggle") {
+        result = await state.supabase.from("memories").update({
+          is_active: !item.is_active, updated_at: new Date().toISOString()
+        }).eq("id", item.id).eq("user_id", owner);
+      } else if (action === "delete") {
+        result = await state.supabase.from("memories").delete()
+          .eq("id", item.id).eq("user_id", owner);
+      }
+      if (result?.error) throw result.error;
+      if (state.user?.id !== owner) return;
+      if (state.editingMemoryId === item.id) resetMemoryForm();
+      await loadMemories();
+      if (state.user?.id === owner) toast(action === "toggle" ? (item.is_active ? "Recuerdo pausado." : "Recuerdo activado.") : "Recuerdo eliminado.");
+    } catch (error) {
+      if (state.user?.id === owner) toast("No se pudo actualizar el recuerdo: " + (error.message || "error desconocido"));
+    } finally {
+      if (button.isConnected) button.disabled = false;
+    }
+  });
+
+  const studioCodeInput = $("#studio-code-input");
+  const studioFrame = $("#studio-preview-frame");
+  const studioDefaultCode = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi primer proyecto</title>
+  <style>
+    body{font-family:system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#0c1424;color:#eef4ff}
+    main{max-width:560px;padding:36px;border:1px solid #34445e;border-radius:18px;background:#121f34}
+    h1{margin-top:0;color:#7ce7f4}p{line-height:1.6;color:#bac9dd}
+    button{padding:10px 15px;border:0;border-radius:9px;background:#79dff0;color:#07111b;font-weight:700}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Hola, MindCore.</h1>
+    <p>Este es tu espacio de vista previa. Edita el HTML y actualiza la vista para ver los cambios.</p>
+    <button type="button">Botón de ejemplo</button>
+  </main>
+</body>
+</html>`;
+
+  function renderStudioPreview() {
+    if (!studioCodeInput || !studioFrame) return;
+    const code = studioCodeInput.value;
+    const allowScripts = Boolean($("#studio-allow-scripts")?.checked);
+    const csp = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; script-src " +
+      (allowScripts ? "'unsafe-inline'" : "'none'") +
+      "; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
+    const meta = '<meta http-equiv="Content-Security-Policy" content="' + csp + '">';
+    let documentHtml = code;
+    if (/<head(?:\s[^>]*)?>/i.test(documentHtml)) {
+      documentHtml = documentHtml.replace(/<head(?:\s[^>]*)?>/i, match => match + meta);
+    } else {
+      documentHtml = "<!doctype html><html lang='es'><head><meta charset='utf-8'>" + meta +
+        "</head><body>" + documentHtml + "</body></html>";
+    }
+    studioFrame.setAttribute("sandbox", allowScripts ? "allow-scripts" : "");
+    studioFrame.srcdoc = documentHtml;
+  }
+
+  if (studioCodeInput) {
+    studioCodeInput.value = studioDefaultCode;
+    renderStudioPreview();
+  }
+  $("#studio-preview-button")?.addEventListener("click", renderStudioPreview);
+  $("#studio-allow-scripts")?.addEventListener("change", renderStudioPreview);
+  $("#studio-download-button")?.addEventListener("click", () => {
+    if (!studioCodeInput) return;
+    const blob = new Blob([studioCodeInput.value], {type:"text/html;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "index.html";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $("#studio-send-chat")?.addEventListener("click", () => {
+    sendPromptToMindCore("Revisa este código HTML de mi Code Studio. Identifica errores, problemas de accesibilidad y mejoras visuales. Propón cambios concretos y devuelve el código actualizado en un bloque completo:\n\n" + (studioCodeInput?.value || ""));
+  });
+  $("#agent-plan-button")?.addEventListener("click", () => {
+    const goal = $("#agent-goal-input")?.value.trim() || "";
+    if (!goal) { toast("Describe el objetivo antes de preparar el plan."); return; }
+    sendPromptToMindCore("Actúa como planificador de MindCore. No afirmes ejecutar herramientas. Convierte este objetivo en un plan de trabajo con subtareas, dependencias, criterios de aceptación, riesgos y pruebas verificables.\n\nOBJETIVO:\n" + goal);
+  });
+  $("#three-d-send-chat")?.addEventListener("click", () => {
+    const prompt = $("#three-d-prompt")?.value.trim() || "";
+    const mode = $("#three-d-mode")?.value || "text";
+    const model = $("#three-d-model")?.value || "microsoft/TRELLIS.2";
+    if (!prompt) { toast("Describe el modelo 3D que quieres crear."); return; }
+    sendPromptToMindCore("Ayúdame a preparar una solicitud de generación 3D. Tipo de flujo: " + mode + ". Modelo candidato: " + model + ". Describe un prompt optimizado, los parámetros que debo comprobar en la API oficial y un checklist de calidad. No afirmes que ya se creó un modelo.\n\nDESCRIPCIÓN:\n" + prompt);
+  });
 
   function formatBytes(bytes) {
     if (!Number.isFinite(bytes) || bytes < 0) return "Tamaño desconocido";
@@ -100,8 +426,7 @@
     if (!incoming.length) return;
     state.files.push(...incoming);
     renderAttachmentTray();
-    renderFileList();
-    toast(incoming.length + " archivo(s) añadido(s) a la vista previa local. Todavía no se han subido.");
+    toast(incoming.length + " archivo(s) añadido(s) al próximo mensaje. Se subirán al enviarlo.");
   }
 
   $("#attach-button")?.addEventListener("click", () => $("#file-picker")?.click());
@@ -109,58 +434,289 @@
     addFiles(event.target.files);
     event.target.value = "";
   });
-  $("#files-add-button")?.addEventListener("click", () => $("#files-picker")?.click());
-  $("#files-browse-button")?.addEventListener("click", () => $("#files-picker")?.click());
-  $("#files-picker")?.addEventListener("change", (event) => {
-    addFiles(event.target.files);
-    event.target.value = "";
-  });
-
-  const uploadZone = $("#upload-zone");
-  if (uploadZone) {
-    ["dragenter", "dragover"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
-      event.preventDefault();
-      uploadZone.classList.add("dragging");
-    }));
-    ["dragleave", "drop"].forEach((eventName) => uploadZone.addEventListener(eventName, (event) => {
-      event.preventDefault();
-      uploadZone.classList.remove("dragging");
-    }));
-    uploadZone.addEventListener("drop", (event) => addFiles(event.dataTransfer.files));
+  const LIBRARY_MAX_FILE_BYTES=20*1024*1024;
+  const LIBRARY_PAGE_SIZE=200;
+  function libraryDate(value){
+    if(!value)return "Fecha desconocida";
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?"Fecha desconocida":date.toLocaleString("es-GT",{dateStyle:"medium",timeStyle:"short"});
   }
-
-  function renderFileList() {
-    const list = $("#file-list");
-    const count = $("#file-count");
-    if (!list || !count) return;
-    count.textContent = state.files.length + (state.files.length === 1 ? " elemento" : " elementos");
-    list.replaceChildren();
-    if (!state.files.length) {
-      const empty = document.createElement("div");
-      empty.className = "empty-files";
-      const symbol = document.createElement("span"); symbol.textContent = "▤";
-      const title = document.createElement("strong"); title.textContent = "Aún no hay archivos";
-      const description = document.createElement("p"); description.textContent = "Los archivos seleccionados aparecerán aquí durante esta sesión.";
-      empty.append(symbol, title, description);
-      list.append(empty);
+  function libraryType(file){
+    const name=String(file.original_name||"");
+    const ext=name.toLowerCase().split(".").pop()||"";
+    const mime=String(file.mime_type||"").toLowerCase();
+    if(mime.startsWith("image/"))return "Imagen";
+    if(mime.startsWith("video/"))return "Vídeo";
+    if(mime.startsWith("audio/"))return "Audio";
+    if(mime==="application/pdf"||ext==="pdf")return "PDF";
+    if(["html","htm","css","js","mjs","ts","py","json","xml","sql","md","txt","csv"].includes(ext))return "Texto / código";
+    if(["zip","rar","7z","tar","gz"].includes(ext))return "Archivo comprimido";
+    return mime||"Archivo";
+  }
+  function libraryCanPreview(file){
+    const mime=String(file.mime_type||"").toLowerCase();
+    const ext=String(file.original_name||"").toLowerCase().split(".").pop()||"";
+    return mime.startsWith("image/")||mime.startsWith("audio/")||mime.startsWith("video/")||
+      mime==="application/pdf"||mime.startsWith("text/")||
+      ["json","xml","csv","md","js","mjs","css","html","htm","ts","py","sql"].includes(ext);
+  }
+  function setLibraryStatus(message,kind){
+    const zone=$("#upload-zone");
+    if(!zone)return;
+    let status=$("#library-upload-status");
+    if(!status){
+      status=document.createElement("p");
+      status.id="library-upload-status";status.className="library-upload-status";
+      status.setAttribute("role","status");zone.append(status);
+    }
+    status.textContent=message||"";
+    status.dataset.state=kind||"idle";
+  }
+  function libraryEmpty(message,title){
+    const empty=document.createElement("div");empty.className="empty-files";
+    const symbol=document.createElement("span");symbol.textContent="▤";
+    const heading=document.createElement("strong");heading.textContent=title||"Tu biblioteca está vacía";
+    const description=document.createElement("p");description.textContent=message;
+    empty.append(symbol,heading,description);return empty;
+  }
+  let libraryLoadRequestId=0;
+  let libraryPreviewUrl=null;
+  async function loadUserFileLibrary(){
+    const requestId=++libraryLoadRequestId;
+    const list=$("#file-list"),count=$("#file-count");
+    if(!list||!count)return;
+    const owner=state.user?.id||null;
+    if(!state.supabase||!owner){
+      state.libraryFiles=[];state.libraryOwnerId=null;state.libraryBusy=false;
+      count.textContent="0 elementos";
+      list.replaceChildren(libraryEmpty("Inicia sesión para guardar y consultar tus archivos privados.","Biblioteca privada"));
       return;
     }
-    state.files.forEach((file, index) => {
-      const row = document.createElement("div"); row.className = "file-row";
-      const icon = document.createElement("div"); icon.className = "file-row-icon"; icon.textContent = "▤";
-      const copy = document.createElement("div"); copy.className = "file-row-copy";
-      const name = document.createElement("strong"); name.textContent = file.name;
-      const detail = document.createElement("small"); detail.textContent = (file.type || "Tipo no especificado") + " · " + formatBytes(file.size);
-      copy.append(name, detail);
-      const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Quitar";
-      remove.addEventListener("click", () => {
-        state.files.splice(index, 1);
-        renderFileList();
-        renderAttachmentTray();
-      });
-      row.append(icon, copy, remove);
-      list.append(row);
-    });
+    state.libraryBusy=true;state.libraryOwnerId=owner;
+    list.replaceChildren(libraryEmpty("Consultando tu almacenamiento privado…","Cargando biblioteca"));
+    const client=state.supabase;
+    try{
+      const {data,error}=await client.from("user_files")
+        .select("id,user_id,bucket_id,storage_path,original_name,mime_type,size_bytes,conversation_id,message_id,created_at")
+        .eq("user_id",owner).eq("bucket_id","user-files")
+        .not("storage_path","like",owner+"/code-studio/%")
+        .order("created_at",{ascending:false}).limit(LIBRARY_PAGE_SIZE);
+      if(error)throw error;
+      if(requestId!==libraryLoadRequestId||state.user?.id!==owner)return;
+      state.libraryFiles=(data||[]).filter(row=>
+        row.user_id===owner&&row.bucket_id==="user-files"&&
+        String(row.storage_path||"").startsWith(owner+"/")&&
+        !String(row.storage_path||"").startsWith(owner+"/code-studio/")
+      );
+      renderFileList();
+      setLibraryStatus(state.libraryFiles.length+" archivo(s) privado(s) disponibles.","success");
+    }catch(error){
+      if(requestId!==libraryLoadRequestId||state.user?.id!==owner)return;
+      state.libraryFiles=[];
+      count.textContent="0 elementos";
+      list.replaceChildren(libraryEmpty("No se pudo consultar Supabase: "+(error.message||"error desconocido"),"Error al cargar"));
+      setLibraryStatus("No se pudo actualizar la biblioteca.","error");
+    }finally{
+      if(requestId===libraryLoadRequestId)state.libraryBusy=false;
+    }
+  }
+  function renderFileList(){
+    const list=$("#file-list"),count=$("#file-count");
+    if(!list||!count)return;
+    const rows=state.libraryFiles||[];
+    count.textContent=rows.length+" "+(rows.length===1?"elemento":"elementos");
+    list.replaceChildren();
+    if(!state.user){
+      list.append(libraryEmpty("Inicia sesión para almacenar archivos en tu espacio privado.","Biblioteca privada"));
+      return;
+    }
+    if(!rows.length){
+      list.append(libraryEmpty("Los archivos que subas aparecerán aquí y seguirán disponibles después de cerrar sesión.","Aún no hay archivos"));
+      return;
+    }
+    for(const file of rows){
+      const row=document.createElement("article");row.className="file-row library-file-row";
+      const icon=document.createElement("div");icon.className="file-row-icon";
+      const ext=String(file.original_name||"").split(".").pop().slice(0,4).toUpperCase();
+      icon.textContent=ext||"FILE";
+      const copy=document.createElement("div");copy.className="file-row-copy";
+      const name=document.createElement("strong");name.textContent=file.original_name||"Archivo sin nombre";
+      const detail=document.createElement("small");
+      detail.textContent=libraryType(file)+" · "+formatBytes(Number(file.size_bytes||0))+" · "+libraryDate(file.created_at);
+      copy.append(name,detail);
+      const actions=document.createElement("div");actions.className="library-file-actions";
+      const preview=document.createElement("button");preview.type="button";preview.className="library-action";
+      preview.textContent=libraryCanPreview(file)?"Vista previa":"Detalles";
+      preview.dataset.libraryAction="preview";preview.dataset.fileId=file.id;
+      const download=document.createElement("button");download.type="button";download.className="library-action";
+      download.textContent="Descargar";download.dataset.libraryAction="download";download.dataset.fileId=file.id;
+      const remove=document.createElement("button");remove.type="button";remove.className="library-action danger";
+      remove.textContent="Eliminar";remove.dataset.libraryAction="delete";remove.dataset.fileId=file.id;
+      actions.append(preview,download,remove);row.append(icon,copy,actions);list.append(row);
+    }
+  }
+  async function uploadLibraryFiles(fileList){
+    const incoming=Array.from(fileList||[]);
+    if(!incoming.length)return;
+    if(!state.supabase||!state.user){
+      setLibraryStatus("Inicia sesión antes de subir archivos privados.","error");
+      toast("Necesitas iniciar sesión para usar tu biblioteca privada.");return;
+    }
+    const owner=state.user.id,client=state.supabase;
+    let uploadedCount=0,failedCount=0;
+    for(const file of incoming){
+      if(state.user?.id!==owner)break;
+      if(file.size>LIBRARY_MAX_FILE_BYTES){
+        failedCount++;
+        setLibraryStatus(file.name+" supera el límite de 20 MB.","error");continue;
+      }
+      const id=window.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(16).slice(2);
+      const safeName=String(file.name||"archivo").normalize("NFKC")
+        .replace(/[\\/]+/g,"_").replace(/[^a-zA-Z0-9._-]+/g,"_").replace(/^\.+/,"").slice(0,100)||"archivo";
+      const path=owner+"/library/"+id+"-"+safeName;
+      let objectUploaded=false;
+      setLibraryStatus("Subiendo "+file.name+"…","uploading");
+      try{
+        const upload=await client.storage.from("user-files").upload(path,file,{
+          upsert:false,contentType:file.type||"application/octet-stream",cacheControl:"3600"
+        });
+        if(upload.error)throw upload.error;
+        objectUploaded=true;
+        if(state.user?.id!==owner){
+          await client.storage.from("user-files").remove([path]).catch(()=>{});
+          break;
+        }
+        const row=await client.from("user_files").insert({
+          user_id:owner,bucket_id:"user-files",storage_path:path,
+          original_name:String(file.name||safeName).slice(0,255),
+          mime_type:file.type||"application/octet-stream",size_bytes:file.size,
+          extracted_text:null,conversation_id:null,message_id:null
+        }).select("id").single();
+        if(row.error||!row.data?.id){
+          const cleanup=await client.storage.from("user-files").remove([path]);
+          objectUploaded=false;
+          if(cleanup.error)throw new Error("Falló el registro de metadata y no se pudo limpiar el objeto: "+cleanup.error.message);
+          throw row.error||new Error("Supabase no devolvió el identificador del archivo.");
+        }
+        uploadedCount++;
+      }catch(error){
+        if(objectUploaded&&state.user?.id===owner){
+          await client.storage.from("user-files").remove([path]).catch(()=>{});
+        }
+        failedCount++;
+        if(state.user?.id===owner){
+          setLibraryStatus("No se pudo subir "+file.name+": "+(error.message||"error desconocido"),"error");
+        }else break;
+      }
+    }
+    if(state.user?.id===owner){
+      await loadUserFileLibrary();
+      toast("Carga finalizada: "+uploadedCount+" correcto(s), "+failedCount+" con error.");
+    }
+  }
+  async function libraryDownload(file){
+    const owner=state.user?.id,client=state.supabase;
+    if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
+    const {data,error}=await client.storage.from("user-files")
+      .createSignedUrl(file.storage_path,300,{download:file.original_name||true});
+    if(state.user?.id!==owner)throw new Error("La sesión cambió durante la descarga.");
+    if(error||!data?.signedUrl)throw error||new Error("No se pudo crear el enlace temporal.");
+    const anchor=document.createElement("a");
+    anchor.href=data.signedUrl;anchor.rel="noopener noreferrer";anchor.download=file.original_name||"archivo";
+    document.body.append(anchor);anchor.click();anchor.remove();
+  }
+
+  function clearLibraryPreviewContent(){
+    if(libraryPreviewUrl){URL.revokeObjectURL(libraryPreviewUrl);libraryPreviewUrl=null;}
+    const host=$("#file-preview-content");if(host)host.replaceChildren();
+  }
+  function closeLibraryPreview(){
+    clearLibraryPreviewContent();
+    const dialog=$("#file-preview-dialog");
+    if(dialog?.open)dialog.close();
+  }
+  async function previewLibraryFile(file){
+    const owner=state.user?.id;
+    if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
+    const dialog=$("#file-preview-dialog"),host=$("#file-preview-content"),title=$("#file-preview-title"),meta=$("#file-preview-meta");
+    if(!dialog||!host)throw new Error("No está disponible el visor de archivos.");
+    clearLibraryPreviewContent();
+    if(title)title.textContent=file.original_name||"Vista previa";
+    if(meta)meta.textContent=libraryType(file)+" · "+formatBytes(Number(file.size_bytes||0));
+    if(!libraryCanPreview(file)){
+      const note=document.createElement("p");note.textContent="Este formato se conserva de forma privada y puede descargarse, pero no tiene vista previa en el navegador.";
+      host.append(note);
+    }else{
+      const {data,error}=await state.supabase.storage.from("user-files").download(file.storage_path);
+      if(error||!data)throw error||new Error("No se pudo leer el archivo privado.");
+      if(state.user?.id!==owner)throw new Error("La sesión cambió durante la vista previa.");
+      const mime=String(file.mime_type||"").toLowerCase();
+      const ext=String(file.original_name||"").toLowerCase().split(".").pop()||"";
+      libraryPreviewUrl=URL.createObjectURL(data);
+      if(mime.startsWith("image/")){
+        const img=document.createElement("img");img.className="library-preview-image";img.src=libraryPreviewUrl;img.alt=file.original_name||"Imagen";host.append(img);
+      }else if(mime.startsWith("audio/")){
+        const audio=document.createElement("audio");audio.controls=true;audio.src=libraryPreviewUrl;host.append(audio);
+      }else if(mime.startsWith("video/")){
+        const video=document.createElement("video");video.controls=true;video.playsInline=true;video.src=libraryPreviewUrl;host.append(video);
+      }else if(mime==="application/pdf"||ext==="pdf"){
+        const frame=document.createElement("iframe");frame.className="library-preview-pdf";frame.title="Vista previa PDF";
+        frame.setAttribute("sandbox","");frame.src=libraryPreviewUrl;host.append(frame);
+      }else{
+        const pre=document.createElement("pre");pre.className="library-preview-text";
+        const text=await data.text();pre.textContent=text.slice(0,300000)+(text.length>300000?"\n\n[Vista previa limitada a 300 KB.]":"");
+        host.append(pre);
+      }
+    }
+    if(state.user?.id!==owner){clearLibraryPreviewContent();throw new Error("La sesión cambió durante la vista previa.");}
+    if(!dialog.open)dialog.showModal();
+  }
+  async function deleteLibraryFile(file){
+    const owner=state.user?.id,client=state.supabase;
+    if(!owner||file.user_id!==owner||!String(file.storage_path||"").startsWith(owner+"/"))throw new Error("El archivo no pertenece a tu cuenta.");
+    if(!window.confirm("¿Eliminar definitivamente "+(file.original_name||"este archivo")+"?"))return;
+    const {error:storageError}=await client.storage.from("user-files").remove([file.storage_path]);
+    if(storageError)throw storageError;
+    if(state.user?.id!==owner)throw new Error("La sesión cambió durante la eliminación; revisa el archivo al volver a entrar.");
+    const {error:rowError}=await client.from("user_files").delete()
+      .eq("id",file.id).eq("user_id",owner).eq("bucket_id","user-files");
+    if(rowError)throw rowError;
+    if(state.user?.id!==owner)return;
+    state.libraryFiles=state.libraryFiles.filter(row=>row.id!==file.id);
+    renderFileList();toast("Archivo eliminado de tu biblioteca.");
+  }
+  $("#files-add-button")?.addEventListener("click",()=>$("#files-picker")?.click());
+  $("#files-browse-button")?.addEventListener("click",()=>$("#files-picker")?.click());
+  $("#files-picker")?.addEventListener("change",async event=>{
+    await uploadLibraryFiles(event.target.files);event.target.value="";
+  });
+  $("#file-list")?.addEventListener("click",async event=>{
+    const owner=state.user?.id;
+    const button=event.target.closest("[data-library-action]");if(!button)return;
+    const file=state.libraryFiles.find(row=>row.id===button.dataset.fileId);if(!file)return;
+    const action=button.dataset.libraryAction;
+    button.disabled=true;
+    try{
+      if(action==="download")await libraryDownload(file);
+      else if(action==="preview")await previewLibraryFile(file);
+      else if(action==="delete")await deleteLibraryFile(file);
+    }catch(error){if(state.user?.id===owner)toast("No se pudo completar la acción: "+(error.message||"error desconocido"));}
+    finally{if(button.isConnected)button.disabled=false;}
+  });
+  $("#file-preview-close")?.addEventListener("click",closeLibraryPreview);
+  $("#file-preview-dialog")?.addEventListener("cancel",event=>{
+    event.preventDefault();
+    closeLibraryPreview();
+  });
+  const uploadZone=$("#upload-zone");
+  if(uploadZone){
+    ["dragenter","dragover"].forEach(name=>uploadZone.addEventListener(name,event=>{
+      event.preventDefault();uploadZone.classList.add("dragging");
+    }));
+    ["dragleave","drop"].forEach(name=>uploadZone.addEventListener(name,event=>{
+      event.preventDefault();uploadZone.classList.remove("dragging");
+    }));
+    uploadZone.addEventListener("drop",event=>uploadLibraryFiles(event.dataTransfer?.files));
   }
 
   function appendMessage(kind, message, attachments) {
@@ -184,7 +740,7 @@
 
   function chosenModel() {
     if (state.selectedModel === "auto") return modelCatalog.find((model) => model.key === "gemini-3.8-flash" && model.apiModelId) || verifiedModels()[0] || null;
-    return modelCatalog.find((model) => model.key === state.selectedModel && model.apiModelId) || null;
+    return modelCatalog.find((model) => model.key === state.selectedModel && model.apiModelId && model.status === "verified") || null;
   }
 
   function renderModels() {
@@ -202,13 +758,13 @@
       const option = document.createElement("option");
       option.value = model.key;
       option.textContent = model.name + " · " + model.provider;
-      option.disabled = !model.apiModelId;
+      option.disabled = !model.apiModelId || model.status !== "verified";
       select.append(option);
     });
     select.value = state.selectedModel;
 
-    const brandClass = { gemini: "gemini-brand", groq: "groq-brand", openrouter: "openrouter-brand" };
-    const brandLetter = { gemini: "G", groq: "ϟ", openrouter: "O" };
+    const brandClass = { gemini: "gemini-brand", groq: "groq-brand", openrouter: "openrouter-brand", huggingface: "hf-brand" };
+    const brandLetter = { gemini: "G", groq: "ϟ", openrouter: "O", huggingface: "H" };
     grid.replaceChildren();
     modelCatalog.forEach((model) => {
       const card = document.createElement("article");
@@ -241,7 +797,7 @@
       status.className = "model-state";
       status.textContent = model.status === "verified"
         ? "ID verificado · conexión API pendiente"
-        : "Pendiente de verificar";
+        : "No habilitado · credenciales o prueba pendientes";
       card.append(brand, copy);
       copy.append(provider, title, description, context, useCase, status);
       if (!model.apiModelId) card.classList.add("model-unavailable");
@@ -984,7 +1540,19 @@
   async function refreshUser() {
     if (!state.supabase) return null;
     const { data } = await state.supabase.auth.getUser();
+    const previousUserId = state.user?.id || null;
     state.user = data?.user || null;
+    if (previousUserId !== (state.user?.id || null)) {
+      closeLibraryPreview();
+      state.memories = [];
+      state.libraryFiles = [];
+      state.libraryOwnerId = state.user?.id || null;
+      resetMemoryForm();
+      renderMemories();
+      renderFileList();
+      if (state.user && state.view === "files") loadUserFileLibrary();
+      window.MINDCORE_CODE_STUDIO?.reload?.();
+    }
     state.accountNumber = "";
     const sideName = $(".sidebar-user-copy strong");
     const sideMeta = $(".sidebar-user-copy small");
@@ -1220,15 +1788,36 @@
 
     state.supabase.auth.getSession().then(async ({ data, error }) => {
       if (error) throw error;
-      if (data?.session) await refreshUser();
+      if (data?.session) {
+        await refreshUser();
+        if (state.view === "memory") await loadMemories();
+        if (state.view === "files") await loadUserFileLibrary();
+        window.MINDCORE_CODE_STUDIO?.reload?.();
+      }
     }).catch(() => {
       $("#connection-label").textContent = "Supabase configurado";
     });
 
     state.supabase.auth.onAuthStateChange((event, session) => {
-      state.user = session?.user || null;
+      const previousUserId = state.user?.id || null;
+      const nextUser = session?.user || null;
+      state.user = nextUser;
+      if (previousUserId !== (nextUser?.id || null)) {
+        memoryLoadRequestId += 1;
+        libraryLoadRequestId += 1;
+        state.libraryBusy = false;
+        closeLibraryPreview();
+        state.memories = [];
+        state.libraryFiles = [];
+        resetMemoryForm();
+        renderMemories();
+        renderFileList();
+      }
       window.setTimeout(async () => {
         await refreshUser().catch(() => {});
+        if (state.view === "memory") await loadMemories().catch(() => {});
+        if (state.view === "files" && state.user) await loadUserFileLibrary().catch(() => {});
+        window.MINDCORE_CODE_STUDIO?.reload?.();
         if (event === "PASSWORD_RECOVERY") {
           state.authMode = "reset";
           updateAuthMode();

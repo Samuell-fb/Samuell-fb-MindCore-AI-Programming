@@ -1,16 +1,27 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+const BASE_CORS_HEADERS = {
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-api-version",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
 };
-
-function reply(body: Record<string, unknown>, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: corsHeaders });
+const ALLOWED_ORIGINS = new Set([
+  "https://mincoreaistudio.samugithub.workers.dev",
+  "https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev",
+  "http://localhost:5500",
+  "http://127.0.0.1:5500",
+]);
+function corsHeadersFor(request: Request): Record<string,string> {
+  const headers: Record<string,string> = {...BASE_CORS_HEADERS,"Vary":"Origin"};
+  const origin=request.headers.get("Origin")||"";
+  const preview=/^https:\/\/[a-f0-9]{8}-mincoreaistudio\.samugithub\.workers\.dev$/i.test(origin);
+  if(origin&&(ALLOWED_ORIGINS.has(origin)||preview))headers["Access-Control-Allow-Origin"]=origin;
+  return headers;
+}
+function reply(body: Record<string, unknown>, status = 200, request?: Request) {
+  return new Response(JSON.stringify(body), { status, headers: request?corsHeadersFor(request):BASE_CORS_HEADERS });
 }
 
 function parseKeyMap(raw: string | undefined): string | null {
@@ -24,14 +35,15 @@ function parseKeyMap(raw: string | undefined): string | null {
 }
 
 Deno.serve(async (request: Request) => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-  if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
+  const respond=(body:Record<string,unknown>,status=200)=>reply(body,status,request);
+  if (request.method === "OPTIONS") return new Response(null, { status:204, headers:corsHeadersFor(request) });
+  if (request.method !== "POST") return respond({ error: "method_not_allowed" }, 405);
 
   let input: { userNumber?: unknown; email?: unknown; password?: unknown; captchaToken?: unknown };
   try {
     input = await request.json();
   } catch {
-    return reply({ error: "invalid_request" }, 400);
+    return respond({ error: "invalid_request" }, 400);
   }
 
   const identifier = String(input.userNumber ?? input.email ?? "").trim();
@@ -41,7 +53,7 @@ Deno.serve(async (request: Request) => {
   const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(identifier) && identifier.length <= 254;
 
   if ((!isAccountNumber && !isEmail) || password.length < 8 || password.length > 256 || captchaToken.length < 20 || captchaToken.length > 4096) {
-    return reply({ error: "invalid_credentials", message: "Número, correo, contraseña o verificación no válidos." }, 401);
+    return respond({ error: "invalid_credentials", message: "Número, correo, contraseña o verificación no válidos." }, 401);
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
@@ -51,7 +63,7 @@ Deno.serve(async (request: Request) => {
     Deno.env.get("SUPABASE_ANON_KEY") ?? null;
 
   if (!supabaseUrl || !secretKey || !publishableKey) {
-    return reply({ error: "server_not_configured", message: "El servicio de autenticación aún no está configurado." }, 503);
+    return respond({ error: "server_not_configured", message: "El servicio de autenticación aún no está configurado." }, 503);
   }
 
   const admin = createClient(supabaseUrl, secretKey, {
@@ -89,13 +101,13 @@ Deno.serve(async (request: Request) => {
   });
 
   if (error || !email || !data.session) {
-    return reply({
+    return respond({
       error: "invalid_credentials",
       message: "El número o la contraseña no son válidos, o falta confirmar el correo.",
     }, 401);
   }
 
-  return reply({
+  return respond({
     access_token: data.session.access_token,
     refresh_token: data.session.refresh_token,
     token_type: data.session.token_type,

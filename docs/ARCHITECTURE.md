@@ -1,46 +1,90 @@
 # Arquitectura de MindCore AI Programming
 
-## Componentes
-- Frontend HTML5/CSS/JavaScript, servido por Netlify.
-- Supabase Auth, PostgreSQL, Storage y Edge Functions.
-- Proveedores IA: Google AI Studio, Groq y OpenRouter.
+## Diagrama lógico
 
-## Estado desplegado
-Página pública:
-https://mincoreaistudio.netlify.app/
+```text
+Navegador (HTML5 / CSS3 / JavaScript)
+  ├─ Supabase Auth (sesión y JWT)
+  ├─ Supabase PostgreSQL (RLS)
+  │    ├─ profiles
+  │    ├─ conversations / messages
+  │    ├─ memories
+  │    ├─ user_files
+  │    ├─ skills / plugins
+  │    └─ futuros agent_tasks / three_d_tasks / assets
+  ├─ Supabase Storage (bucket privado user-files)
+  └─ Supabase Edge Functions
+       ├─ login-by-number
+       ├─ skills-catalog-sync
+       ├─ ai-gateway
+       │    ├─ Gemini
+       │    ├─ Groq
+       │    ├─ OpenRouter
+       │    └─ Hugging Face / DeepInfra (requiere HF_TOKEN y prueba)
+       └─ three-d-gateway
+            └─ inspección de Spaces TRELLIS.2 / Hunyuan3D 2.1
 
-Edge Functions activas:
-- `ai-gateway` (JWT requerido): valida sesión Supabase y envía el prompt al proveedor seleccionado.
-- `skills-catalog-sync` (secreto propio): recibe el manifiesto de GitHub Actions y sincroniza Skills integradas.
-- `login-by-number` (pre-login): permite iniciar sesión con el número de cuenta o, para el primer acceso tras confirmar el correo, con la dirección de registro. Resuelve los números en el servidor y nunca devuelve datos privados del directorio.
+Cloudflare Worker mincoreaistudio sirve los assets públicos del frontend.
+GitHub Actions valida sintaxis JS, tests estáticos y tipos de Edge Functions.
+```
 
-## Cuentas y números
-El usuario se registra con correo y contraseña; no necesita inventar ni escribir un número de cuenta. Un trigger crea su perfil y asigna el número automáticamente. Si Supabase requiere confirmar el correo y todavía no existe una sesión, el primer acceso puede hacerse con el correo. Después de entrar, MindCore muestra el número asignado y permite usarlo en futuros inicios de sesión.
+## Frontend
 
-La web envía el identificador, la contraseña y el token CAPTCHA a `login-by-number`. El directorio de identidad se consulta exclusivamente en el servidor; el correo nunca se devuelve al navegador como resultado de una búsqueda por número. Los números de cuenta no sustituyen la contraseña.
+- `index.html`: estructura y vistas.
+- `assets/css/styles.css`: diseño responsive.
+- `assets/js/config.js`: URL y clave publicable de Supabase, Site Key de Turnstile y configuración pública.
+- `assets/js/app.js`: navegación, autenticación, memoria, Mis archivos, Skills y complementos.
+- `assets/js/chat-experience.js`: chat, adjuntos, persistencia/restauración de conversación y selección de modelos.
+- `assets/js/models.js`: catálogo de modelos.
+- `assets/js/code-studio.js`: editor multiparchivo, guardado, importación, preview sandbox y exportación ZIP.
+- `assets/js/three-d-studio.js`: inspección de esquemas de Spaces 3D.
 
-## IA
-Se recomienda una clave por proveedor:
-- `GEMINI_API_KEY` para Gemini.
-- `GROQ_API_KEY` para GPT OSS y Qwen alojados en Groq.
-- `OPENROUTER_API_KEY` para los modelos OpenRouter.
+No se incluyen secretos de proveedores ni claves secret/service-role de Supabase en el navegador.
 
-Las claves se configuran en Supabase Edge Function Secrets. Nunca se publican en el frontend.
+## Supabase
 
-El gateway actualmente acepta mensajes de texto. Los adjuntos e imágenes/PDFs aún no se transmiten al proveedor.
+### PostgreSQL
+- `profiles`: perfil y número de cuenta.
+- `conversations`: conversaciones por propietario.
+- `messages`: mensajes y relación de conversación/propietario.
+- `memories`: recuerdos manuales y editables.
+- `user_files`: metadata, owner y rutas Storage.
+- `skills`: catálogo y Skills personales.
+- `plugins`: catálogo de complementos.
 
-## Skills
-Las Skills son instrucciones Markdown. El usuario puede importar un `SKILL.md` y guardarlo como registro privado. Las Skills integradas se describen en `skills/catalog.json` y se sincronizan desde GitHub Actions a Supabase. La función está desplegada y las cuatro Skills integradas ya aparecen en la tabla de Supabase; el secreto compartido debe mantenerse para futuras sincronizaciones.
+Las tablas examinadas tienen RLS habilitado. Las políticas de chats, mensajes, recuerdos y archivos filtran por `auth.uid()`. La seguridad multiusuario aún requiere E2E A/B.
 
-## Complementos
-Los complementos son integraciones con permisos, scopes y conectores propios. Se mantienen separados de las Skills y los modelos. La vista y el formulario ya existen. La migración `0003_plugin_catalog.sql` está aplicada en Supabase; `public.plugins` tiene RLS y los permisos anónimos fueron revocados. Los registros personalizados permanecen privados y pendientes.
+### Storage
+El bucket `user-files` es privado. Los objetos se guardan bajo un prefijo UUID del propietario. Mis archivos usa rutas `<uuid>/library/`; Code Studio usa `<uuid>/code-studio/`; los adjuntos de chat usan rutas asociadas a conversación. El límite configurado es 20 MiB por objeto.
 
-El catálogo guarda metadatos, nunca API keys ni tokens. Registrar una ficha no ejecuta código. Una integración funcional requiere un adaptador de servidor revisado y autorización explícita.
+### Edge Functions activas observadas
+- `ai-gateway` v14, JWT requerido.
+- `three-d-gateway` v1, JWT requerido.
+- `skills-catalog-sync` v8, JWT no exigido por configuración de plataforma; revisar autenticación interna.
+- `login-by-number` v9, JWT no exigido por configuración de plataforma; es un flujo de inicio de sesión y debe validar CAPTCHA/credenciales internamente.
 
-## Seguridad pendiente
-- Activar Turnstile en Auth y guardar la Site Key pública en el frontend.
-- Configurar las tres claves de proveedor.
-- Configurar el mismo secreto de sincronización en Supabase y GitHub Actions.
-- Probar el listado y registro de complementos con una cuenta autenticada.
-- Añadir rate limits y revisar las alertas de Security Advisor.
-- Integrar archivos reales, memoria persistente y entrada multimodal.
+### Seguridad de event trigger
+`public.rls_auto_enable()` sigue siendo `SECURITY DEFINER` propiedad de postgres porque habilita RLS al crear tablas. La migración `20261226001710_restrict_rls_auto_enable_execute` revocó EXECUTE para PUBLIC y roles de cliente/servicio. El event trigger `ensure_rls` se mantuvo activo y una tabla temporal de prueba confirmó que sigue habilitando RLS.
+
+## Cloudflare y GitHub
+
+- Worker: `mincoreaistudio`.
+- URL: https://mincoreaistudio.samugithub.workers.dev/
+- Producción sigue apuntando a `main`.
+- El PR #2 construye Preview desde `feature/mindcore-next-phase`; ese Preview no equivale a producción.
+- GitHub Actions valida sintaxis JavaScript, tests estáticos de regresión y tipos de Edge Functions.
+
+## Capacidades que siguen siendo futuras
+
+- AI Agent Orchestrator y colas persistentes.
+- Sandbox de servidor para ejecución de código arbitrario.
+- Generación 3D real y almacenamiento de resultados.
+- Visor Three.js con GLB/GLTF descargables.
+- Connectors OAuth de complementos.
+- Analíticas, cuotas y panel owner/admin.
+- Memoria de proyecto y búsqueda semántica.
+
+
+
+## Consistencia de sesión y datos privados
+Las operaciones asíncronas que pueden mostrar datos privados (biblioteca, memoria, lista del historial, apertura de chat y Code Studio) capturan el propietario y descartan resultados cuando cambia la sesión o se inicia una solicitud más reciente. El envío de adjuntos mantiene fijo el propietario y el conversation ID durante su flujo. Estos controles reducen errores de interfaz; la autorización efectiva sigue dependiendo de RLS en PostgreSQL y políticas de storage.objects, no de los filtros del navegador.
