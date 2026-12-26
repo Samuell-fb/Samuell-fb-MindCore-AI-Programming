@@ -41,7 +41,8 @@ El PR #2 no está fusionado. El frontend oficial sigue dependiendo de `main`; po
 - PR #2: abierto como Draft, no fusionado.
 - HEAD al cierre de esta reconciliación: `71dc726eaedae3bd31401db612f904174da17a7a`.
 - GitHub Actions #180 para el commit previo de la rama: **SUCCESS**. Los commits documentales posteriores requieren su propia ejecución CI.
-- Visibilidad observada: **pública**. El propietario había solicitado que fuera privada; el conector disponible no ofrece una operación verificada para cambiar visibilidad ni About.
+- Visibilidad observada: **pública**, de acuerdo con la decisión actual del propietario. No se requiere cambiarla.
+- El texto actualizado de GitHub About se encuentra en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión GitHub actual no expone el permiso de administración para escribir el campo Description.
 
 ### Supabase
 Proyecto `MindCore AI server`, ref `bgbbabwgmkkzpepymihe`.
