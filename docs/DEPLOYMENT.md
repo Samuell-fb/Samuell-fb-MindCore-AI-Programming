@@ -17,8 +17,8 @@ No se deben crear ni comunicar direcciones alternativas para mostrar cambios. La
 - Repositorio canónico: `Samuell-fb/Samuell-fb-MindCore-AI-Programming`.
 - Rama de trabajo: `feature/mindcore-next-phase`.
 - PR #2: abierto como borrador; no fusionado.
-- HEAD de la rama antes de esta actualización: `e1eb41ff49bd44d44e5c22998b3b79fe4ffb4417`.
-- GitHub Actions pull_request #180: **SUCCESS**.
+- HEAD de la rama antes de esta actualización documental: `614acf9f2406578dd8521d5c4c2764e3cbb9c2ba`.
+- GitHub Actions push #213 para la corrección de rutas HF: **SUCCESS**.
 - Cloudflare API: el deployment de producción más reciente consultado se creó el 23 de diciembre de 2026 a las 02:33 UTC.
 - El frontend de la rama de continuación no se ha integrado en producción.
 
@@ -26,7 +26,7 @@ No se deben crear ni comunicar direcciones alternativas para mostrar cambios. La
 
 | Función | Versión observada | Estado / alcance |
 |---|---:|---|
-| `ai-gateway` | 15 | Activa; reconoce OpenRouter Free Router y modelos HF DeepSeek/Kimi/GLM. La inferencia HF que puede generar cargos está protegida. |
+| `ai-gateway` | 16 | Activa; reconoce OpenRouter Free Router, DeepSeek/DeepInfra, Kimi/Together y GLM/Fireworks. La inferencia HF que puede generar cargos está protegida. |
 | `login-by-number` | 10 | Activa; CORS mediante lista de orígenes permitidos, sin comodín. |
 | `three-d-gateway` | 1 | Activa; inspecciona esquemas de Spaces, no genera modelos. |
 | `skills-catalog-sync` | 8 | Activa. |
