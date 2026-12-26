@@ -32,7 +32,7 @@
   };
 
   const $ = (selector, root = document) => root.querySelector(selector);
-  const $ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
   function showLanding(show) {
     const landing = $("#public-landing");
