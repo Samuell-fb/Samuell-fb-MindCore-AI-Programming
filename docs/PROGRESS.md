@@ -91,3 +91,13 @@
 - Cambiar visibilidad del repositorio a privado y modificar About desde GitHub Settings.
 
 No se ha creado ni se utilizará una URL alternativa para presentar MindCore. La única URL pública oficial sigue siendo `https://mincoreaistudio.samugithub.workers.dev/`.
+
+
+## Corrección de rutas Hugging Face · 25 de diciembre de 2026
+
+- La ficha oficial actual de Inference Providers muestra DeepSeek V4.1 Flash-1214 con DeepInfra, Kimi K3.1 Pro con Together y GLM 5.3 Flash con Fireworks.
+- Se corrigieron `assets/js/models.js`, `supabase/functions/ai-gateway/index.ts` y las pruebas para usar `zai-org/GLM-5.3-Flash:fireworks-ai`; la ruta anterior de DeepInfra para GLM no se da por verificada.
+- Snapshot de precios consultados por 1M tokens entrada/salida: DeepSeek/DeepInfra US$0.10/0.29, Kimi/Together US$2/10 y GLM/Fireworks US$0.08/0.25. Los precios pueden cambiar.
+- Los tres modelos siguen `pending`: no se ejecutó inferencia real porque `HF_TOKEN` no fue configurado/verificado desde esta sesión y cualquier consumo es de pago.
+- La protección `HF_INFERENCE_ALLOW_PAID` se mantiene activa en el gateway; la selección automática excluye Hugging Face cuando el permiso está apagado.
+- CI que valida esta corrección y los cambios documentales está en la siguiente ejecución de GitHub Actions.
