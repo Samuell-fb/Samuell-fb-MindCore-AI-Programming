@@ -13,7 +13,7 @@ test("Mis archivos excludes internal Code Studio objects at query and render tim
 });
 
 test("Code Studio restores the remote project as the canonical copy", () => {
-  assert.match(studio, /const cloudFiles = \{\};/);
+  assert.match(studio, /const cloudFiles=\{\},unavailable=\[\];/);
   assert.match(studio, /files=Object\.keys\(cloudFiles\)\.length\?cloudFiles:\{\.\.\.DEFAULTS\};/);
   assert.match(studio, /listing is authoritative, including an empty/i);
   assert.match(studio, /\.eq\("user_id",owner\)/);
@@ -32,7 +32,7 @@ test("Manual memory reads discard stale responses after an account switch", () =
   const loader = app.slice(start, end);
   assert.ok(loader.includes("const owner = state.user.id;"));
   assert.ok(loader.includes('.eq("user_id", owner)'));
-  assert.match(loader, /if \(state\.user\?\.id !== owner\) return;/);
+  assert.match(loader, /if \(state\.user\?\.id !== owner \|\| requestId !== memoryLoadRequestId\) return;/);
 });
 
 test("Memory writes and status messages stay scoped to the initiating account", () => {
@@ -46,8 +46,8 @@ test("Memory writes and status messages stay scoped to the initiating account", 
 });
 
 test("Chat persistence attaches messages and files to the authenticated account", () => {
-  assert.match(chat, /user_id:state\.user\.id/);
-  assert.match(chat, /\.eq\("user_id",state\.user\.id\)/);
+  assert.match(chat, /user_id:owner/);
+  assert.match(chat, /\.eq\("user_id",owner\)/);
   assert.match(chat, /\.from\("user_files"\)\.update\(\{message_id:messageId\}\)/);
 });
 
