@@ -82,3 +82,8 @@ Pendiente: CI de los commits nuevos, E2E con cuentas reales, validación visual 
 - CI ejecuta deno check para ai-gateway, three-d-gateway, login-by-number y skills-catalog-sync.
 
 Estas son pruebas estáticas/compilación. No equivalen a una prueba de navegador ni demuestran aislamiento entre dos cuentas reales. Para aceptar el PR siguen siendo obligatorias las pruebas A/B indicadas en la sección E2E de este documento.
+
+
+## Última ejecución automática · 26 de diciembre de 2026
+
+Commit `9dd5fe90e336f2f5fa292d68f8ef8e238448e571`: GitHub Actions push #164 SUCCESS y pull_request #165 SUCCESS. Sintaxis JS y 11 pruebas estáticas pasaron; tests Deno y `deno check` de las cuatro Edge Functions pasaron. Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac` SUCCESS para el mismo SHA. Aún falta ejecutar los casos manuales/E2E de autenticación, Turnstile, dos usuarios, Storage, memoria, historial, Code Studio y revisión visual en Android y escritorio.
