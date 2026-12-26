@@ -104,9 +104,9 @@ test("OpenRouter Free Router is listed and routed through the existing gateway",
 
 test("New Hugging Face model candidates remain pending until paid inference is explicitly enabled", () => {
   assert.match(models, /apiModelId:\s*"moonshotai\/Kimi-K3\.1-Pro:together"[\s\S]*?status:\s*"pending"/);
-  assert.match(models, /apiModelId:\s*"zai-org\/GLM-5\.3-Flash:deepinfra"[\s\S]*?status:\s*"pending"/);
+  assert.match(models, /apiModelId:\s*"zai-org\/GLM-5\.3-Flash:fireworks-ai"[\s\S]*?status:\s*"pending"/);
   assert.match(gateway, /"moonshotai\/Kimi-K3\.1-Pro:together":\s*\{provider:"huggingface"/);
-  assert.match(gateway, /"zai-org\/GLM-5\.3-Flash:deepinfra":\s*\{provider:"huggingface"/);
+  assert.match(gateway, /"zai-org\/GLM-5\.3-Flash:fireworks-ai":\s*\{provider:"huggingface"/);
   assert.match(gateway, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
   assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
 });
