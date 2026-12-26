@@ -1241,6 +1241,57 @@
     return true;
   }
 
+  const skillsGrid = $("#skills-grid");
+  skillsGrid?.addEventListener("click", (event) => {
+    const trigger = event.target instanceof Element
+      ? event.target.closest("button.skill-open[data-skill]")
+      : null;
+    if (!trigger || !skillsGrid.contains(trigger)) return;
+
+    const card = trigger.closest(".skill-card");
+    if (!card) return;
+    const name = String(trigger.dataset.skill || card.querySelector("h3")?.textContent || "").trim();
+    if (!name) return;
+
+    const dialog = document.createElement("dialog");
+    dialog.className = "auth-dialog skill-details-dialog";
+    dialog.setAttribute("aria-label", "Detalles de la Skill " + name);
+
+    const closeRow = document.createElement("div");
+    closeRow.className = "dialog-close-row";
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "icon-button";
+    closeButton.setAttribute("aria-label", "Cerrar detalles");
+    closeButton.textContent = "×";
+    closeButton.addEventListener("click", () => dialog.close());
+    closeRow.append(closeButton);
+
+    const kicker = document.createElement("span");
+    kicker.className = "section-kicker";
+    kicker.textContent = "SKILL PREDEFINIDA";
+    const heading = document.createElement("h2");
+    heading.textContent = name;
+    const description = document.createElement("p");
+    description.textContent = card.querySelector("p")?.textContent?.trim() || "Skill especializada de MindCore.";
+    const tags = document.createElement("div");
+    tags.className = "skill-tags";
+    card.querySelectorAll(".skill-tags span").forEach((sourceTag) => {
+      const tag = document.createElement("span");
+      tag.textContent = sourceTag.textContent || "";
+      tags.append(tag);
+    });
+    const note = document.createElement("p");
+    note.className = "auth-account-note";
+    note.textContent = "Resumen informativo de esta Skill. Las instrucciones completas se consultan desde el catálogo sincronizado de tu cuenta.";
+
+    dialog.append(closeRow, kicker, heading, description, tags, note);
+    document.body.append(dialog);
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  });
+
   const skillDialog = $("#skill-dialog");
   $("#create-skill")?.addEventListener("click", () => {
     if (typeof skillDialog?.showModal === "function") skillDialog.showModal();
