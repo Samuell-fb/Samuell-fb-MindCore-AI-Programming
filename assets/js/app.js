@@ -33,8 +33,17 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+  function showLanding(show) {
+    const landing = $("#public-landing");
+    const shell = $(".app-shell");
+    if (landing) landing.hidden = !show;
+    if (shell) shell.hidden = Boolean(show);
+    document.body.classList.toggle("landing-active", Boolean(show));
+  }
   const viewNames = {
-    workspace: "Espacio de trabajo",
+    workspace: "Dashboard",
+    chat: "Chat",
     skills: "Skills de IA",
     files: "Mis archivos",
     memory: "Memoria",
@@ -78,7 +87,9 @@
     if (view === "code-studio") window.MINDCORE_CODE_STUDIO?.reload?.();
   }
 
-  $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+  $("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+  $("#chat-back-button")?.addEventListener("click", () => navigate("workspace"));
+  $("#chat-page-new-button")?.addEventListener("click", () => $("#chat-new-button")?.click());
   $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
   $("#help-button")?.addEventListener("click", () => toast("Consulta README.md y docs/ para ver la arquitectura y la configuración."));
   $("#mobile-account-tab")?.addEventListener("click", () => $("#top-auth-button")?.click());
@@ -1454,7 +1465,21 @@
     }
   }
 
-  $("#auth-button")?.addEventListener("click", openAuth);
+  function openSignupFromLanding() {
+    setAuthMode("signup");
+    if (typeof authDialog?.showModal === "function" && !authDialog.open) authDialog.showModal();
+    if (!state.user) {
+      if (window.turnstile) renderTurnstile();
+      else loadTurnstileScript();
+    }
+  }
+
+  $("#landing-signin")?.addEventListener("click", openAuth);
+  $("#landing-start")?.addEventListener("click", openSignupFromLanding);
+  $("#landing-start-hero")?.addEventListener("click", openSignupFromLanding);
+  $("#landing-skills-link")?.addEventListener("click", openSignupFromLanding);
+
+    $("#auth-button")?.addEventListener("click", openAuth);
   $("#top-auth-button")?.addEventListener("click", openAuth);
   $("#close-auth")?.addEventListener("click", () => authDialog.close());
 
@@ -1780,6 +1805,7 @@
     const sdk = window.supabase;
     if (!sdk || typeof sdk.createClient !== "function" || !config.supabaseUrl || !config.supabasePublishableKey) {
       $("#connection-label").textContent = "Supabase sin inicializar";
+      showLanding(true);
       return;
     }
     state.supabase = sdk.createClient(config.supabaseUrl, config.supabasePublishableKey);
@@ -1790,18 +1816,23 @@
       if (error) throw error;
       if (data?.session) {
         await refreshUser();
+        showLanding(false);
         if (state.view === "memory") await loadMemories();
         if (state.view === "files") await loadUserFileLibrary();
         window.MINDCORE_CODE_STUDIO?.reload?.();
+      } else {
+        showLanding(true);
       }
     }).catch(() => {
       $("#connection-label").textContent = "Supabase configurado";
+      showLanding(true);
     });
 
     state.supabase.auth.onAuthStateChange((event, session) => {
       const previousUserId = state.user?.id || null;
       const nextUser = session?.user || null;
       state.user = nextUser;
+      showLanding(!nextUser);
       if (previousUserId !== (nextUser?.id || null)) {
         memoryLoadRequestId += 1;
         libraryLoadRequestId += 1;

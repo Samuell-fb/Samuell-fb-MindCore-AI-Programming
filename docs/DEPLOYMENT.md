@@ -1,62 +1,66 @@
 # Despliegue de MindCore
 
-## Producción
-- Worker: `mincoreaistudio`
-- URL: https://mincoreaistudio.samugithub.workers.dev/
-- Rama de producción: `main`
-- Configuración: `wrangler.jsonc`
-- Assets: `assets.directory = "./"`
-- Exclusiones: `.assetsignore`
+## Única URL oficial
 
-Cloudflare Workers Builds está conectado al repositorio de GitHub. Los commits de la rama configurada disparan builds; los commits del PR pueden producir un Preview independiente. Una Preview no promueve código a producción.
+**https://mincoreaistudio.samugithub.workers.dev/**
 
-## Estado observado el 25–26 de diciembre de 2026
-- El Worker de producción existe y mantiene la URL oficial.
-- El último deployment de producción consultado por API fue el 23 de diciembre de 2026 a las 02:33 UTC.
-- Cloudflare comentó un Preview del PR #2 para el commit `a8ccb7db0a7af99157b24e6b8f11fd394351a2f1` el 24 de diciembre a las 00:52 UTC.
-- Esta sesión agregó nuevos commits a la rama; el resultado Preview del último commit debe confirmarse en el comentario de Cloudflare del PR.
-- No se hizo un despliegue manual de producción.
-- PR #2 continúa abierto como borrador; `main` no se ha actualizado con esta rama.
+Worker: `mincoreaistudio`  
+Rama de producción: `main`  
+Configuración: `wrangler.jsonc`  
+Assets: `assets.directory = "./"`  
+Exclusiones: `.assetsignore`
 
-## Flujo seguro de publicación
-1. Trabajar en `feature/mindcore-next-phase`.
-2. Revisar el diff, secretos, configuración y migraciones.
-3. Ejecutar GitHub Actions y corregir fallos.
-4. Abrir Preview de Cloudflare y probar Android/escritorio.
-5. Ejecutar E2E con dos cuentas para chats, memoria, archivos y almacenamiento.
-6. Revisar y aprobar PR #2.
-7. Antes de fusionar, confirmar compatibilidad de migraciones/Edge Functions con producción.
-8. Fusionar solamente con aprobación explícita.
-9. Confirmar el nuevo deployment de producción y probar la URL oficial.
+No se deben crear ni comunicar direcciones alternativas para mostrar cambios. La validación pública del producto se realiza siempre en la URL oficial.
 
-## Supabase
-- La migración de historial está registrada en producción como `20261223010515_chat_history_persistence`; el archivo de la rama usa ahora ese mismo timestamp.
-- La migración `20261226001710_restrict_rls_auto_enable_execute` ya se aplicó y verificó en el proyecto.
-- No vuelvas a aplicar esas migraciones manualmente.
-- La clave `HF_TOKEN` y claves de proveedores deben permanecer solo en Edge Function Secrets.
+## Estado verificado · 25–26 de diciembre de 2026
 
-## Privacidad del repositorio
-GitHub reportó el repositorio como público durante esta revisión. Para cambiarlo a privado, primero verifica en GitHub Settings → Applications → Installed GitHub Apps que Cloudflare Workers & Pages tenga acceso a este repositorio (no solo a repositorios públicos). Después cambia la visibilidad desde GitHub Settings → General → Danger Zone y valida que Cloudflare conserve acceso y siga generando Previews. La acción GitHub disponible en esta sesión no permite cambiar la visibilidad.
+- Repositorio canónico: `Samuell-fb/Samuell-fb-MindCore-AI-Programming`.
+- Rama de trabajo: `feature/mindcore-next-phase`.
+- PR #2: abierto como borrador; no fusionado.
+- HEAD de la rama antes de esta actualización documental: `614acf9f2406578dd8521d5c4c2764e3cbb9c2ba`.
+- GitHub Actions push #213 para la corrección de rutas HF: **SUCCESS**.
+- Cloudflare API: el deployment de producción más reciente consultado se creó el 23 de diciembre de 2026 a las 02:33 UTC.
+- El frontend de la rama de continuación no se ha integrado en producción.
 
-## Integración de GitHub About
-El conector usado aquí puede leer/editar archivos, pero no el campo About/Description del repositorio. Usa el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md` y actualízalo manualmente en GitHub.
+## Supabase Edge Functions activas
 
+| Función | Versión observada | Estado / alcance |
+|---|---:|---|
+| `ai-gateway` | 16 | Activa; reconoce OpenRouter Free Router, DeepSeek/DeepInfra, Kimi/Together y GLM/Fireworks. La inferencia HF que puede generar cargos está protegida. |
+| `login-by-number` | 10 | Activa; CORS mediante lista de orígenes permitidos, sin comodín. |
+| `three-d-gateway` | 1 | Activa; inspecciona esquemas de Spaces, no genera modelos. |
+| `skills-catalog-sync` | 8 | Activa. |
 
-## Revisión de Preview y seguridad · 26 de diciembre de 2026
-El workflow de calidad ahora comprueba la sintaxis JavaScript, regresiones estáticas y tipos de las cuatro Edge Functions activas. La migración 20261226003035_index_messages_user_id está aplicada en Supabase y su índice se verificó. El cambio de CORS de login-by-number todavía está solo en la rama, no en la versión desplegada de Supabase. El PR #2 sigue Draft y no se ha promovido a producción. Verificar que la nueva ejecución CI y el build Preview correspondan al último SHA antes de la revisión final.
+La inspección del código activo de `login-by-number` v10 confirma que el cambio de CORS ya se desplegó. La respuesta HTTP OPTIONS desde un navegador real no se ha certificado en esta sesión, por lo que esa comprobación sigue pendiente.
 
+## Flujo de publicación controlado
 
-## Build Preview más reciente · 26 de diciembre de 2026
+1. Mantener el trabajo de código en `feature/mindcore-next-phase`.
+2. Revisar diff, migraciones, secretos y compatibilidad de Edge Functions.
+3. Ejecutar GitHub Actions y corregir todos los fallos.
+4. Completar E2E con dos cuentas: Auth/CAPTCHA, chats, memoria, archivos, Storage y Code Studio.
+5. Probar Android y escritorio en la URL oficial después de integrar los cambios.
+6. Revisar y aprobar el PR #2.
+7. Integrar a `main` únicamente cuando se cumplan los criterios de aceptación.
+8. Confirmar el deployment del Worker `mincoreaistudio` y verificar la misma URL oficial.
 
-El commit `9dd5fe90e336f2f5fa292d68f8ef8e238448e571` generó Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac`, con resultado SUCCESS. Preview estable: `https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev`. URL única de esa compilación: `https://35d4434f-mincoreaistudio.samugithub.workers.dev`. El Worker de producción sigue vinculado a `main` y no ha sido actualizado. El cambio de CORS de login-by-number permanece en la rama y requiere despliegue/verificación posterior.
+No se debe presentar una compilación de desarrollo como producción.
 
+## Secretos y configuración
 
-## URL oficial frente a Preview · 26 de diciembre de 2026
+- `HF_TOKEN` debe guardarse en Supabase Edge Function Secrets. No enviarlo por chat, navegador o GitHub.
+- Hugging Face Inference Providers requiere créditos o un plan compatible para inferencia; `HF_INFERENCE_ALLOW_PAID=true` solo debe activarse después de que el propietario autorice el gasto.
+- `GEMINI_API_KEY`, `GROQ_API_KEY` y `OPENROUTER_API_KEY` solo se almacenan en Supabase Edge Function Secrets.
+- No guardar `service_role` ni claves secretas en el frontend.
 
-**Producción (URL oficial que se conserva):** https://mincoreaistudio.samugithub.workers.dev/
+## GitHub
 
-**Preview de la rama de desarrollo:** https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev
+El repositorio permanece público por decisión expresa del propietario. No se requiere ningún cambio de visibilidad. El texto recomendado para GitHub About está en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión disponible no permite escribir el metadato Description del repositorio.
 
-El Preview build `b226eaa6-39b3-462b-94db-0d64bde9ace2` terminó SUCCESS para `50ad40f2dc5d64c7d7c159c783072d7141c00041`. El Worker oficial sigue con el despliegue creado el 23 de diciembre de 2026 porque el PR #2 aún no se ha integrado en `main`.
+## Migraciones ya aplicadas
 
-Supabase `login-by-number` se actualizó a la versión 10 con CORS restringido. La prueba de red OPTIONS no se pudo realizar desde el entorno de trabajo debido a resolución DNS; verificar desde un navegador servido por la URL oficial antes de cerrar QA de autenticación.
+- `20261223010515_chat_history_persistence`
+- `20261226001710_restrict_rls_auto_enable_execute`
+- `20261226003035_index_messages_user_id`
+
+No se deben volver a aplicar manualmente.

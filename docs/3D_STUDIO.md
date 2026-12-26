@@ -70,3 +70,27 @@ La experiencia final debe incluir tareas asíncronas persistentes, estados reale
 - La llamada real de inspección aún debe probarse desde una sesión autenticada en la página.
 - Stable Fast 3D permanece deshabilitado hasta verificar su guía y esquema.
 - Generación de modelos, cola persistente, almacenamiento GLB/GLTF, visor Three.js y biblioteca 3D siguen pendientes.
+
+
+## Verificación de documentación oficial · 25 de diciembre de 2026
+
+Se consultaron nuevamente las guías oficiales de Spaces:
+- TRELLIS.2 `agents.md`: documenta creación de GLB desde una imagen y autenticación con `X-HF-Authorization`, además de `/gradio_api/info`, `/config`, `/gradio_api/queue/join` y `/gradio_api/queue/data`.
+- Hunyuan3D 2.1 `agents.md`: documenta flujos de texto e imagen a 3D y el patrón general de cola de Gradio. Sus parámetros deben leerse de su propio esquema.
+- Cada Space se debe inspeccionar dinámicamente. No se deben reutilizar parámetros de un Space en otro ni inventar endpoints.
+
+Fuentes oficiales:
+- https://huggingface.co/docs/hub/spaces-agents
+- https://huggingface.co/docs/hub/spaces-api-endpoints
+- https://huggingface.co/docs/inference-providers/pricing
+- https://huggingface.co/spaces/microsoft/TRELLIS.2/agents.md
+- https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/agents.md
+
+La guía de Spaces indica que ZeroGPU consume la cuota de la cuenta cuyo token se utiliza. La documentación consultada presenta una cuota diaria limitada para cuentas gratuitas, no generación ilimitada. La cuota de Inference Providers es un sistema de facturación distinto.
+
+## Estado actualizado
+
+- TRELLIS.2 y Hunyuan3D 2.1 están registrados en `three-d-gateway` v1 para inspección de esquema.
+- La generación real todavía no está implementada: no hay cola persistente, salida GLB/GLTF guardada en Supabase Storage, registro de assets ni visor final.
+- `HF_TOKEN` debe estar en Supabase Edge Function Secrets. Nunca se expone al navegador.
+- Stable Fast 3D sigue deshabilitado porque no se verificó su guía/esquema desde esta sesión.

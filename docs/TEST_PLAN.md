@@ -1,89 +1,82 @@
 # Plan de pruebas MindCore
 
 ## Validaciones automáticas
+
 El workflow `.github/workflows/quality.yml` valida:
 - Sintaxis de JavaScript con Node.js 22.
-- Pruebas de regresión estáticas en `tests/mindcore-static-guards.test.mjs`.
-- Tests de helpers de artefactos con Deno.
-- Tipos de `ai-gateway` y `three-d-gateway`.
+- Pruebas estáticas de regresión en `tests/mindcore-static-guards.test.mjs`.
+- Tests Deno de helpers de artefactos.
+- Tipos de las cuatro Supabase Edge Functions.
 
-Los tests estáticos vigilan:
-- separación de los archivos de Code Studio frente a Mis archivos;
-- restauración remota como copia canónica del editor;
-- iframe sandbox sin `allow-same-origin` y CSP con conexiones bloqueadas;
-- filtro de memoria por propietario;
-- relación de mensajes y adjuntos con la cuenta autenticada.
+El commit `e1eb41f` pasó GitHub Actions pull_request #180 (**SUCCESS**). Estas pruebas no sustituyen pruebas de navegador ni E2E.
 
-Estas comprobaciones no sustituyen pruebas de navegador ni E2E.
+## Auth y CAPTCHA
 
-## Frontend y Code Studio
-- Abrir Preview en Android y escritorio.
-- Navegar todas las vistas.
-- Crear/editar/importar archivos HTML/CSS/JS.
-- Guardar, recargar y confirmar restauración desde Supabase.
-- Borrar un archivo en un dispositivo y confirmar que no reaparece desde localStorage viejo en otro.
-- Ejecutar Preview sin scripts y confirmar que los scripts no corren.
-- Activar scripts explícitamente y confirmar que la CSP bloquea conexiones externas.
-- Descargar un archivo individual y ZIP; comparar su contenido.
+- Registrar una cuenta nueva y confirmar correo.
+- Iniciar sesión por correo y por número de cuenta.
+- Probar contraseña incorrecta, recuperación y logout.
+- Completar Turnstile en el hostname oficial.
+- Verificar que mensajes de error no permitan enumerar usuarios.
+- Verificar la respuesta HTTP OPTIONS de `login-by-number` v10 desde navegador. El código CORS restringido ya está desplegado; la preflight aún no se declara aprobada.
+
+## Historial y memoria
+
+- Crear conversación, enviar mensajes, recargar y restaurar.
+- Abrir conversación antigua y continuar.
+- Crear, editar, pausar/reactivar y borrar recuerdos.
+- Comprobar que solo recuerdos activos del propietario entren al contexto.
+- Cerrar sesión y reingresar; confirmar que no se conserva contenido de la cuenta anterior.
 
 ## Mis archivos
-Con una cuenta A:
-- Subir PNG, PDF, MP4, MP3, TXT, HTML, ZIP y un tipo binario adicional.
-- Verificar owner, bucket, ruta y metadata.
-- Previsualizar formatos compatibles; HTML debe mostrarse como texto.
-- Descargar con URL firmada y comprobar expiración.
-- Eliminar y confirmar que desaparecen objeto y metadata.
-- Confirmar que los archivos internos de Code Studio no aparecen como archivos independientes en esta vista.
 
-## Auth, memoria e historial
-- Registrar, confirmar correo, iniciar sesión por número/correo, recuperar contraseña y cerrar sesión.
-- Completar Turnstile en el hostname de producción y en Preview autorizado.
-- Crear conversación, guardar mensajes, recargar y restaurar.
-- Crear/editar/pausar/reactivar/borrar recuerdo.
-- Confirmar que solo recuerdos activos del propietario entran al contexto del gateway.
-- Cerrar sesión y reingresar; confirmar que estado y datos vuelven a cargarse de la cuenta correcta.
+Con cuenta A:
+- Subir PNG, PDF, MP4, MP3, TXT, HTML, ZIP y un archivo binario.
+- Comprobar propietario, bucket, ruta y metadata.
+- Previsualizar solo los formatos admitidos; HTML debe mostrarse como texto.
+- Descargar mediante URL firmada y comprobar su expiración.
+- Eliminar y comprobar que desaparecen metadata y objeto.
+- Confirmar que archivos internos de Code Studio no aparecen como elementos de la biblioteca.
+
+## Code Studio
+
+- Crear/importar archivos HTML, CSS y JS.
+- Guardar, recargar y comprobar restauración desde Supabase.
+- Borrar archivo remoto y confirmar que no reaparece desde caché local antiguo.
+- Verificar iframe sandbox/CSP y exportación ZIP.
+- Revisar el uso desde Android y escritorio.
 
 ## Aislamiento A/B (obligatorio antes de fusionar)
-Con dos cuentas reales independientes:
-- A crea chat, recuerdo, adjunto y archivo de biblioteca.
-- B inicia sesión y no debe ver ninguno de los recursos de A.
-- Probar lectura por UUID de fila y acceso directo por ruta de Storage de A; B debe recibir acceso denegado.
+
+Con dos cuentas reales e independientes:
+- A crea chat, recuerdo, adjunto y archivo privado.
+- B inicia sesión y no debe ver los recursos de A.
+- Probar acceso a UUID de fila y ruta de Storage de A: B debe recibir denegación.
 - B no debe poder crear URLs firmadas de rutas de A.
-- Cambiar de cuenta sin recargar; UI y Blob URLs deben limpiarse.
+- Cambiar de cuenta sin recargar y comprobar limpieza de UI/Blob URLs.
 - Repetir logout/login y recarga.
-- Repetir para Code Studio.
+- Repetir en Code Studio.
 
-No se ha ejecutado esta matriz todavía.
+Esta matriz todavía no se ha ejecutado.
 
-## Modelos
-- Probar cada proveedor con una solicitud mínima y clave válida.
-- Probar errores 401, 402, 403, 429 y 5xx, timeout y cancelación.
-- Confirmar proveedor/modelo real, modalidad, nivel de razonamiento y fallback.
-- HF: añadir HF_TOKEN, probar de forma controlada y verificar coste/cuota antes de activar DeepSeek.
+## Modelos de IA
+
+- Probar cada proveedor con una solicitud mínima autenticada.
+- Probar respuestas 401, 402, 403, 429, 5xx, timeout y fallback.
+- Mostrar proveedor/modelo realmente utilizado.
+- Probar `openrouter/free` con `OPENROUTER_API_KEY`.
+- Probar DeepSeek/Kimi/GLM con `HF_TOKEN`; revisar crédito y autorización antes de habilitar inferencia con coste.
+- No declarar un modelo funcional solo por estar en el catálogo.
 
 ## AI Agents y 3D Studio
-- AI Agents: cuando exista orquestador, probar crear tarea, eventos, aprobaciones, cancelación, recuperación y diffs.
-- 3D: probar una llamada real a Space autenticado, seguir cola, recuperar GLB/GLTF, almacenarlo privado y abrirlo en visor.
-- Las vistas actuales no equivalen a estas pruebas; AI Agents y generación 3D siguen pendientes.
 
-## Estado de esta revisión
-Realizado: consulta de infraestructura y RLS, corrección/revocación de EXECUTE en `rls_auto_enable()`, prueba temporal de event trigger y agregado de tests estáticos en CI.
+- AI Agents: probar plan, tarea persistente, eventos, aprobación, cancelación y artefactos cuando el orquestador esté implementado.
+- 3D: probar autenticación HF, esquema del Space, cola, resultado GLB/GLTF, guardado privado y visor cuando exista el flujo real.
+- Actualmente AI Agents es planificador y 3D Studio solo inspecciona esquemas; no marcar generación como terminada.
 
-Pendiente: CI de los commits nuevos, E2E con cuentas reales, validación visual Android/PC, llamadas reales a proveedores y confirmación de Preview de Cloudflare del último commit.
+## URL de prueba
 
+Las pruebas públicas del producto se realizan en la única URL oficial:
 
-## Regresiones añadidas · 26 de diciembre de 2026
-- La sincronización de Code Studio descarta el caché local si el listado remoto válido está vacío.
-- Mis archivos verifica el resultado de inserción de metadata y elimina el objeto recién subido cuando el registro falla.
-- Las respuestas atrasadas de biblioteca y memoria se descartan al invalidarse por cambio de cuenta o nueva solicitud.
-- Las consultas de historial y apertura de chat descartan resultados de una sesión anterior.
-- La subida de adjuntos usa propietario y conversación capturados al empezar, y aborta al cambiar la sesión.
-- Login por número no concede CORS universal.
-- CI ejecuta deno check para ai-gateway, three-d-gateway, login-by-number y skills-catalog-sync.
+**https://mincoreaistudio.samugithub.workers.dev/**
 
-Estas son pruebas estáticas/compilación. No equivalen a una prueba de navegador ni demuestran aislamiento entre dos cuentas reales. Para aceptar el PR siguen siendo obligatorias las pruebas A/B indicadas en la sección E2E de este documento.
-
-
-## Última ejecución automática · 26 de diciembre de 2026
-
-Commit `9dd5fe90e336f2f5fa292d68f8ef8e238448e571`: GitHub Actions push #164 SUCCESS y pull_request #165 SUCCESS. Sintaxis JS y 11 pruebas estáticas pasaron; tests Deno y `deno check` de las cuatro Edge Functions pasaron. Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac` SUCCESS para el mismo SHA. Aún falta ejecutar los casos manuales/E2E de autenticación, Turnstile, dos usuarios, Storage, memoria, historial, Code Studio y revisión visual en Android y escritorio.
+No crear ni comunicar otra URL para mostrar cambios. La prueba visual de producción se realiza después de que los cambios estén integrados y desplegados en el Worker oficial.

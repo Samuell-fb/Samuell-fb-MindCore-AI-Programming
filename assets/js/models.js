@@ -153,14 +153,14 @@ window.MINDCORE_MODELS = Object.freeze([
     modalities: ["text", "image"],
     key: "glm-5-3-flash-hf",
     name: "GLM 5.3 Flash",
-    provider: "Hugging Face · DeepInfra",
+    provider: "Hugging Face · Fireworks",
     providerKey: "huggingface",
-    apiModelId: "zai-org/GLM-5.3-Flash:deepinfra",
+    apiModelId: "zai-org/GLM-5.3-Flash:fireworks-ai",
     status: "pending",
-    description: "Modelo de Z.ai servido mediante Inference Providers. Requiere token con permiso de inferencia y saldo, más prueba real.",
+    description: "Modelo de Z.ai disponible en Hugging Face Inference Providers mediante Fireworks. Requiere HF_TOKEN, crédito y prueba real.",
     useCase: "Programación, agentes y razonamiento",
     contextLabel: "Según ficha y proveedor de inferencia",
-    priceLabel: "Pago según proveedor"
+    priceLabel: "Fireworks · pago según uso"
   },
   {
     logoKey: "huggingface",

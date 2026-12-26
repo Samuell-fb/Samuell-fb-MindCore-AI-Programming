@@ -1,118 +1,129 @@
 # Progreso de MindCore AI Programming
 
-**Actualizado:** 25–26 de diciembre de 2026  
+**Actualizado:** 25 de diciembre de 2026 (hora local Guatemala)  
 **Producción:** `main`  
 **Rama de trabajo:** `feature/mindcore-next-phase`  
-**PR:** [#2](https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming/pull/2)
+**PR:** [#2](https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming/pull/2)  
+**Única URL pública oficial:** https://mincoreaistudio.samugithub.workers.dev/
 
-## Estado actual
+## Estado de la rama
 
-El trabajo de continuación está en una rama de desarrollo. PR #2 sigue abierto como borrador y todavía no se fusiona ni se publica a producción.
+- Commit de referencia al iniciar esta revisión: `e1eb41ff49bd44d44e5c22998b3b79fe4ffb4417`.
+- PR #2 sigue abierto como borrador; no está fusionado.
+- GitHub Actions pull_request #180 terminó **SUCCESS**.
+- README y documentos de estado se están alineando con el inventario real de Supabase y Cloudflare.
 
-## Cambios completados en la rama
+## Módulos
 
 ### Mis archivos
-- Biblioteca conectada a Supabase Storage privado.
-- Carga de archivos de hasta 20 MiB por objeto, según el límite actual del bucket.
-- Listado por propietario, preview de formatos compatibles, URL firmada temporal y eliminación de objeto/metadata.
-- HTML de biblioteca se presenta como texto y no se ejecuta.
-- **Corrección de esta sesión:** los objetos internos bajo `<uuid>/code-studio/` ya no aparecen como archivos normales de la biblioteca.
+- Biblioteca conectada a Storage privado `user-files`.
+- Carga, listado por propietario, vistas previas compatibles, descarga por URL firmada y eliminación.
+- Límite de Storage observado: 20 MiB por objeto.
+- Limpieza compensatoria si falla la inserción de metadata.
+- Los objetos internos de Code Studio se excluyen de esta biblioteca.
+- **Pendiente:** E2E desde navegador con cuenta A/B y archivos reales.
 
 ### Code Studio
-- Editor multiparchivo HTML/CSS/JS y otros tipos de texto/código permitidos.
-- Creación, importación, edición, selección, eliminación, guardado, descarga individual y ZIP.
-- Borradores locales separados por usuario/guest y sincronización con Storage privado.
-- Preview con iframe sandbox; scripts desactivados por defecto y CSP que bloquea conexiones externas.
-- **Corrección de esta sesión:** cuando existen archivos remotos, Supabase se utiliza como copia canónica y no se mezcla con restos locales obsoletos.
-- No es terminal, contenedor ni ejecución de código en servidor.
+- Editor multiparchivo HTML/CSS/JS.
+- Crear, importar, editar, seleccionar, guardar, borrar, descargar individual y exportar ZIP.
+- Borradores separados por cuenta y sincronización con Storage privado.
+- Preview aislado en iframe sandbox con CSP.
+- No es terminal ni ejecuta proyectos en un servidor.
+- **Pendiente:** prueba de guardado/restauración, ZIP y revisión Android/escritorio.
 
-### Chat, historial y memoria
-- Tablas de conversaciones y mensajes disponibles con RLS.
-- Chat persiste mensajes del usuario; ai-gateway guarda respuestas de assistant con clave de servidor.
-- Adjuntos asociados a conversación y mensaje mediante metadata privada.
-- Memoria manual con alta, edición, pausa/reactivación, búsqueda y borrado.
-- El gateway consulta recuerdos activos del propietario y los pasa como contexto no confiable.
-- No se ha completado el E2E con sesiones reales ni dos cuentas.
+### Memoria e historial
+- Conversaciones, mensajes y recuerdos manuales persisten en Supabase.
+- Memoria: alta, edición, pausa/reactivación, búsqueda y borrado.
+- Guardas contra respuestas tardías al cambiar de cuenta.
+- **Pendiente:** E2E tras recarga/logout/login, sincronización y aislamiento A/B.
+
+### Autenticación y seguridad
+- Login por correo o número de cuenta; Turnstile/CAPTCHA integrado.
+- Se corrigieron permisos EXECUTE de `public.rls_auto_enable()`; RLS permanece habilitado.
+- Se añadió índice `messages.user_id`.
+- **CORS:** `login-by-number` v10 ya está desplegada con allowlist de orígenes, sin comodín. Falta ejecutar la prueba HTTP OPTIONS desde navegador real.
+- Protección de contraseñas filtradas de Supabase sigue deshabilitada por el plan actual.
+
+### Modelos de IA
+- `ai-gateway` v16 reconoce `openrouter/free`, DeepSeek V4.1 Flash-1214, Kimi K3.1 Pro y GLM 5.3 Flash.
+- OpenRouter Free Router está seleccionable, pero falta una solicitud real autenticada desde MindCore.
+- Los modelos HF figuran en el catálogo/gateway; la inferencia no se considera probada.
+- **Requiere manualmente:** `HF_TOKEN` en Supabase. `HF_INFERENCE_ALLOW_PAID=true` solo tras revisar y autorizar costes.
 
 ### AI Agents
 - Vista de planificación asistida desde el chat.
-- Orquestador persistente, acciones autónomas, subagentes, terminal y sandbox dedicado siguen pendientes.
+- Orquestador persistente, ejecución real de herramientas, eventos, aprobaciones, subagentes y sandbox siguen pendientes.
 
 ### 3D Studio
-- `three-d-gateway` v1 exige JWT e inspecciona los esquemas reales de TRELLIS.2 y Hunyuan3D 2.1.
-- Solo consulta documentación/esquemas; no inicia trabajos GPU.
-- Generación, cola persistente, guardado GLB/GLTF y visor Three.js siguen pendientes.
+- `three-d-gateway` v1 inspecciona esquemas de TRELLIS.2 y Hunyuan3D 2.1.
+- Documentación oficial de ambos Spaces describe los flujos y la cola de Gradio.
+- La integración aún no inicia generación GPU, no persiste tareas ni guarda GLB/GLTF en Storage.
+- Stable Fast 3D sigue deshabilitado hasta verificar su esquema.
 
-## Supabase actualizado en esta sesión
+## Infraestructura verificada
 
-- Proyecto activo y saludable: `bgbbabwgmkkzpepymihe`.
-- Migración `20261226001710_restrict_rls_auto_enable_execute` aplicada.
-- `EXECUTE` revocado a `PUBLIC`, `anon`, `authenticated` y `service_role` para `public.rls_auto_enable()`.
-- Event trigger `ensure_rls` se mantuvo activo.
-- Prueba temporal confirmó que el trigger sigue habilitando RLS en nuevas tablas; el objeto de prueba se eliminó.
-- Security Advisor ya no reporta los dos hallazgos de permisos de esa función.
-- Sigue pendiente `auth_leaked_password_protection`: la organización usa plan Free y la documentación oficial indica que esta función requiere Pro o superior.
+| Servicio | Estado observado |
+|---|---|
+| Supabase `ai-gateway` | v15 activa, JWT requerido |
+| Supabase `login-by-number` | v10 activa, CORS restringido |
+| Supabase `three-d-gateway` | v1 activa, inspección solamente |
+| Supabase `skills-catalog-sync` | v8 activa |
+| GitHub Actions | pull_request #180 SUCCESS |
+| Cloudflare Worker de producción | Último deployment consultado: 23 dic 2026 02:33 UTC |
+| Página oficial | No actualizada con el contenido nuevo de la rama |
 
-## GitHub y CI
+## Pendientes antes de producción
 
-- Cambios de código y documentación continúan en `feature/mindcore-next-phase`.
-- Se añadieron `tests/mindcore-static-guards.test.mjs` y un paso Node.js 22 en `.github/workflows/quality.yml`.
-- El CI previo (run 94) había pasado antes de estos cambios. El resultado del CI para el último commit de esta sesión debe comprobarse tras el push.
-- La migración de historial se renombró en la rama para usar el timestamp registrado en la base (`20261223010515`).
-- Se añadió a la rama el archivo de migración de seguridad aplicado en Supabase.
+1. Ejecutar pruebas E2E de Auth, Turnstile, memoria, historial, archivos y Code Studio.
+2. Completar aislamiento con dos cuentas reales, incluidos UUID y rutas de Storage.
+3. Probar dispositivos Android y escritorio en la URL oficial después de integrar.
+4. Probar llamadas reales de OpenRouter y Hugging Face con secretos configurados.
+5. Implementar generación 3D real, cola, persistencia, descarga GLB/GLTF y visor.
+6. Implementar AI Agents con orquestación real y acciones autorizadas.
+7. Actualizar el campo About con el texto preparado, cuando se disponga de un permiso de escritura de metadatos en GitHub.
+8. Revisar el PR #2 y actualizar `main` solo después de superar las pruebas de aceptación.
 
-## Pendiente inmediato
+## Acciones manuales del propietario
 
-1. Verificar GitHub Actions del último commit y corregir cualquier fallo.
-2. Confirmar el nuevo Preview de Cloudflare.
-3. Probar en navegador móvil y escritorio.
-4. Completar matriz E2E con cuenta A y cuenta B.
-5. Verificar restauración de chats, archivos y memoria tras logout/login y reload.
-6. Comprobar que usuario B no pueda leer/descargar recursos de A.
-7. Revisar manualmente la protección contra contraseñas filtradas y el ajuste de privacidad del repositorio.
-8. Actualizar la descripción About desde GitHub; el conector disponible no expone esa operación.
-9. Revisar y fusionar PR #2 solo después de la aceptación.
+- Configurar `HF_TOKEN` en Supabase Edge Function Secrets, sin compartir su valor.
+- Autorizar cualquier uso de créditos/coste de Hugging Face antes de activar `HF_INFERENCE_ALLOW_PAID=true`.
+- Proporcionar dos cuentas de prueba independientes para la matriz A/B; no enviar contraseñas al chat.
+- El repositorio permanece público por decisión del propietario. El texto About está preparado en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión actual no tiene permiso para actualizar ese metadato.
 
-## Después de la fase prioritaria
-
-- AI Agents: orquestador, cola, estados, eventos, herramientas autorizadas, diffs y aprobaciones; sandbox aislado antes de ejecutar código.
-- 3D Studio: adapter de generación por Space, seguimiento de cola, persistencia del resultado, visor y descarga.
-- Proveedores: verificar credenciales, modelos, modalidad, cuotas y precios reales antes de activar.
+No se ha creado ni se utilizará una URL alternativa para presentar MindCore. La única URL pública oficial sigue siendo `https://mincoreaistudio.samugithub.workers.dev/`.
 
 
-## Revisión correctiva adicional · 26 de diciembre de 2026
+## Corrección de rutas Hugging Face · 25 de diciembre de 2026
 
-### Cambios añadidos a la rama
-- Mis archivos: el flujo de carga valida que la metadata se haya insertado y, si el registro falla, intenta borrar el objeto recién cargado para evitar archivos huérfanos.
-- Mis archivos: las consultas usan identificadores de solicitud y propietario; las respuestas tardías de una sesión anterior no pueden reemplazar la biblioteca actual. El visor se limpia al cambiar de usuario.
-- Code Studio: una lista remota correcta es autoritativa incluso cuando está vacía; se descarta el caché local obsoleto. Los objetos que no se pueden recuperar se informan como sincronización parcial.
-- Chat e historial: las consultas de lista y apertura se invalidan al cambiar de usuario. Las cargas de adjuntos, la conversación, los mensajes y los vínculos usan el propietario y conversation ID capturados al comenzar el envío.
-- Login por número: CORS ya no usa el comodín; el código de la rama limita los orígenes al dominio principal, el preview estable, previews efímeros de Cloudflare y desarrollo local.
-- Supabase: se creó public.messages_user_id_idx para cubrir la FK messages.user_id; el índice se verificó en PostgreSQL.
-
-### Pruebas y límites
-- Se ampliaron las pruebas estáticas de regresión y el workflow ahora hace deno check de las cuatro Edge Functions activas.
-- Las ejecuciones CI anteriores 132/133 pertenecen al commit anterior; este nuevo conjunto debe volver a ejecutarse antes de aceptar el PR.
-- No se han realizado pruebas E2E con dos sesiones reales ni una revisión visual manual en Android/escritorio. No declarar aislamiento A/B aprobado hasta completarlas.
-- La actualización de CORS de login-by-number está en GitHub; no se ha desplegado una nueva versión de esa Edge Function en producción en esta fase.
+- La ficha oficial actual de Inference Providers muestra DeepSeek V4.1 Flash-1214 con DeepInfra, Kimi K3.1 Pro con Together y GLM 5.3 Flash con Fireworks.
+- Se corrigieron `assets/js/models.js`, `supabase/functions/ai-gateway/index.ts` y las pruebas para usar `zai-org/GLM-5.3-Flash:fireworks-ai`; la ruta anterior de DeepInfra para GLM no se da por verificada.
+- Snapshot de precios consultados por 1M tokens entrada/salida: DeepSeek/DeepInfra US$0.10/0.29, Kimi/Together US$2/10 y GLM/Fireworks US$0.08/0.25. Los precios pueden cambiar.
+- Los tres modelos siguen `pending`: no se ejecutó inferencia real porque `HF_TOKEN` no fue configurado/verificado desde esta sesión y cualquier consumo es de pago.
+- La protección `HF_INFERENCE_ALLOW_PAID` se mantiene activa en el gateway; la selección automática excluye Hugging Face cuando el permiso está apagado.
+- CI que valida esta corrección y los cambios documentales está en la siguiente ejecución de GitHub Actions.
 
 
-## Resultado de validación de la corrección · 26 de diciembre de 2026
+## Rediseño visual y navegación · 25 de diciembre de 2026
 
-- SHA verificado: `9dd5fe90e336f2f5fa292d68f8ef8e238448e571`.
-- GitHub Actions push #164 y pull_request #165: SUCCESS.
-- JavaScript syntax y 11 pruebas estáticas: SUCCESS.
-- Deno artifact helper tests y `deno check` de ai-gateway, three-d-gateway, login-by-number y skills-catalog-sync: SUCCESS.
-- Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac`: SUCCESS. URLs reportadas en el log: `https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev` y `https://35d4434f-mincoreaistudio.samugithub.workers.dev`.
-- No se ha podido ejecutar una prueba visual desde este entorno. El acceso directo HTTP no estuvo disponible en la herramienta; esto no se interpreta como fallo del Worker.
-- Supabase advisor ya no reporta `unindexed_foreign_keys` para `messages.user_id`; quedan 8 avisos informativos de índices no usados (incluye el índice nuevo que aún no ha recibido tráfico) y `auth_leaked_password_protection` deshabilitado por plan Free.
-- A/B con sesiones reales, Turnstile, URLs firmadas, carga/descarga en navegador y dispositivos siguen pendientes.
+- Se añadió una portada pública responsive inspirada en la primera referencia: navegación, hero neural, CTA de registro y secciones de capacidades sin cifras, clientes ni métricas inventadas.
+- Se separó el Dashboard del Chat para que cada uno tenga su vista y navegación interna propia.
+- Se rehízo el Dashboard con accesos a Code Studio, AI Agents, 3D Studio, Skills y Mis archivos, con estados explícitos para las funciones parciales.
+- La navegación móvil ahora incluye Inicio, Chat, Código, Archivos y Perfil.
+- Code Studio incorpora un panel de asistencia contextual. La solicitud envía una copia de los archivos al chat y no los modifica automáticamente.
+- La portada pública se muestra cuando no hay sesión; después de iniciar sesión o restaurar una sesión se muestra el workspace. El cierre de sesión devuelve a la portada.
+- No se modificó el esquema de Supabase, los secretos ni el Worker de producción.
+- El repositorio permanece público por decisión del propietario. El texto recomendado de GitHub About está actualizado en `docs/GITHUB_ABOUT_DESCRIPTION.md`, pero la conexión actual no puede escribir los metadatos del repositorio.
 
 
-## Aclaración de URL oficial y estado de backend · 26 de diciembre de 2026
+## Verificación del rediseño de interfaz · 25 de diciembre de 2026
 
-La URL oficial del producto es `https://mincoreaistudio.samugithub.workers.dev/`. El dominio es el hostname de producción del Worker `mincoreaistudio`; las URLs con `feature-` o prefijos únicos son únicamente Preview. El Worker oficial mantiene su versión desplegada el 23 de diciembre de 2026, porque `main` todavía no recibió el PR #2.
-
-La Edge Function `login-by-number` sí se desplegó en Supabase a la versión 10 usando el código revisado de `feature/mindcore-next-phase`. Esta versión elimina CORS universal y permite el origen oficial y los previews de MindCore. El despliegue se verificó mediante el inventario de Edge Functions y la lectura de la función activa. La prueba HTTP de preflight no se pudo completar desde este entorno por un fallo de resolución DNS; no se declara esa prueba de red como aprobada.
-
-El Preview más reciente de Cloudflare para el commit `50ad40f2dc5d64c7d7c159c783072d7141c00041` terminó SUCCESS: build `b226eaa6-39b3-462b-94db-0d64bde9ace2`. Esto valida la compilación de Preview, no la actualización de producción.
+- Rama `feature/mindcore-next-phase`, HEAD `785fb13c1d6f5180e563d64409a94424a8751aa1`.
+- Se añadió la portada pública responsive inspirada en la primera referencia visual, con hero neural, navegación y CTA de registro.
+- El área autenticada se reorganizó como Dashboard, Chat, Code Studio, AI Agents, Skills, 3D Studio, Modelos, Mis archivos, Memoria y Complementos.
+- Dashboard y Chat son vistas separadas. La navegación móvil prioriza Inicio, Chat, Código, Archivos y Perfil.
+- Code Studio incluye un asistente contextual que envía una copia del proyecto al chat; no modifica los archivos del usuario automáticamente.
+- Se mantuvieron los flujos Supabase/Auth, el historial, las Skills, la biblioteca privada y el preview aislado.
+- Se añadieron guardas estáticas para portada, rutas de navegación, asistente, iframe sandbox, responsive y ausencia de IDs duplicados.
+- GitHub Actions push #256 para este HEAD: **SUCCESS**. Sintaxis JavaScript y pruebas estáticas pasaron; tests Deno de artefactos y type checks de las cuatro Edge Functions pasaron.
+- No se ha fusionado el PR ni se ha actualizado el Worker oficial. Las pruebas E2E de Auth, sesión A/B y navegación visual desde dispositivos reales siguen pendientes.
+- El repositorio permanece público por decisión del propietario.
