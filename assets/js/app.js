@@ -87,7 +87,7 @@
     if (view === "code-studio") window.MINDCORE_CODE_STUDIO?.reload?.();
   }
 
-  $("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
+  $$("[data-view]").forEach((button) => button.addEventListener("click", () => navigate(button.dataset.view)));
   $("#chat-back-button")?.addEventListener("click", () => navigate("workspace"));
   $("#chat-page-new-button")?.addEventListener("click", () => $("#chat-new-button")?.click());
   $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
