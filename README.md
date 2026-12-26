@@ -91,3 +91,8 @@ Los cambios de la rama feature no deben considerarse publicados hasta que se int
 
 
 Descripción corta del repositorio: consulta [docs/GITHUB_ABOUT_DESCRIPTION.md](docs/GITHUB_ABOUT_DESCRIPTION.md) para copiar la descripción recomendada en GitHub About.
+
+
+## Estado de verificación (26 de diciembre de 2026)
+
+La rama feature/mindcore-next-phase contiene correcciones recientes para la consistencia de archivos y el aislamiento de sesión: subida de Mis archivos con comprobación de metadata y limpieza compensatoria, respuestas obsoletas descartadas al cambiar de cuenta, restauración de Code Studio desde la copia remota incluso cuando está vacía, y consultas de historial/adjuntos vinculadas al propietario capturado. El PR #2 permanece Draft. Antes de integrarlo siguen pendientes las pruebas E2E con dos cuentas, Auth/Turnstile y revisión visual móvil/escritorio. AI Agents todavía no ejecuta herramientas autónomas y 3D Studio todavía no crea modelos; ambas capacidades están identificadas como pendientes.
