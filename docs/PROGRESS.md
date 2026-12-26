@@ -1,140 +1,80 @@
 # Progreso de MindCore AI Programming
 
-## Punto de partida auditado
-- Rama de producción: main.
-- Alojamiento detectado: Cloudflare Worker mincoreaistudio.
-- Backend Supabase: proyecto bgbbabwgmkkzpepymihe.
-- Claude dejó mejoras importantes en chat móvil, tarjetas de adjuntos, extracción de contenido, selección de modelos, estados de carga y prevención de envíos duplicados.
-- La rama ChatGPT está 152 commits detrás de main; no usar como base de integración.
+**Actualizado:** 25–26 de diciembre de 2026  
+**Producción:** `main`  
+**Rama de trabajo:** `feature/mindcore-next-phase`  
+**PR:** [#2](https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming/pull/2)
 
-## Fase activa
-Fase 3: historial de chat y continuidad.
+## Estado actual
 
-### Este cambio
-- Añade persistencia de conversaciones y mensajes.
-- Añade listado y restauración de chats en la barra lateral.
-- Vincula adjuntos privados a conversación y mensaje.
-- Guarda la respuesta del asistente desde ai-gateway con la clave de servicio del backend.
-- Añade URL firmada al restaurar archivos del bucket privado.
+El trabajo de continuación está en una rama de desarrollo. PR #2 sigue abierto como borrador y todavía no se fusiona ni se publica a producción.
 
-### Pendiente antes de producción
-- Revisar y fusionar el PR.
-- Aplicar la migración SQL indicada.
-- Desplegar ai-gateway actualizada.
-- Confirmar el secreto de servicio en la función.
-- Realizar prueba E2E con dos cuentas para verificar aislamiento RLS.
-- Verificar la restauración de imágenes, documentos, audio, vídeo y código en móvil y escritorio.
+## Cambios completados en la rama
 
-## No declarado como terminado
-La persistencia no se considera probada en producción hasta completar la migración, el despliegue de la función y la prueba E2E.
+### Mis archivos
+- Biblioteca conectada a Supabase Storage privado.
+- Carga de archivos de hasta 20 MiB por objeto, según el límite actual del bucket.
+- Listado por propietario, preview de formatos compatibles, URL firmada temporal y eliminación de objeto/metadata.
+- HTML de biblioteca se presenta como texto y no se ejecuta.
+- **Corrección de esta sesión:** los objetos internos bajo `<uuid>/code-studio/` ya no aparecen como archivos normales de la biblioteca.
 
+### Code Studio
+- Editor multiparchivo HTML/CSS/JS y otros tipos de texto/código permitidos.
+- Creación, importación, edición, selección, eliminación, guardado, descarga individual y ZIP.
+- Borradores locales separados por usuario/guest y sincronización con Storage privado.
+- Preview con iframe sandbox; scripts desactivados por defecto y CSP que bloquea conexiones externas.
+- **Corrección de esta sesión:** cuando existen archivos remotos, Supabase se utiliza como copia canónica y no se mezcla con restos locales obsoletos.
+- No es terminal, contenedor ni ejecución de código en servidor.
 
-## Continuación actual — 22 de diciembre de 2026
+### Chat, historial y memoria
+- Tablas de conversaciones y mensajes disponibles con RLS.
+- Chat persiste mensajes del usuario; ai-gateway guarda respuestas de assistant con clave de servidor.
+- Adjuntos asociados a conversación y mensaje mediante metadata privada.
+- Memoria manual con alta, edición, pausa/reactivación, búsqueda y borrado.
+- El gateway consulta recuerdos activos del propietario y los pasa como contexto no confiable.
+- No se ha completado el E2E con sesiones reales ni dos cuentas.
 
-### Entregado en la rama de trabajo
-- Navegación y vistas nuevas para Code Studio, AI Agents y 3D Studio.
-- Code Studio incorpora editor HTML local, actualización de preview en iframe sandbox y descarga del documento.
-- AI Agents envía objetivos al chat para planificación; no finge ejecutar terminal, navegador o subagentes.
-- 3D Studio expone modalidades y candidatos oficiales; generación real sigue bloqueada hasta integrar y probar cada Space.
-- DeepSeek V4.1 Flash-1214 sale del catálogo OpenRouter y se enruta mediante Hugging Face Inference Providers / DeepInfra desde Supabase Edge Function.
-- Documentación de configuración de `HF_TOKEN` y costos actualizada.
+### AI Agents
+- Vista de planificación asistida desde el chat.
+- Orquestador persistente, acciones autónomas, subagentes, terminal y sandbox dedicado siguen pendientes.
 
-### Pendiente antes de desplegar
-- Ejecutar pruebas de navegador para Code Studio, navegación y chat.
-- Configurar `HF_TOKEN` en Supabase Edge Function Secrets y realizar una llamada de prueba controlada.
-- Revisar/compilar TypeScript de `ai-gateway` en el entorno Supabase antes de desplegar.
-- Revisar el PR y usar la rama `feature/mindcore-next-phase`, creada desde el `main` actualizado.
-- Aplicar la migración de historial con respaldo y autorización, si aún no se aplicó.
-- Implementar cada adapter 3D desde `agents.md` y `gradio_api/info`; no asumir parámetros comunes.
-- No fusionar ni desplegar automáticamente desde esta rama.
+### 3D Studio
+- `three-d-gateway` v1 exige JWT e inspecciona los esquemas reales de TRELLIS.2 y Hunyuan3D 2.1.
+- Solo consulta documentación/esquemas; no inicia trabajos GPU.
+- Generación, cola persistente, guardado GLB/GLTF y visor Three.js siguen pendientes.
 
+## Supabase actualizado en esta sesión
 
-## Memoria controlada por el usuario — 22 de diciembre de 2026
+- Proyecto activo y saludable: `bgbbabwgmkkzpepymihe`.
+- Migración `20261226001710_restrict_rls_auto_enable_execute` aplicada.
+- `EXECUTE` revocado a `PUBLIC`, `anon`, `authenticated` y `service_role` para `public.rls_auto_enable()`.
+- Event trigger `ensure_rls` se mantuvo activo.
+- Prueba temporal confirmó que el trigger sigue habilitando RLS en nuevas tablas; el objeto de prueba se eliminó.
+- Security Advisor ya no reporta los dos hallazgos de permisos de esa función.
+- Sigue pendiente `auth_leaked_password_protection`: la organización usa plan Free y la documentación oficial indica que esta función requiere Pro o superior.
 
-- Conectado el CRUD de recuerdos a la tabla existente `public.memories`: alta, edición, pausa/reactivación, búsqueda y borrado.
-- El listado filtra por usuario y depende de RLS; el estado local se limpia al cambiar de cuenta.
-- El gateway carga solo recuerdos activos del propietario autenticado, limita el contexto y lo etiqueta como datos contextuales no confiables.
-- La memoria no se crea automáticamente; el usuario decide qué guardar.
-- No se creó una migración de memoria porque el esquema y las cuatro políticas RLS ya existen en Supabase.
+## GitHub y CI
 
-Pendiente: probar manualmente con dos cuentas, revisar que recuerdos de una cuenta nunca aparezcan en otra y comprobar su inclusión en solicitudes reales tras desplegar ai-gateway.
+- Cambios de código y documentación continúan en `feature/mindcore-next-phase`.
+- Se añadieron `tests/mindcore-static-guards.test.mjs` y un paso Node.js 22 en `.github/workflows/quality.yml`.
+- El CI previo (run 94) había pasado antes de estos cambios. El resultado del CI para el último commit de esta sesión debe comprobarse tras el push.
+- La migración de historial se renombró en la rama para usar el timestamp registrado en la base (`20261223010515`).
+- Se añadió a la rama el archivo de migración de seguridad aplicado en Supabase.
 
+## Pendiente inmediato
 
-## Continuación: memoria y adjuntos — 22 de diciembre de 2026
+1. Verificar GitHub Actions del último commit y corregir cualquier fallo.
+2. Confirmar el nuevo Preview de Cloudflare.
+3. Probar en navegador móvil y escritorio.
+4. Completar matriz E2E con cuenta A y cuenta B.
+5. Verificar restauración de chats, archivos y memoria tras logout/login y reload.
+6. Comprobar que usuario B no pueda leer/descargar recursos de A.
+7. Revisar manualmente la protección contra contraseñas filtradas y el ajuste de privacidad del repositorio.
+8. Actualizar la descripción About desde GitHub; el conector disponible no expone esa operación.
+9. Revisar y fusionar PR #2 solo después de la aceptación.
 
-- Implementado CRUD de recuerdos personales usando la tabla Supabase existente y RLS: crear, editar, pausar/reactivar, buscar y eliminar.
-- El gateway carga solo recuerdos activos de la cuenta propietaria, con límites de cantidad y longitud, y los añade como contexto no confiable a las tres rutas de proveedor.
-- El estado local de memoria se limpia cuando cambia la cuenta.
-- El chat ahora guarda todos los archivos adjuntos del mensaje en Storage aunque solo un subconjunto se envíe al proveedor por límites de contexto.
-- DeepSeek HF queda marcado como pendiente de credenciales/prueba; no es seleccionable manualmente hasta verificarlo. El fallback automático solo lo considera si el secreto existe y el proveedor responde.
+## Después de la fase prioritaria
 
-### Pendiente de producción
-- Añadir `HF_TOKEN` a Supabase Edge Function Secrets y probar el adapter con una solicitud de bajo costo.
-- Verificar el secreto de servicio de Supabase utilizado para persistir respuestas assistant.
-- Aplicar la migración de historial tras respaldo y revisión.
-- Desplegar la Edge Function después de compilarla/revisarla.
-- E2E de memoria y adjuntos con dos usuarios diferentes.
-
-
-## Razonamiento configurable — 22 de diciembre de 2026
-- Añadido selector de cuatro niveles en el composer.
-- El frontend envía `reasoningLevel` al gateway.
-- Gemini 3.8 Flash y 3.5 Flash-Lite reciben `thinkingConfig.thinkingLevel` con los niveles documentados.
-- Groq GPT-OSS 20B/120B y Qwen 3.8 27B reciben `reasoning_effort`; Qwen usa `reasoning_format=hidden`; GPT-OSS usa `include_reasoning=false`.
-- Para Hugging Face y OpenRouter sin metadatos de soporte verificados, se conserva el default y el UI lo indica.
-- "Máximo" se mapea al nivel más alto que cada proveedor admite, normalmente "high"; no implica capacidad ilimitada ni respuesta garantizada.
-- El gateway devuelve nivel solicitado y aplicado. No se exponen cadenas de pensamiento privadas.
-
-Pendiente: probar solicitudes reales con claves de proveedor y medir latencia/costo antes de considerar el control validado en producción.
-
- 
-## Fase de biblioteca privada y Code Studio — 23 de diciembre de 2026
-
-### Completado en feature/mindcore-next-phase
-- Biblioteca Mis archivos conectada a Supabase: listar registros propios, cargar hasta el límite del bucket, previsualizar tipos compatibles, descargar mediante URL firmada y eliminar objetos + metadata.
-- La vista previa HTML de la biblioteca usa texto plano; no ejecuta HTML subido por usuarios.
-- Limpieza de biblioteca al cambiar de identidad para evitar mezclar estado entre cuentas.
-- Nuevo módulo independiente assets/js/code-studio.js para reducir acoplamiento con app.js.
-- Code Studio multiparchivo con HTML, CSS y JS separados, importación, archivo nuevo, eliminación, guardado local y sincronización con Supabase Storage.
-- Descarga de archivo individual y exportación de proyecto ZIP.
-- Vista previa aislada con iframe sandbox y CSP; no se habilita allow-same-origin ni conectividad externa.
-- README actualizado y nuevo documento docs/FILE_LIBRARY.md.
-- GitHub Actions incluye validación de sintaxis del módulo Code Studio.
-
-### Límites explícitos
-- La biblioteca está limitada a 20 MiB por archivo por configuración del bucket.
-- Code Studio limita cada archivo a 512 KiB y el proyecto a 2 MiB.
-- Code Studio no es una terminal ni ejecuta comandos en un servidor.
-- La vista previa no es un sandbox de producción; es una vista previa de navegador aislada.
-- Las URLs firmadas expiran y se vuelven a crear bajo demanda.
-- Las pruebas de navegador con sesiones reales siguen pendientes.
-
-### Próximas tareas
-1. Terminar CI y corregir cualquier error que aparezca.
-2. Ejecutar E2E con cuenta A y cuenta B para biblioteca, memoria e historial.
-3. Revisar en Preview móvil y escritorio.
-4. Actualizar descripción de About del repositorio manualmente; no existe un método de edición de esa metadata en el conector actual.
-5. Integrar cambios solo tras completar pruebas y revisión del PR.
-6. Después, construir el orquestador persistente de AI Agents y conectar Spaces 3D con sus esquemas de API específicos.
-
-### Infraestructura vigente
-- Supabase ai-gateway v14 activa con verify_jwt=true.
-- Migración chat_history_persistence aplicada como versión 20261223010515.
-- Bucket user-files privado, límite 20 MiB.
-- Rama de trabajo: feature/mindcore-next-phase. main permanece protegida.
-
- 
-## Inspección 3D real — 23 de diciembre de 2026
-- Añadido `three-d-gateway` con autenticación JWT y allowlist de TRELLIS.2/Hunyuan3D 2.1.
-- La función consulta los metadatos oficiales de Gradio en Hugging Face usando `HF_TOKEN` desde Supabase Secrets.
-- Se expone una acción `inspect` que retorna nombres de endpoint, fn_index, parámetros y pistas de cuota/autenticación.
-- Añadida la UI de “Verificar API del modelo” en 3D Studio y un renderer de esquemas con DOM textContent.
-- Stable Fast 3D se mantiene deshabilitado hasta verificar su agents.md y esquema.
-- La verificación de metadatos no lanza inferencia GPU.
-
-Pendiente:
-1. Probar la inspección desde una cuenta autenticada real.
-2. Mapear los parámetros exactos que devuelvan los Spaces.
-3. Implementar generación asíncrona, tabla de tareas con RLS, subida/polling, guardado del GLB/GLTF en Storage privado y visor Three.js.
-4. Crear límites por usuario para cuota ZeroGPU y tamaño/formatos.
-5. Implementar un orquestador AI Agents con tareas persistentes, herramientas allowlisted, diffs y aprobación; no habilitar shell hasta integrar un sandbox dedicado.
+- AI Agents: orquestador, cola, estados, eventos, herramientas autorizadas, diffs y aprobaciones; sandbox aislado antes de ejecutar código.
+- 3D Studio: adapter de generación por Space, seguimiento de cola, persistencia del resultado, visor y descarga.
+- Proveedores: verificar credenciales, modelos, modalidad, cuotas y precios reales antes de activar.
