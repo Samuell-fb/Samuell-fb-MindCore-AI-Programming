@@ -257,11 +257,11 @@
       await loadMemories();
       if (state.user?.id === owner) toast(wasEditing ? "Recuerdo actualizado." : "Recuerdo guardado en tu cuenta.");
     } catch (error) {
-      toast("No se pudo guardar el recuerdo: " + (error.message || "error desconocido"));
+      if (state.user?.id === owner) toast("No se pudo guardar el recuerdo: " + (error.message || "error desconocido"));
     } finally {
       state.memoryBusy = false;
       if (submit) submit.disabled = false;
-      if (!state.editingMemoryId && submit) submit.textContent = "Guardar recuerdo";
+      if (state.user?.id === owner && !state.editingMemoryId && submit) submit.textContent = "Guardar recuerdo";
     }
   });
 
@@ -305,9 +305,9 @@
       await loadMemories();
       if (state.user?.id === owner) toast(action === "toggle" ? (item.is_active ? "Recuerdo pausado." : "Recuerdo activado.") : "Recuerdo eliminado.");
     } catch (error) {
-      toast("No se pudo actualizar el recuerdo: " + (error.message || "error desconocido"));
+      if (state.user?.id === owner) toast("No se pudo actualizar el recuerdo: " + (error.message || "error desconocido"));
     } finally {
-      button.disabled = false;
+      if (button.isConnected) button.disabled = false;
     }
   });
 
