@@ -95,3 +95,15 @@ El trabajo de continuación está en una rama de desarrollo. PR #2 sigue abierto
 - Las ejecuciones CI anteriores 132/133 pertenecen al commit anterior; este nuevo conjunto debe volver a ejecutarse antes de aceptar el PR.
 - No se han realizado pruebas E2E con dos sesiones reales ni una revisión visual manual en Android/escritorio. No declarar aislamiento A/B aprobado hasta completarlas.
 - La actualización de CORS de login-by-number está en GitHub; no se ha desplegado una nueva versión de esa Edge Function en producción en esta fase.
+
+
+## Resultado de validación de la corrección · 26 de diciembre de 2026
+
+- SHA verificado: `9dd5fe90e336f2f5fa292d68f8ef8e238448e571`.
+- GitHub Actions push #164 y pull_request #165: SUCCESS.
+- JavaScript syntax y 11 pruebas estáticas: SUCCESS.
+- Deno artifact helper tests y `deno check` de ai-gateway, three-d-gateway, login-by-number y skills-catalog-sync: SUCCESS.
+- Cloudflare Preview build `4f630e72-b580-4418-95fd-e63581db23ac`: SUCCESS. URLs reportadas en el log: `https://feature-mindcore-next-phase-mincoreaistudio.samugithub.workers.dev` y `https://35d4434f-mincoreaistudio.samugithub.workers.dev`.
+- No se ha podido ejecutar una prueba visual desde este entorno. El acceso directo HTTP no estuvo disponible en la herramienta; esto no se interpreta como fallo del Worker.
+- Supabase advisor ya no reporta `unindexed_foreign_keys` para `messages.user_id`; quedan 8 avisos informativos de índices no usados (incluye el índice nuevo que aún no ha recibido tráfico) y `auth_leaked_password_protection` deshabilitado por plan Free.
+- A/B con sesiones reales, Turnstile, URLs firmadas, carga/descarga en navegador y dispositivos siguen pendientes.
