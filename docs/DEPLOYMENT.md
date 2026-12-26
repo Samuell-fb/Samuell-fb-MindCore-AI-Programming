@@ -40,3 +40,7 @@ GitHub reportó el repositorio como público durante esta revisión. Para cambia
 
 ## Integración de GitHub About
 El conector usado aquí puede leer/editar archivos, pero no el campo About/Description del repositorio. Usa el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md` y actualízalo manualmente en GitHub.
+
+
+## Revisión de Preview y seguridad · 26 de diciembre de 2026
+El workflow de calidad ahora comprueba la sintaxis JavaScript, regresiones estáticas y tipos de las cuatro Edge Functions activas. La migración 20261226003035_index_messages_user_id está aplicada en Supabase y su índice se verificó. El cambio de CORS de login-by-number todavía está solo en la rama, no en la versión desplegada de Supabase. El PR #2 sigue Draft y no se ha promovido a producción. Verificar que la nueva ejecución CI y el build Preview correspondan al último SHA antes de la revisión final.
