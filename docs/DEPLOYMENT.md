@@ -13,7 +13,7 @@ No crear ni comunicar direcciones alternativas para mostrar cambios. La validaci
 ## Estado de esta fase · 27 de diciembre de 2026
 
 - La rama permanente se creó desde `main` y no está integrada.
-- Las migraciones de Proyectos y tareas/cuota 3D ya se aplicaron en Supabase.
+- Las migraciones de Proyectos y tareas/cuota 3D ya se aplicaron en Supabase, incluida la migración que reserva las escrituras de tareas a service_role.
 - `login-by-number` v10 está activa; la preflight desde navegador en el dominio oficial llegó a la función y devolvió 401 deliberado sin error CORS.
 - `three-d-gateway` v3 está ACTIVE en Supabase con JWT obligatorio; se verificó que el código desplegado coincide byte por byte con la rama.
 - El frontend de Fase 3 aún no está publicado al Worker oficial.
