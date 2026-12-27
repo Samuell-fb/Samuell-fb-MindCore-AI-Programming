@@ -78,8 +78,8 @@ El bucket `user-files` es privado. Los objetos se guardan bajo un prefijo UUID d
 
 - AI Agent Orchestrator y colas persistentes.
 - Sandbox de servidor para ejecución de código arbitrario.
-- Generación 3D real y almacenamiento de resultados.
-- Visor Three.js con GLB/GLTF descargables.
+- Prueba GPU real con Hunyuan3D desde sesión autenticada.
+- Flujo de imagen a 3D y adaptadores de Spaces adicionales.
 - Connectors OAuth de complementos.
 - Analíticas, cuotas y panel owner/admin.
 - Memoria de proyecto y búsqueda semántica.
