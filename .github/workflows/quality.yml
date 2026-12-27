@@ -47,6 +47,8 @@ jobs:
           deno-version: v2.x
       - name: Test artifact validation helpers
         run: deno test supabase/functions/ai-gateway/artifact-utils_test.ts
+      - name: Test chat message normalization
+        run: deno test supabase/functions/ai-gateway/message-utils_test.ts
       - name: Check ai-gateway TypeScript
         run: deno check supabase/functions/ai-gateway/index.ts
       - name: Check three-d-gateway TypeScript
