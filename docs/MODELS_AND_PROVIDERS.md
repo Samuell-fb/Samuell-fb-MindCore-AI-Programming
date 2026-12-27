@@ -9,7 +9,7 @@ El navegador envía el ID público del modelo y las preferencias al Supabase Edg
 
 ## Catálogo Hugging Face del Prompt Maestro
 
-Los siguientes modelos están registrados en `assets/js/models.js` y en el allowlist del `ai-gateway`. Sus IDs/proveedores aparecen en el catálogo actual de Hugging Face Inference Providers. MindCore los muestra como pendientes hasta completar la verificación de credenciales, cuota y una solicitud real autenticada.
+Los siguientes modelos están registrados en `assets/js/models.js` y en el allowlist del `ai-gateway`. Sus IDs/proveedores aparecen en el catálogo actual de Hugging Face Inference Providers. El estado `verified` de la UI significa que el ID y el proveedor están publicados en el catálogo; no significa que MindCore ya haya completado una inferencia real. La primera llamada autenticada desde MindCore sigue pendiente.
 
 | Modelo | ID de MindCore | Proveedor fijado | Entrada / salida por 1M tokens | Estado |
 |---|---|---|---:|---|
@@ -79,4 +79,4 @@ Máximo no es un nivel universal. No se exponen cadenas de pensamiento privadas;
 - Kimi K3 y K2.6: https://huggingface.co/inference/models
 - GLM 5.3 Flash: https://huggingface.co/inference/models?search=zai-org%2FGLM-5.3-Flash
 
-Los registros del catálogo y los precios no sustituyen una llamada autenticada de prueba desde MindCore. Un modelo solo debe pasar a `verified` cuando se comprueben el token, el proveedor, el coste/cuota y una respuesta real.
+Los registros del catálogo y los precios no sustituyen una llamada autenticada de prueba desde MindCore. La prueba API debe confirmar que el secreto existe, que el proveedor permite la solicitud, que hay cuota/saldo y que se recibe una respuesta válida. El gateway activo es v18; conserva la autorización `HF_INFERENCE_ALLOW_PAID` antes de enviar solicitudes que pueden generar cargos.
