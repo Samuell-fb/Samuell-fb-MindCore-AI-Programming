@@ -54,11 +54,9 @@ function adminSecretKey(): string | null {
     try {
       const parsed = JSON.parse(raw);
       if (typeof parsed.default === "string" && parsed.default) return parsed.default;
-      const first = Object.values(parsed).find(value => typeof value === "string" && value);
-      if (typeof first === "string") return first;
     } catch {}
   }
-  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim() || null;
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || null;
 }
 function createAdminClient() {
   const url = Deno.env.get("SUPABASE_URL");
