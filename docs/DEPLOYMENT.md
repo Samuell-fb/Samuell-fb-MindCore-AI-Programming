@@ -15,7 +15,7 @@ No crear ni comunicar direcciones alternativas para mostrar cambios. La validaci
 - La rama permanente se creó desde `main` y no está integrada.
 - Las migraciones de Proyectos y tareas/cuota 3D ya se aplicaron en Supabase.
 - `login-by-number` v10 está activa; la preflight desde navegador en el dominio oficial llegó a la función y devolvió 401 deliberado sin error CORS.
-- `three-d-gateway` v2 está preparada en la rama, pendiente de CI y despliegue a Supabase.
+- `three-d-gateway` v2 está ACTIVE en Supabase con JWT obligatorio; se verificó que el código desplegado coincide byte por byte con la rama.
 - El frontend de Fase 3 aún no está publicado al Worker oficial.
 
 ## Edge Functions
@@ -24,16 +24,16 @@ No crear ni comunicar direcciones alternativas para mostrar cambios. La validaci
 |---|---:|---|
 | `ai-gateway` | 16 | Activa |
 | `login-by-number` | 10 | Activa; CORS allowlist |
-| `three-d-gateway` | 1 | Inspección de esquemas antes de Fase 3 |
+| `three-d-gateway` | 2 | Activa; texto a 3D, cola y salida privada GLB/GLTF |
 | `skills-catalog-sync` | 8 | Activa |
 
-La v2 de `three-d-gateway` añade texto a 3D con Hunyuan, cola Gradio, tareas persistentes, lock global de cuota y guardado privado GLB/GLTF.
+La v2 de `three-d-gateway` añade texto a 3D con Hunyuan, cola Gradio, tareas persistentes, lock global de cuota y guardado privado GLB/GLTF. Se desplegó tras CI y se comprobó su versión activa y coincidencia exacta del código.
 
 ## Flujo de publicación
 
 1. Revisar los cambios de la rama permanente.
 2. Ejecutar GitHub Actions y corregir fallos.
-3. Desplegar `three-d-gateway` v2 con JWT requerido.
+3. Confirmar que `three-d-gateway` v2 sigue ACTIVE y validar su inspección/esquema con una sesión real.
 4. Confirmar versión activa y probar inspección dinámica.
 5. Ejecutar la primera generación GPU real con una sesión autenticada.
 6. Probar aislamiento A/B de proyectos, conversaciones, tareas y archivos.
