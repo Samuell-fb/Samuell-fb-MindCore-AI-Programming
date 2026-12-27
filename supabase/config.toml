@@ -10,3 +10,6 @@ verify_jwt = false
 
 [functions.login-by-number]
 verify_jwt = false
+
+[functions.three-d-gateway]
+verify_jwt = true

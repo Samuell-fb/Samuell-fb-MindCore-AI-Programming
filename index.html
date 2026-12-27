@@ -109,6 +109,7 @@
         <div class="workspace-label nav-section-label">WORKSPACE</div>
         <button class="nav-link active" type="button" data-view="workspace"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
         <button class="nav-link" type="button" data-view="chat"><span class="nav-icon">✧</span><span>Chat</span></button>
+        <button class="nav-link" type="button" data-view="projects"><span class="nav-icon">▦</span><span>Proyectos</span></button>
         <button class="nav-link" type="button" data-view="code-studio"><span class="nav-icon">⌘</span><span>Code Studio</span></button>
         <button class="nav-link" type="button" data-view="ai-agents"><span class="nav-icon">◈</span><span>AI Agents</span></button>
         <div class="workspace-label nav-section-label">CAPACIDADES</div>
@@ -271,10 +272,61 @@
           </div>
         </section>
 
+        <section class="view-panel projects-page" data-view-panel="projects" hidden>
+          <div class="page-title-row projects-title-row">
+            <div><span class="section-kicker">WORKSPACE / ORGANIZACIÓN</span><h1>Proyectos</h1><p>Agrupa conversaciones por juego, estudio, experimento o desarrollo. Cada proyecto permanece privado en tu cuenta.</p></div>
+            <span class="preview-badge">PRIVADO · SUPABASE RLS</span>
+          </div>
+          <div class="projects-hero glass-card">
+            <div class="projects-hero-orb">▦</div>
+            <div><span class="section-kicker">TU ESPACIO DE TRABAJO</span><h2>Una idea, un espacio propio.</h2><p>Elige un proyecto antes de iniciar un chat. Las conversaciones antiguas siguen disponibles, incluso si archivas el proyecto.</p></div>
+            <button class="secondary-button" type="button" data-view="chat">Abrir Chat ↗</button>
+          </div>
+          <div class="projects-layout">
+            <form id="project-form" class="glass-card project-create-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">NUEVO ESPACIO</span><h2>Crear proyecto</h2></div><span class="studio-preview-state">TU CUENTA</span></div>
+              <label for="project-name">Nombre del proyecto</label>
+              <input id="project-name" type="text" maxlength="100" required placeholder="Ej. PvZ Combat Adventure">
+              <label for="project-description">Descripción <span>(opcional)</span></label>
+              <textarea id="project-description" rows="4" maxlength="500" placeholder="¿Qué estás construyendo o investigando?"></textarea>
+              <label for="project-color">Color del espacio</label>
+              <select id="project-color" class="model-select">
+                <option value="violet">Violeta</option>
+                <option value="cyan">Cian</option>
+                <option value="blue">Azul</option>
+                <option value="green">Verde</option>
+                <option value="orange">Naranja</option>
+              </select>
+              <button id="project-create-button" class="primary-button full-width" type="submit">Crear proyecto</button>
+              <p class="project-create-note">Los proyectos guardan metadatos y relaciones con tus conversaciones. No copian archivos ni publican contenido.</p>
+            </form>
+            <section class="glass-card projects-library-card">
+              <div class="studio-panel-heading">
+                <div><span class="section-kicker">TU BIBLIOTECA</span><h2>Espacios guardados</h2></div>
+                <span id="projects-count" class="studio-preview-state">0 PROYECTOS</span>
+              </div>
+              <div class="projects-toolbar">
+                <label class="search-box"><span>⌕</span><input id="projects-search" type="search" placeholder="Buscar proyectos…"></label>
+              </div>
+              <div id="projects-grid" class="projects-grid" aria-live="polite">
+                <div class="project-empty"><strong>Tu espacio de proyectos está listo.</strong><p>Crea tu primer proyecto para organizar conversaciones.</p></div>
+              </div>
+            </section>
+          </div>
+          <div class="secondary-note">Los proyectos usan Row Level Security y una relación de propietario compartida con cada conversación. Los chats existentes no se eliminan ni cambian de propietario.</div>
+        </section>
+
         <section class="view-panel chat-page" data-view-panel="chat" hidden>
           <div class="page-title-row chat-page-heading">
             <div><span class="section-kicker">MINDCORE / CONVERSACIONES</span><h1>Chat de programación</h1><p>Consulta modelos, comparte archivos y continúa tus conversaciones guardadas.</p></div>
-            <button class="secondary-button" type="button" id="chat-page-new-button">＋ Nueva conversación</button>
+            <div class="chat-page-tools">
+              <label for="chat-project-select">Proyecto de las nuevas conversaciones</label>
+              <select id="chat-project-select" class="model-select">
+                <option value="">Sin proyecto</option>
+              </select>
+              <small id="chat-project-context-note">Las nuevas conversaciones se guardarán sin proyecto.</small>
+              <button class="secondary-button" type="button" id="chat-page-new-button">＋ Nueva conversación</button>
+            </div>
           </div>
           <div class="workspace-grid">
             <section class="chat-panel glass-card" id="chat-panel">
@@ -494,43 +546,56 @@
 
         <section class="view-panel" data-view-panel="3d-studio" hidden>
           <div class="page-title-row">
-            <div><span class="section-kicker">GENERACIÓN DE ACTIVOS</span><h1>3D Studio</h1><p>Un taller para preparar modelos 3D desde texto o imágenes, con una cola de tareas y visor como siguiente integración.</p></div>
-            <span class="preview-badge">INTEGRACIÓN EN PREPARACIÓN</span>
+            <div><span class="section-kicker">GENERACIÓN DE ACTIVOS</span><h1>3D Studio</h1><p>Inspecciona las APIs 3D disponibles y consulta el estado del soporte de generación. La ejecución GPU se habilita solo cuando el Space confirma una ruta operativa.</p></div>
+            <span class="preview-badge">HUGGING FACE · GRADIO QUEUE</span>
           </div>
           <div class="three-d-hero glass-card">
             <div class="three-d-orb">◈</div>
-            <div><span class="section-kicker">MINDCORE / 3D WORKSHOP</span><h2>De una descripción a un activo tridimensional.</h2><p>La interfaz prepara los flujos. Antes de activar la generación se deben validar los endpoints, parámetros, licencias y cuotas de cada Space.</p></div>
+            <div><span class="section-kicker">MINDCORE / 3D WORKSHOP</span><h2>Comprueba el proveedor antes de generar.</h2><p>MindCore consulta el esquema y el código disponible del Space. El token permanece en Supabase; la generación está bloqueada mientras el proveedor no habilite una ruta funcional.</p></div>
           </div>
           <div class="three-d-workflow glass-card">
-            <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA GENERACIÓN</span><h2>Configura tu modelo</h2></div><span class="studio-preview-state">SIN EJECUTAR</span></div>
+            <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA GENERACIÓN</span><h2>Crear modelo 3D</h2></div><span class="studio-preview-state">INSPECCIÓN DE API</span></div>
             <label for="three-d-mode">Tipo de creación</label>
             <select id="three-d-mode" class="model-select">
-              <option value="text">Texto a 3D</option>
-              <option value="image">Imagen a 3D</option>
-              <option value="multi-image">Varias imágenes a 3D</option>
+              <option value="text">Texto a 3D · No habilitado por el Space</option>
+              <option value="image" disabled>Imagen a 3D · Pendiente de revisión</option>
+              <option value="multi-image" disabled>Varias imágenes a 3D · Pendiente</option>
             </select>
-            <label for="three-d-model">Modelo candidato</label>
+            <label for="three-d-model">Modelo</label>
             <select id="three-d-model" class="model-select">
-              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2 · Imagen a 3D</option>
-              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1 · Texto/imagen a 3D</option>
-              <option value="stabilityai/stable-fast-3d" disabled>Stable Fast 3D · Esquema por verificar</option>
+              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1 · Inspección solamente</option>
+              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2 · Inspección de API</option>
             </select>
             <label for="three-d-prompt">Describe el objeto o personaje</label>
-            <textarea id="three-d-prompt" class="three-d-prompt" maxlength="3000" placeholder="Ej. Un robot explorador de estilo low-poly, con paneles de energía azules..."></textarea>
+            <textarea id="three-d-prompt" class="three-d-prompt" maxlength="3000" placeholder="La descripción quedará lista para usar cuando el Space habilite texto a 3D..." disabled></textarea>
             <div class="three-d-actions">
-              <span>Primero se consulta el esquema real del Space. Esta verificación no inicia una generación ni consume una ejecución GPU.</span>
+              <span>Primero se consulta el esquema real. Generar usa cuota del token HF configurado por el propietario.</span>
               <button class="secondary-button" id="three-d-inspect-button" type="button">Verificar API del modelo</button>
+              <button class="primary-button" id="three-d-generate-button" type="button" disabled>Generación no habilitada</button>
               <button class="secondary-button" id="three-d-send-chat" type="button">Pedir ayuda al chat ↗</button>
             </div>
-            <p id="three-d-schema-status" class="three-d-schema-status" role="status" aria-live="polite">Verificación de API disponible. Requiere iniciar sesión.</p>
+            <label for="three-d-endpoint">Endpoints detectados (solo lectura)</label>
+            <select id="three-d-endpoint" class="model-select" disabled>
+              <option value="">Verifica el Space para cargar endpoints</option>
+            </select>
+            <p id="three-d-schema-status" class="three-d-schema-status" role="status" aria-live="polite">Inicia sesión para consultar los esquemas de los Spaces.</p>
+            <p id="three-d-generation-status" class="three-d-schema-status" role="status" aria-live="polite">La generación está bloqueada hasta verificar una ruta activa del proveedor.</p>
             <div id="three-d-schema-results" class="three-d-schema-results"></div>
           </div>
-          <div class="three-d-model-grid">
-            <article class="glass-card three-d-model-card"><span class="three-d-provider">MICROSOFT</span><h3>TRELLIS.2</h3><p>Conversión de imagen a 3D; consultar esquema y licencia del Space.</p><a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
-            <article class="glass-card three-d-model-card"><span class="three-d-provider">TENCENT</span><h3>Hunyuan3D 2.1</h3><p>Flujo de imagen o texto a 3D sujeto a los endpoints reales del Space.</p><a href="https://huggingface.co/spaces/tencent/Hunyuan3D-2.1" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
-            <article class="glass-card three-d-model-card"><span class="three-d-provider">STABILITY AI</span><h3>Stable Fast 3D</h3><p>Candidato para reconstrucción rápida desde una imagen.</p><a href="https://huggingface.co/spaces/stabilityai/stable-fast-3d" target="_blank" rel="noopener noreferrer">Revisar Space ↗</a><span class="three-d-model-state">Pendiente de verificación</span></article>
+          <div class="glass-card three-d-result-card" id="three-d-result" hidden>
+            <div class="studio-panel-heading"><div><span class="section-kicker">RESULTADO</span><h2>Tu modelo 3D</h2></div><span class="studio-preview-state" id="three-d-result-state">LISTO</span></div>
+            <div id="three-d-result-viewer" class="three-d-result-viewer"></div>
+            <div id="three-d-result-actions" class="three-d-result-actions"></div>
           </div>
-          <div class="info-strip"><span class="info-symbol">i</span><div><strong>La cuota de GPU depende del token utilizado.</strong><p>Hugging Face ZeroGPU aplica límites diarios por cuenta. No se anuncia una generación gratuita ilimitada ni se comparte un token de propietario sin límites por usuario.</p></div></div>
+          <section class="glass-card three-d-task-card">
+            <div class="studio-panel-heading"><div><span class="section-kicker">TAREAS PERSISTENTES</span><h2>Historial de generaciones</h2></div><button class="secondary-button" id="three-d-refresh-tasks" type="button">↻ Actualizar</button></div>
+            <div id="three-d-task-history" class="three-d-task-history" aria-live="polite"><p>Inicia sesión para consultar tus generaciones guardadas.</p></div>
+          </section>
+          <div class="three-d-model-grid">
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">TENCENT</span><h3>Hunyuan3D 2.1</h3><p>El Space oficial no tiene inicializado actualmente el componente de texto a 3D en su código desplegado; MindCore lo mantiene en inspección.</p><a href="https://huggingface.co/spaces/tencent/Hunyuan3D-2.1" target="_blank" rel="noopener noreferrer">Ficha oficial del Space ↗</a><span class="three-d-model-state">Inspección solamente · texto no inicializado</span></article>
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">MICROSOFT</span><h3>TRELLIS.2</h3><p>Space de imagen a GLB. En esta fase se consulta su API, pero la entrada visual no se habilita hasta incorporar una revisión segura de imágenes.</p><a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer">Ficha oficial del Space ↗</a><span class="three-d-model-state">Inspección de API</span></article>
+          </div>
+          <div class="info-strip"><span class="info-symbol">i</span><div><strong>Cuota compartida y límites globales.</strong><p>El HF_TOKEN configurado en Supabase pertenece a la cuenta del propietario y su cuota se comparte entre usuarios de MindCore. El backend permite una tarea simultánea y un máximo de 3 envíos por 24 horas para todo el servicio. No es uso ilimitado. Solo se admiten descripciones para activos creativos y no peligrosos.</p></div></div>
         </section>
       </div>
       <footer class="app-footer"><span>© 2026 MindCore AI Programming</span><span><i class="footer-pulse"></i> HTML5 · SUPABASE · CLOUDFLARE</span></footer>
@@ -538,9 +603,10 @@
     <nav class="mobile-tabbar" aria-label="Navegación móvil">
       <button type="button" class="mobile-tab active" data-view="workspace" aria-label="Inicio"><span>⌂</span><small>Inicio</small></button>
       <button type="button" class="mobile-tab" data-view="chat" aria-label="Chat"><span>✧</span><small>Chat</small></button>
+      <button type="button" class="mobile-tab" data-view="projects" aria-label="Proyectos"><span>▦</span><small>Proyectos</small></button>
       <button type="button" class="mobile-tab" data-view="code-studio" aria-label="Código"><span>⌘</span><small>Código</small></button>
       <button type="button" class="mobile-tab" data-view="files" aria-label="Archivos"><span>▤</span><small>Archivos</small></button>
-      <button type="button" class="mobile-tab" id="mobile-account-tab" aria-label="Perfil"><span>♙</span><small>Perfil</small></button>
+      
     </nav>
   </div>
 
@@ -711,5 +777,6 @@
   <script defer src="assets/js/chat-experience.js"></script>
   <script defer src="assets/js/code-studio.js"></script>
   <script defer src="assets/js/three-d-studio.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </body>
 </html>

@@ -8,6 +8,13 @@ const chat = await readFile(new URL("../assets/js/chat-experience.js", import.me
 const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
 const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
 const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+const projectsMigration = await readFile(new URL("../supabase/migrations/20261227012000_projects_workspace.sql", import.meta.url), "utf8");
+const threeDStudio = await readFile(new URL("../assets/js/three-d-studio.js", import.meta.url), "utf8");
+const threeDGateway = await readFile(new URL("../supabase/functions/three-d-gateway/index.ts", import.meta.url), "utf8");
+const threeDTasksMigration = await readFile(new URL("../supabase/migrations/20261227013000_three_d_tasks.sql", import.meta.url), "utf8");
+const threeDQuotaMigration = await readFile(new URL("../supabase/migrations/20261227014000_three_d_shared_quota.sql", import.meta.url), "utf8");
+const threeDTaskPermissionsMigration = await readFile(new URL("../supabase/migrations/20261227015000_three_d_tasks_server_only_writes.sql", import.meta.url), "utf8");
+
 
 test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
   assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
@@ -190,4 +197,112 @@ test("Static built-in Skill details buttons open a working details dialog", () =
   assert.match(app, /button\.skill-open\[data-skill\]/);
   assert.match(app, /dialog\.showModal\(\)/);
   assert.match(app, /closeButton\.addEventListener\("click", \(\) => dialog\.close\(\)\)/);
+});
+
+
+test("Projects are owner-scoped and existing conversations can be assigned safely", () => {
+  assert.match(index, /data-view="projects"/);
+  assert.match(index, /data-view-panel="projects"/);
+  assert.match(index, /id="project-form"/);
+  assert.match(index, /id="chat-project-select"/);
+  assert.match(app, /from\("projects"\)/);
+  assert.match(app, /eq\("user_id", owner\)/);
+  assert.match(app, /window\.MINDCORE_PROJECTS/);
+  assert.match(chat, /project_id:projectId\|\|null/);
+  assert.match(chat, /select\("id,title,project_id,created_at,updated_at"\)/);
+  assert.match(chat, /setSelectedId\?\.\(conversation\.project_id\|\|""/);
+});
+
+test("Projects migration enforces RLS and same-owner composite conversation links", () => {
+  assert.match(projectsMigration, /ALTER TABLE public\.projects ENABLE ROW LEVEL SECURITY/);
+  assert.match(projectsMigration, /CREATE POLICY projects_select_own/);
+  assert.match(projectsMigration, /CREATE POLICY projects_insert_own/);
+  assert.match(projectsMigration, /CREATE POLICY projects_update_own/);
+  assert.match(projectsMigration, /CREATE POLICY projects_delete_own/);
+  assert.match(projectsMigration, /FOREIGN KEY \(project_id, user_id\)/);
+  assert.match(projectsMigration, /REFERENCES public\.projects \(id, user_id\)/);
+  assert.match(projectsMigration, /ON DELETE SET NULL \(project_id\)/);
+});
+
+test("Project workspace styling remains responsive and reduced-motion friendly", () => {
+  assert.match(styles, /\.projects-layout/);
+  assert.match(styles, /\.project-card/);
+  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
+});
+
+
+test("3D Studio exposes an authenticated text-to-3D workflow and persistent task history", () => {
+  assert.match(index, /id="three-d-inspect-button"/);
+  assert.match(index, /id="three-d-generate-button"/);
+  assert.match(index, /id="three-d-endpoint"/);
+  assert.match(index, /id="three-d-task-history"/);
+  assert.match(index, /id="three-d-result-viewer"/);
+  assert.match(threeDStudio, /functions\.invoke\("three-d-gateway"/);
+  assert.match(threeDStudio, /action:"generate"/);
+  assert.match(threeDStudio, /action:"status"/);
+  assert.match(threeDStudio, /from\("three_d_tasks"\)/);
+  assert.match(threeDStudio, /MINDCORE_PROJECTS/);
+});
+
+test("3D gateway keeps HF credentials server-side and blocks unsupported provider generation", () => {
+  assert.match(threeDGateway, /Deno\.env\.get\("HF_TOKEN"\)/);
+  assert.match(threeDGateway, /X-HF-Authorization/);
+  assert.match(threeDGateway, /gradio_api\/info/);
+  assert.match(threeDGateway, /generationAvailable:false/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+  assert.doesNotMatch(threeDGateway, /gradio_api\/queue\/join/);
+  assert.doesNotMatch(threeDStudio, /HF_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
+});
+
+test("3D task schema and shared quota lock remain private and globally bounded", () => {
+  assert.match(threeDTasksMigration, /ALTER TABLE public\.three_d_tasks ENABLE ROW LEVEL SECURITY/);
+  assert.match(threeDTasksMigration, /CREATE POLICY three_d_tasks_select_own/);
+  assert.match(threeDTasksMigration, /FOREIGN KEY \(project_id, user_id\)/);
+  assert.match(threeDTasksMigration, /FOREIGN KEY \(result_file_id, user_id\)/);
+  assert.match(threeDQuotaMigration, /three_d_quota_lock/);
+  assert.match(threeDQuotaMigration, /claim_three_d_quota/);
+  assert.match(threeDQuotaMigration, /interval '24 hours'/);
+  assert.match(threeDQuotaMigration, /REVOKE ALL ON FUNCTION public\.claim_three_d_quota\(uuid\) FROM PUBLIC, anon, authenticated/);
+  assert.match(threeDQuotaMigration, /GRANT EXECUTE ON FUNCTION public\.claim_three_d_quota\(uuid\) TO service_role/);
+});
+
+
+test("3D Studio cannot spend quota until the live Space explicitly enables generation", () => {
+  assert.match(threeDGateway, /generationAvailable:false/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+  assert.match(threeDStudio, /generationAvailable !== true/);
+  assert.match(threeDStudio, /Generación no habilitada/);
+  assert.match(index, /Texto a 3D · No habilitado por el Space/);
+  assert.match(index, /Inspección solamente · texto no inicializado/);
+});
+
+
+test("3D task mutations are reserved for the trusted Edge Function", () => {
+  assert.match(threeDTaskPermissionsMigration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.three_d_tasks FROM authenticated/);
+  assert.match(threeDTaskPermissionsMigration, /GRANT SELECT ON TABLE public\.three_d_tasks TO authenticated/);
+  assert.match(threeDTaskPermissionsMigration, /DROP POLICY IF EXISTS three_d_tasks_insert_own/);
+  assert.match(threeDTaskPermissionsMigration, /DROP POLICY IF EXISTS three_d_tasks_update_own/);
+  assert.match(threeDTaskPermissionsMigration, /DROP POLICY IF EXISTS three_d_tasks_delete_own/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+});
+
+test("3D inspection reports the provider limitation without enabling generation", () => {
+  assert.match(threeDGateway, /generationAvailable:false/);
+  assert.match(threeDGateway, /generationBlockReason/);
+  assert.match(threeDStudio, /generationAvailable !== true/);
+  assert.match(threeDStudio, /Generación no habilitada/);
+  assert.match(index, /Texto a 3D · No habilitado por el Space/);
+  assert.match(index, /Inspección solamente · texto no inicializado/);
+});
+
+
+test("3D documentation never claims generation is enabled by the current Hunyuan Space", async () => {
+  const studioDocs = await readFile(new URL("../docs/3D_STUDIO.md", import.meta.url), "utf8");
+  const progressDocs = await readFile(new URL("../docs/PROGRESS.md", import.meta.url), "utf8");
+  assert.match(studioDocs, /La generación está bloqueada intencionalmente/);
+  assert.match(studioDocs, /no inicializa el componente de texto a 3D/);
+  assert.match(progressDocs, /la generación está bloqueada/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+  assert.doesNotMatch(threeDGateway, /gradio_api\/queue\/join/);
 });

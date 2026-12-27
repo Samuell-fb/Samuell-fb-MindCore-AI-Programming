@@ -6,61 +6,48 @@
 
 Worker: `mincoreaistudio`  
 Rama de producción: `main`  
-Configuración: `wrangler.jsonc`  
-Assets: `assets.directory = "./"`  
-Exclusiones: `.assetsignore`
+Rama permanente de desarrollo: `feature/mindcore-actualizaciones-futuras`
 
-No se deben crear ni comunicar direcciones alternativas para mostrar cambios. La validación pública del producto se realiza siempre en la URL oficial.
+No crear ni comunicar direcciones alternativas para mostrar cambios. La validación pública del producto se realiza siempre en la URL oficial.
 
-## Estado verificado · 25–26 de diciembre de 2026
+## Estado de esta fase · 27 de diciembre de 2026
 
-- Repositorio canónico: `Samuell-fb/Samuell-fb-MindCore-AI-Programming`.
-- Rama de trabajo: `feature/mindcore-next-phase`.
-- PR #2: abierto como borrador; no fusionado.
-- HEAD de la rama antes de esta actualización documental: `614acf9f2406578dd8521d5c4c2764e3cbb9c2ba`.
-- GitHub Actions push #213 para la corrección de rutas HF: **SUCCESS**.
-- Cloudflare API: el deployment de producción más reciente consultado se creó el 23 de diciembre de 2026 a las 02:33 UTC.
-- El frontend de la rama de continuación no se ha integrado en producción.
+- La rama permanente se creó desde `main` y no está integrada.
+- Las migraciones de Proyectos y tareas/cuota 3D ya se aplicaron en Supabase, incluida la migración que reserva las escrituras de tareas a service_role.
+- `login-by-number` v10 está activa; la preflight desde navegador en el dominio oficial llegó a la función y devolvió 401 deliberado sin error CORS.
+- `three-d-gateway` v3 está ACTIVE en Supabase con JWT obligatorio; se verificó que el código desplegado coincide byte por byte con la rama.
+- El frontend de Fase 3 aún no está publicado al Worker oficial.
 
-## Supabase Edge Functions activas
+## Edge Functions
 
-| Función | Versión observada | Estado / alcance |
+| Función | Versión activa verificada antes del despliegue de Fase 3 | Estado |
 |---|---:|---|
-| `ai-gateway` | 16 | Activa; reconoce OpenRouter Free Router, DeepSeek/DeepInfra, Kimi/Together y GLM/Fireworks. La inferencia HF que puede generar cargos está protegida. |
-| `login-by-number` | 10 | Activa; CORS mediante lista de orígenes permitidos, sin comodín. |
-| `three-d-gateway` | 1 | Activa; inspecciona esquemas de Spaces, no genera modelos. |
-| `skills-catalog-sync` | 8 | Activa. |
+| `ai-gateway` | 16 | Activa |
+| `login-by-number` | 10 | Activa; CORS allowlist |
+| `three-d-gateway` | 3 | Activa; inspección de Spaces y bloqueo seguro de generación no soportada |
+| `skills-catalog-sync` | 8 | Activa |
 
-La inspección del código activo de `login-by-number` v10 confirma que el cambio de CORS ya se desplegó. La respuesta HTTP OPTIONS desde un navegador real no se ha certificado en esta sesión, por lo que esa comprobación sigue pendiente.
+La v3 de `three-d-gateway` consulta esquemas y bloquea generación si la implementación activa del Space no declara una ruta funcional. Se desplegó tras CI, exige JWT y se comprobó la coincidencia exacta del código.
 
-## Flujo de publicación controlado
+## Flujo de publicación
 
-1. Mantener el trabajo de código en `feature/mindcore-next-phase`.
-2. Revisar diff, migraciones, secretos y compatibilidad de Edge Functions.
-3. Ejecutar GitHub Actions y corregir todos los fallos.
-4. Completar E2E con dos cuentas: Auth/CAPTCHA, chats, memoria, archivos, Storage y Code Studio.
-5. Probar Android y escritorio en la URL oficial después de integrar los cambios.
-6. Revisar y aprobar el PR #2.
-7. Integrar a `main` únicamente cuando se cumplan los criterios de aceptación.
-8. Confirmar el deployment del Worker `mincoreaistudio` y verificar la misma URL oficial.
+1. Revisar los cambios de la rama permanente.
+2. Ejecutar GitHub Actions y corregir fallos.
+3. Confirmar que `three-d-gateway` v3 sigue ACTIVE y que su rechazo 422 evita gastar cuota.
+4. Identificar un Space de confianza cuyo código real tenga generación habilitada antes de implementar otra ruta.
+5. No lanzar trabajos GPU hasta que el endpoint del proveedor esté verificado.
+6. Probar aislamiento A/B de proyectos, conversaciones, tareas y archivos.
+7. Revisar Android y escritorio en la URL oficial después del merge manual.
+8. Integrar en `main` solo cuando se cumplan los criterios y el propietario lo decida.
+9. Verificar el deployment del Worker oficial, conservando la misma URL.
 
-No se debe presentar una compilación de desarrollo como producción.
+## Secretos y cuota
 
-## Secretos y configuración
-
-- `HF_TOKEN` debe guardarse en Supabase Edge Function Secrets. No enviarlo por chat, navegador o GitHub.
-- Hugging Face Inference Providers requiere créditos o un plan compatible para inferencia; `HF_INFERENCE_ALLOW_PAID=true` solo debe activarse después de que el propietario autorice el gasto.
-- `GEMINI_API_KEY`, `GROQ_API_KEY` y `OPENROUTER_API_KEY` solo se almacenan en Supabase Edge Function Secrets.
-- No guardar `service_role` ni claves secretas en el frontend.
+- `HF_TOKEN` solo en Supabase Edge Function Secrets.
+- La cuota ZeroGPU pertenece a la cuenta asociada al token y se comparte en MindCore.
+- El mecanismo de cupo global está preparado, pero no se consumen tareas mientras la generación está bloqueada por el proveedor.
+- No guardar claves service-role en el frontend.
 
 ## GitHub
 
-El repositorio permanece público por decisión expresa del propietario. No se requiere ningún cambio de visibilidad. El texto recomendado para GitHub About está en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión disponible no permite escribir el metadato Description del repositorio.
-
-## Migraciones ya aplicadas
-
-- `20261223010515_chat_history_persistence`
-- `20261226001710_restrict_rls_auto_enable_execute`
-- `20261226003035_index_messages_user_id`
-
-No se deben volver a aplicar manualmente.
+El repositorio permanece público por decisión del propietario. La rama `feature/mindcore-actualizaciones-futuras` se conserva como línea permanente de próximas actualizaciones. No integrar cambios en `main` automáticamente.

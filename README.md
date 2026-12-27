@@ -15,20 +15,21 @@ Esta es la única URL pública oficial del producto. Los cambios de la rama de d
 - **Hosting:** Cloudflare Worker `mincoreaistudio`.
 - **Repositorio:** [Samuell-fb/MindCore AI Programming](https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming).
 - **Producción:** rama `main`.
-- **Desarrollo:** rama `feature/mindcore-next-phase`, PR #2 abierto como borrador.
+- **Desarrollo permanente:** rama `feature/mindcore-actualizaciones-futuras`, creada desde `main` para las próximas actualizaciones.
 
 ## Capacidades implementadas en la rama de desarrollo
 
 - **Cuentas:** registro con correo y contraseña, número de cuenta y login por número o correo; integración de Turnstile/CAPTCHA.
 - **Chat multimodelo:** adaptadores de Google AI Studio, Groq, OpenRouter y Hugging Face en el gateway.
 - **Memoria:** recuerdos manuales con crear, editar, pausar, reactivar, buscar y borrar.
-- **Historial:** conversaciones y mensajes persistentes en Supabase.
+- **Historial:** conversaciones y mensajes persistentes en Supabase, restauración y asociación opcional por proyecto.
+- **Proyectos privados:** espacios de trabajo por usuario para agrupar conversaciones, con RLS y relación de propietario validada en PostgreSQL.
 - **Mis archivos:** biblioteca privada con carga, listado por propietario, vista previa de formatos compatibles, descarga firmada y eliminación.
 - **Code Studio:** editor multiparchivo HTML/CSS/JS, importación, guardado, sincronización privada, preview aislado, descarga individual y ZIP. No incluye terminal ni ejecución de código de servidor.
 - **Skills:** catálogo integrado y biblioteca personal. Una Skill es un paquete reutilizable de instrucciones y recursos para una tarea especializada.
 - **Complementos:** catálogo separado de modelos y Skills; una ficha no equivale a una integración OAuth/API activa.
 - **AI Agents:** planificador asistido desde el chat; todavía no es un orquestador autónomo.
-- **3D Studio:** inspección de esquemas de Hugging Face Spaces para TRELLIS.2 y Hunyuan3D 2.1; todavía no inicia generaciones.
+- **3D Studio:** inspección dinámica de Hunyuan3D 2.1 y TRELLIS.2, historial privado de tareas y base de visor GLB/GLTF. La generación está bloqueada porque el código desplegado de Hunyuan mantiene texto a 3D deshabilitado; TRELLIS.2 requiere imagen y no se habilita entrada visual en esta fase.
 
 La presencia de una vista o de código no significa que una función haya pasado pruebas E2E. Los módulos privados siguen requiriendo comprobación de sesión y aislamiento con dos cuentas.
 
@@ -55,22 +56,22 @@ Los tres modelos de Hugging Face están incluidos en el catálogo y reconocidos 
 
 | Space | Flujo documentado | Estado |
 |---|---|---|
-| Microsoft TRELLIS.2 | Imagen a modelo 3D GLB | Inspección de API; generación pendiente |
-| Tencent Hunyuan3D 2.1 | Texto e imagen a 3D | Inspección de API; generación pendiente |
+| Microsoft TRELLIS.2 | Imagen a modelo 3D GLB | Inspección de esquema; envío de imagen deshabilitado |
+| Tencent Hunyuan3D 2.1 | Texto e imagen según su guía | Inspección solamente; el código activo tiene texto a 3D deshabilitado |
 | Stability AI Stable Fast 3D | Candidato de imagen a 3D | Deshabilitado hasta verificar su API |
 
-Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asociada. 3D Studio aún no tiene cola persistente, generación GLB/GLTF, almacenamiento de resultados ni visor final.
+Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asociada. El mecanismo de cuota compartida está preparado, pero no se inician trabajos mientras los Spaces verificados no dispongan de una ruta operativa.
 
 ## Estado de infraestructura verificado
 
-- Supabase `ai-gateway`: versión **15**, activa, JWT requerido.
+- Supabase `ai-gateway`: versión **16**, activa, JWT requerido.
 - Supabase `login-by-number`: versión **10**, activa; el código desplegado tiene CORS con orígenes permitidos y sin comodín.
-- Supabase `three-d-gateway`: versión **1**, activa; inspección de esquemas, no generación.
+- Supabase `three-d-gateway`: versión **3** activa, JWT requerido; inspecciona los Spaces y bloquea la generación no soportada.
 - Supabase `skills-catalog-sync`: versión **8**, activa.
 - GitHub Actions del commit `e1eb41f`: workflow pull_request **#180 SUCCESS**.
 - Cloudflare Worker oficial: el último deployment consultado seguía siendo el de **23 de diciembre de 2026**; el frontend de la rama no se ha integrado a producción.
 
-La preflight HTTP de CORS, los flujos autenticados desde navegador y el aislamiento entre dos cuentas reales aún necesitan pruebas manuales.
+La preflight HTTP de CORS se probó desde el navegador en el origen oficial y respondió 401 por credenciales deliberadamente inválidas, sin error CORS. Los flujos válidos de autenticación y el aislamiento entre dos cuentas reales aún necesitan pruebas manuales.
 
 ## Publicación y seguridad
 

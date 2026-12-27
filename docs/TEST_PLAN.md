@@ -8,7 +8,7 @@ El workflow `.github/workflows/quality.yml` valida:
 - Tests Deno de helpers de artefactos.
 - Tipos de las cuatro Supabase Edge Functions.
 
-El commit `e1eb41f` pasó GitHub Actions pull_request #180 (**SUCCESS**). Estas pruebas no sustituyen pruebas de navegador ni E2E.
+Las pruebas CI de cada commit de esta rama deben revisarse; las pruebas estáticas no sustituyen las pruebas de navegador ni E2E.
 
 ## Auth y CAPTCHA
 
@@ -17,7 +17,7 @@ El commit `e1eb41f` pasó GitHub Actions pull_request #180 (**SUCCESS**). Estas 
 - Probar contraseña incorrecta, recuperación y logout.
 - Completar Turnstile en el hostname oficial.
 - Verificar que mensajes de error no permitan enumerar usuarios.
-- Verificar la respuesta HTTP OPTIONS de `login-by-number` v10 desde navegador. El código CORS restringido ya está desplegado; la preflight aún no se declara aprobada.
+- CORS: prueba desde navegador en la URL oficial completada. El fetch con cabeceras de preflight llegó a `login-by-number` y devolvió 401 por credenciales inválidas, sin error CORS. Completar además un login válido.
 
 ## Historial y memoria
 
@@ -45,6 +45,16 @@ Con cuenta A:
 - Verificar iframe sandbox/CSP y exportación ZIP.
 - Revisar el uso desde Android y escritorio.
 
+## Proyectos y asociación de conversaciones
+
+- Crear un proyecto desde Proyectos y comprobar nombre/descripción/color.
+- Abrir un Chat desde un proyecto y enviar un mensaje; comprobar que la fila de conversations incluye el project_id correcto.
+- Recargar la página, abrir la conversación desde el historial y confirmar que el proyecto se restaura.
+- Cambiar el proyecto seleccionado y comprobar que solo afecta a nuevas conversaciones.
+- Renombrar, archivar y reactivar un proyecto; comprobar que las conversaciones históricas se conservan.
+- Eliminar un proyecto mediante Supabase y verificar que la conversación permanece con project_id NULL.
+- Intentar asignar un project_id de otro usuario y confirmar que la FK compuesta lo rechaza.
+
 ## Aislamiento A/B (obligatorio antes de fusionar)
 
 Con dos cuentas reales e independientes:
@@ -54,7 +64,7 @@ Con dos cuentas reales e independientes:
 - B no debe poder crear URLs firmadas de rutas de A.
 - Cambiar de cuenta sin recargar y comprobar limpieza de UI/Blob URLs.
 - Repetir logout/login y recarga.
-- Repetir en Code Studio.
+- Repetir en Code Studio y proyectos.
 
 Esta matriz todavía no se ha ejecutado.
 
@@ -70,8 +80,13 @@ Esta matriz todavía no se ha ejecutado.
 ## AI Agents y 3D Studio
 
 - AI Agents: probar plan, tarea persistente, eventos, aprobación, cancelación y artefactos cuando el orquestador esté implementado.
-- 3D: probar autenticación HF, esquema del Space, cola, resultado GLB/GLTF, guardado privado y visor cuando exista el flujo real.
-- Actualmente AI Agents es planificador y 3D Studio solo inspecciona esquemas; no marcar generación como terminada.
+- 3D: verificar que la inspección de Hunyuan informa que texto a 3D está deshabilitado y que `action=generate` devuelve 422 antes de reclamar cuota. Verificar también que TRELLIS.2 queda en inspección, sin subir imágenes.
+- AI Agents sigue siendo planificador; no afirmar que ejecuta herramientas.
+- 3D: no hacer una prueba GPU mientras los Spaces actuales no inicialicen una ruta compatible; primero debe revisarse otro Space oficial o de confianza.
+- 3D: verificar que el propietario A no puede leer el task ID ni el file ID del usuario B; probar RLS de `three_d_tasks`, `user_files` y ruta Storage.
+- 3D: comprobar que el gateway rechaza la generación no habilitada antes de reclamar cuota y que no crea ninguna tarea. Cuando se habilite un proveedor compatible, volver a activar las pruebas de cola y cuota.
+- 3D: confirmar que las entradas no admitidas reciben un rechazo y que el envío de imágenes permanece deshabilitado.
+- La primera prueba GPU real está bloqueada por el proveedor actual. CI valida sintaxis/contratos, no la cuota del Space ni la respuesta del modelo.
 
 ## URL de prueba
 

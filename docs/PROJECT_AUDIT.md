@@ -1,136 +1,80 @@
 # Auditoría de estado de MindCore AI Programming
 
-**Última reconciliación:** 25 de diciembre de 2026  
+**Fecha:** 27 de diciembre de 2026  
 **Repositorio:** https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming  
 **Producción:** `main`  
-**Desarrollo:** `feature/mindcore-next-phase`  
-**PR:** #2, abierto como borrador  
+**Rama permanente de desarrollo:** `feature/mindcore-actualizaciones-futuras`  
 **Única URL oficial:** https://mincoreaistudio.samugithub.workers.dev/
 
 ## Resumen
 
-MindCore tiene una base de producto HTML5/CSS/JavaScript con Supabase como backend y Cloudflare Workers como hosting. La rama de desarrollo contiene trabajo adicional de Code Studio, Mis archivos, memoria/historial, gateway multimodelo, inspección de Spaces 3D y documentación.
+El PR #5 de corrección de botones se integró previamente en `main`. La rama permanente de Fase 3 parte de ese `main` y contiene Proyectos, asociación de conversaciones, rediseño responsive y flujo de texto a 3D con Hunyuan3D 2.1. Su frontend aún no está publicado en producción.
 
-El PR #2 no está fusionado. El frontend oficial sigue dependiendo de `main`; por tanto, no se debe presentar el código de la rama feature como versión publicada.
+## Estado por módulo
 
-## Estado funcional por módulo
+| Módulo | Estado de esta fase | Pendiente |
+|---|---|---|
+| Landing, dashboard y navegación | UI revisada y ampliada | Revisión real en Android, tablet y escritorio |
+| Auth y número de cuenta | Código en producción; CORS verificado | Login/registro válidos, Turnstile, recuperación y logout |
+| Chat multimodelo | Gateway v16 | Smoke test real por proveedor |
+| Historial y memoria | Persistencia existente; integración con proyectos añadida | Recarga y aislamiento A/B |
+| Proyectos | Esquema aplicado en Supabase; UI en rama | CRUD y asociación con dos cuentas |
+| Mis archivos y adjuntos | Implementación existente | E2E carga, vista previa, descarga, borrado y aislamiento |
+| Code Studio | Editor multiparchivo existente | E2E guardado/recarga, preview, ZIP, Android y PC |
+| Skills y complementos | Catálogo y biblioteca existentes | Validar CRUD; OAuth sigue parcial |
+| AI Agents | Planificador asistido | Orquestador real aún no implementado |
+| 3D Studio | Inspección de Spaces; tareas y cuota privadas preparadas; generación bloqueada por el proveedor | Confirmar alternativa de generación fiable y probarla con cuota controlada |
+| TRELLIS.2 | Inspección dinámica de esquema | Entrada visual deshabilitada en esta fase |
 
-| Módulo | Estado observado | Evidencia en código/infraestructura | Pendiente |
-|---|---|---|---|
-| Landing/workspace | Implementado; prueba visual no completada | `index.html`, `assets/css/styles.css` | Revisar Android, tablet y escritorio. |
-| Auth y número de cuenta | Implementación presente; E2E pendiente | `assets/js/app.js`, `login-by-number`, Supabase Auth | Registro, confirmación, CAPTCHA, login número/correo, recuperación, logout y no enumeración. |
-| CAPTCHA/Turnstile | Integración presente; flujo real no verificado en navegador | Configuración pública de site key y CAPTCHA Supabase | Ejecutar registro/login desde el hostname oficial. |
-| Chat multimodelo | Parcial | `assets/js/chat-experience.js`, `assets/js/models.js`, `ai-gateway` v16 | Smoke tests por proveedor, streaming, errores, cuota, fallback y modalidad real. |
-| Historial | Persistencia implementada; E2E pendiente | `public.conversations`, `public.messages`, frontend/gateway | Crear, recargar, restaurar, continuar y aislar A/B. |
-| Memoria manual | CRUD implementado; E2E pendiente | `public.memories`, `app.js`, `ai-gateway` | Crear/editar/pausar/reactivar/borrar y comprobar contexto solo del owner. |
-| Adjuntos de chat | Flujo Storage/metadata implementado; E2E pendiente | `public.user_files`, bucket privado, `chat-experience.js` | Probar carga, asociación, preview, restauración y formatos admitidos. |
-| Mis archivos | CRUD implementado en la rama; E2E pendiente | `app.js`, `public.user_files`, bucket `user-files` | Probar carga, preview, descarga firmada, expiración y eliminación. |
-| Code Studio | Editor multiparchivo implementado; E2E pendiente | `code-studio.js`, Storage privado, iframe sandbox | Probar sincronización, recarga, ZIP y Android/PC. No incluye terminal ni ejecución remota. |
-| Skills | Catálogo integrado y biblioteca personal disponibles | `skills/catalog.json`, `skills/*/SKILL.md`, `public.skills` | Probar importación/CRUD/activación. No ejecutar scripts importados automáticamente. |
-| Complementos | Catálogo/metadata | `plugins/README.md`, `public.plugins` | Conectores OAuth/API reales y scopes; ficha de catálogo no significa conexión activa. |
-| AI Agents | Solo planificador asistido | `index.html`, `app.js`, `docs/AI_AGENTS.md` | Orquestador persistente, herramientas, eventos, aprobaciones, límites y sandbox. |
-| 3D Studio | Inspección de esquemas | `three-d-studio.js`, `three-d-gateway` v1 | Generación, cola, persistencia, GLB/GLTF, Storage y visor Three.js. |
-| Analítica/admin | No verificado como módulo operativo | No se encontró prueba E2E | Cuotas, ledger, permisos y auditoría. |
+## Supabase verificado
 
-## Infraestructura verificada
+Proyecto ref: `bgbbabwgmkkzpepymihe`.
 
-### GitHub
-- Repositorio canónico: `Samuell-fb/Samuell-fb-MindCore-AI-Programming`.
-- Rama por defecto: `main`.
-- Rama de trabajo: `feature/mindcore-next-phase`.
-- PR #2: abierto como Draft, no fusionado.
-- HEAD al cierre de esta reconciliación: `71dc726eaedae3bd31401db612f904174da17a7a`.
-- GitHub Actions #180 para el commit previo de la rama: **SUCCESS**. Los commits documentales posteriores requieren su propia ejecución CI.
-- Visibilidad observada: **pública**, de acuerdo con la decisión actual del propietario. No se requiere cambiarla.
-- El texto actualizado de GitHub About se encuentra en `docs/GITHUB_ABOUT_DESCRIPTION.md`; la conexión GitHub actual no expone el permiso de administración para escribir el campo Description.
+Migraciones aplicadas:
+- `20261227012000_projects_workspace`
+- `20261227013000_three_d_tasks`
+- `20261227014000_three_d_shared_quota`
 
-### Supabase
-Proyecto `MindCore AI server`, ref `bgbbabwgmkkzpepymihe`.
-Tablas revisadas en la auditoría previa: `profiles`, `conversations`, `messages`, `memories`, `user_files`, `skills`, `plugins`.
-RLS habilitado en las tablas examinadas. Políticas de conversaciones, mensajes, memorias y archivos filtran por propietario. Bucket `user-files` privado; límite observado: 20 MiB por objeto.
+Verificaciones SQL:
+- `public.projects`: RLS activo, cuatro políticas owner-only.
+- `conversations.project_id`: FK compuesta `(project_id,user_id)`, limitada al propietario.
+- `public.three_d_tasks`: RLS activo, una política SELECT owner-only y escrituras reservadas a service_role; FK compuestas para proyecto y archivos.
+- `public.three_d_quota_lock`: RLS activo; solo service_role puede ejecutar los RPC de cuota.
+- `service_role` puede ejecutar `claim_three_d_quota`; `authenticated` no tiene EXECUTE.
 
-| Edge Function | Versión activa | JWT | Estado/alcance |
-|---|---:|---|---|
-| `ai-gateway` | 15 | Sí | Reconoce OpenRouter Free Router y candidatos HF DeepSeek/Kimi/GLM; falta smoke test autenticado de inferencia. |
-| `login-by-number` | 10 | Verificación interna | CORS con allowlist desplegado; preflight HTTP real pendiente. |
-| `three-d-gateway` | 1 | Sí | Inspección de esquemas TRELLIS.2/Hunyuan3D; no genera. |
-| `skills-catalog-sync` | 8 | Verificación interna/compartida | Sincronización de catálogo. |
+El mecanismo de cuota está preparado para un HF_TOKEN compartido, pero la generación está bloqueada en el gateway hasta que un Space publique código con una ruta realmente operativa. No se inician trabajos ni se consume cuota.
 
-### CORS de login-by-number: aclaración
+## Edge Functions
 
-La afirmación histórica de que el cambio de CORS seguía solo en la rama ya no es correcta. La Edge Function activa `login-by-number` v10 se leyó directamente desde Supabase y contiene:
-- `ALLOWED_ORIGINS`, incluida la URL oficial.
-- Respuesta de preflight OPTIONS.
-- Ningún origen comodín `*`.
+| Función | Versión activa antes de esta fase | Estado |
+|---|---:|---|
+| `ai-gateway` | 16 | Activa |
+| `login-by-number` | 10 | Activa; CORS allowlist |
+| `three-d-gateway` | 3 | Activa; inspección dinámica; generación bloqueada con 422 hasta que un Space tenga una ruta compatible |
+| `skills-catalog-sync` | 8 | Activa |
 
-**Lo pendiente** es comprobar la respuesta HTTP OPTIONS desde un navegador real en la URL oficial. El código está desplegado; la prueba de red no está certificada.
+La versión 3 de `three-d-gateway` está activa en Supabase y su código coincide con el archivo de la rama. El gateway inspecciona los Spaces y devuelve 422 antes de generar si el código del proveedor no declara una ruta funcional.
 
-### Cloudflare
-- Worker de producción: `mincoreaistudio`.
+## CORS de autenticación
+
+Se leyó `login-by-number` v10 activa desde Supabase. Coincide con el repositorio, usa allowlist con el dominio oficial y no concede origen comodín.
+
+Desde un navegador cargado en la URL oficial se hizo un fetch cruzado con cabeceras que fuerzan preflight. La solicitud llegó a la Edge Function y devolvió HTTP 401 `invalid_credentials` para credenciales deliberadamente inválidas. No hubo error CORS. Esto verifica origen/preflight, no un inicio de sesión válido.
+
+## Publicación
+
+- Worker oficial: `mincoreaistudio`.
 - URL oficial: https://mincoreaistudio.samugithub.workers.dev/
-- El último deployment consultado por API se creó el 23 de diciembre de 2026 a las 02:33 UTC.
-- El frontend de la rama feature no se ha integrado en `main` ni se ha publicado al Worker oficial.
+- La rama de Fase 3 no está integrada en `main`.
+- El Worker oficial no ha recibido el nuevo frontend de esta fase. El último deployment visible del Worker es anterior a esta rama.
+- No se creó una URL alternativa de producto.
 
-## Modelos de IA
+## Pendiente para aceptación
 
-La rama contiene y el gateway v15 reconoce:
-- OpenRouter Free Router: `openrouter/free`; seleccionable, falta smoke test autenticado desde MindCore.
-- DeepSeek V4.1 Flash-1214: `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra`.
-- Kimi K3.1 Pro: `moonshotai/Kimi-K3.1-Pro:together`.
-- GLM 5.3 Flash via Fireworks: `zai-org/GLM-5.3-Flash:fireworks-ai`.
+1. CI completo de la rama.
+2. Identificar un Space de confianza cuyo código activo permita la generación 3D solicitada.
+3. Solo después, implementar y probar una llamada GPU autenticada con cuota controlada.
+4. E2E con dos cuentas para proyectos, chats, tareas 3D, Storage y archivos.
+5. Revisar Android/escritorio en la URL oficial después del merge manual del propietario.
 
-Los modelos HF están añadidos al catálogo/gateway, pero su inferencia sigue pendiente de `HF_TOKEN`, verificación de ruta y llamada real. El gateway exige autorización explícita del servidor mediante `HF_INFERENCE_ALLOW_PAID=true` para las rutas que pueden generar cargos. No están anunciados como gratuitos ilimitados.
-
-La selección automática también filtra modelos HF si la variable de autorización está apagada; la prueba estática debe proteger esta condición para evitar gasto involuntario.
-
-## 3D Studio
-
-`three-d-gateway` v1 consulta `agents.md`, `/gradio_api/info` y `/config` de TRELLIS.2 y Hunyuan3D 2.1. El token HF se mantiene en el servidor y la UI muestra los endpoints/parámetros que devuelve el esquema.
-
-Esta función es de inspección: no inicia tareas GPU. No existe todavía cola persistente, estado de tarea, descarga GLB/GLTF, guardado privado de assets ni visor 3D terminado. Stable Fast 3D permanece deshabilitado mientras no se verifique su esquema.
-
-## Seguridad ya corregida
-
-### `public.rls_auto_enable()`
-La migración `20261226001710_restrict_rls_auto_enable_execute` revocó EXECUTE a PUBLIC, anon, authenticated y service_role, conservó el event trigger `ensure_rls`, y una prueba temporal confirmó que nuevas tablas siguen recibiendo RLS. La prueba temporal se eliminó.
-
-### Índice de mensajes
-La migración `20261226003035_index_messages_user_id` añadió el índice `public.messages_user_id_idx`.
-
-### Protección de contraseñas filtradas
-Sigue deshabilitada por el plan Free observado. No se presenta como activa.
-
-### Clave OpenRouter del HTML de referencia
-El archivo HTML de chatbot adjunto contenía una clave API escrita directamente en JavaScript. Se considera comprometida y el propietario debe revocarla/rotarla en OpenRouter. No se copió al repo ni se reproduce aquí.
-
-## Pruebas realizadas
-
-- Inspección del repositorio, árbol de archivos, rama, PR y código principal.
-- Lectura de Prompt Maestro y documentos de progreso/auditoría/arquitectura/seguridad.
-- Inspección del código activo de las Edge Functions.
-- Inventario de migraciones, tablas, políticas y bucket privado.
-- Verificación del estado del Worker de producción.
-- GitHub Actions #180 SUCCESS para el commit anterior.
-- Comprobación del código CORS activo de `login-by-number` v10.
-
-## Pruebas pendientes
-
-- Registro/login/recuperación/logout/Turnstile desde navegador real.
-- Preflight HTTP OPTIONS para login-by-number en la URL oficial.
-- E2E dos cuentas A/B: chats, memorias, archivos, adjuntos, rutas Storage y Code Studio.
-- Carga/preview/descarga/eliminación desde Android y escritorio.
-- Smoke test por proveedor real para OpenRouter y Hugging Face.
-- Generación 3D real de al menos un Space y verificación de descarga/viewer.
-- Revisión visual responsive.
-- CI de los commits documentales más recientes.
-
-Esta auditoría no es certificación de seguridad ni prueba de penetración. No se usaron dos cuentas reales ni un navegador E2E autenticado.
-
-## Acciones manuales del propietario
-
-1. Configurar `HF_TOKEN` en Supabase Edge Function Secrets. No compartir su valor por chat.
-2. Revisar saldo/precio de Hugging Face antes de permitir inferencia de pago.
-3. Facilitar dos cuentas independientes para la matriz A/B, sin enviar contraseñas.
-4. El propietario puede copiar el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md` a About cuando disponga del acceso de edición del metadato. No se requiere cambiar la visibilidad.
-5. Revocar/rotar la clave OpenRouter incrustada en el HTML de referencia adjunto.
-
+Esta auditoría documenta evidencias; no es certificación de seguridad ni una prueba E2E multiusuario.

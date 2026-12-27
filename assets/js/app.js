@@ -17,6 +17,10 @@
     personalSkills: [],
     catalogSkills: [],
     plugins: [],
+    projects: [],
+    selectedProjectId: "",
+    projectsLoadRequestId: 0,
+    projectsBusy: false,
     memories: [],
     editingMemoryId: null,
     memoryBusy: false,
@@ -44,6 +48,7 @@
   const viewNames = {
     workspace: "Dashboard",
     chat: "Chat",
+    projects: "Proyectos",
     skills: "Skills de IA",
     files: "Mis archivos",
     memory: "Memoria",
@@ -80,6 +85,8 @@
     const crumb = $("#breadcrumb-current");
     if (crumb) crumb.textContent = viewNames[view];
     $("#sidebar")?.classList.remove("sidebar-open");
+    if (view === "projects") loadProjects();
+    if (view === "chat") renderProjectPicker();
     if (view === "skills") loadPersonalSkills();
     if (view === "plugins") loadPlugins();
     if (view === "memory") loadMemories();
@@ -93,6 +100,280 @@
   $("#menu-button")?.addEventListener("click", () => $("#sidebar")?.classList.toggle("sidebar-open"));
   $("#help-button")?.addEventListener("click", () => toast("Consulta README.md y docs/ para ver la arquitectura y la configuración."));
   $("#mobile-account-tab")?.addEventListener("click", () => $("#top-auth-button")?.click());
+
+
+  function projectStorageKey(owner) {
+    return "mindcore.selected-project." + owner;
+  }
+
+  function selectedProject() {
+    return state.projects.find(project => project.id === state.selectedProjectId) || null;
+  }
+
+  function renderProjectPicker() {
+    const select = $("#chat-project-select");
+    if (!select) return;
+    const current = state.selectedProjectId || "";
+    select.replaceChildren();
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Sin proyecto";
+    select.append(none);
+    state.projects
+      .filter(project => !project.is_archived || project.id === current)
+      .forEach(project => {
+        const option = document.createElement("option");
+        option.value = project.id;
+        option.textContent = project.name + (project.is_archived ? " · Archivado" : "");
+        if (project.is_archived) option.disabled = true;
+        select.append(option);
+      });
+    select.value = current;
+    const note = $("#chat-project-context-note");
+    if (note) {
+      const name = selectedProject()?.name;
+      note.textContent = name
+        ? "Las nuevas conversaciones se guardarán en «" + name + "»."
+        : "Las nuevas conversaciones se guardarán sin proyecto.";
+    }
+  }
+
+  function setSelectedProject(projectId, options = {}) {
+    const id = String(projectId || "");
+    const project = id ? state.projects.find(item => item.id === id) : null;
+    if (id && !project) return false;
+    if (project?.is_archived && !options.allowArchived) {
+      toast("Ese proyecto está archivado. Reactívalo para usarlo en nuevos chats.");
+      return false;
+    }
+    state.selectedProjectId = id;
+    if (state.user?.id) {
+      try {
+        const key = projectStorageKey(state.user.id);
+        if (id) localStorage.setItem(key, id);
+        else localStorage.removeItem(key);
+      } catch {}
+    }
+    renderProjectPicker();
+    if (!options.silent) {
+      toast(project ? "Proyecto seleccionado: " + project.name : "Las nuevas conversaciones no tendrán proyecto.");
+    }
+    return true;
+  }
+
+  window.MINDCORE_PROJECTS = {
+    getSelectedId: () => selectedProject()?.is_archived ? "" : (state.selectedProjectId || ""),
+    getNameForId: (id) => state.projects.find(item => item.id === id)?.name || "",
+    setSelectedId: (id, options) => setSelectedProject(id, options),
+    load: loadProjects
+  };
+
+  function renderProjects() {
+    const host = $("#projects-grid");
+    const count = $("#projects-count");
+    if (!host) return;
+    const query = ($("#projects-search")?.value || "").trim().toLowerCase();
+    const visible = state.projects.filter(project =>
+      !query || (project.name + " " + (project.description || "")).toLowerCase().includes(query)
+    );
+    if (count) count.textContent = state.projects.length + (state.projects.length === 1 ? " PROYECTO" : " PROYECTOS");
+    host.replaceChildren();
+
+    if (!state.user) {
+      const empty = document.createElement("div");
+      empty.className = "project-empty";
+      empty.textContent = "Inicia sesión para crear y organizar tus proyectos privados.";
+      host.append(empty);
+      return;
+    }
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "project-empty";
+      const title = document.createElement("strong");
+      title.textContent = query ? "No hay proyectos que coincidan." : "Tu espacio de proyectos está listo.";
+      const detail = document.createElement("p");
+      detail.textContent = query
+        ? "Prueba con otro nombre o descripción."
+        : "Crea un proyecto para agrupar conversaciones por tema, juego, estudio o desarrollo.";
+      empty.append(title, detail);
+      host.append(empty);
+      return;
+    }
+
+    visible.forEach(project => {
+      const card = document.createElement("article");
+      card.className = "project-card glass-card" + (project.is_archived ? " is-archived" : "");
+      const header = document.createElement("div");
+      header.className = "project-card-header";
+      const mark = document.createElement("span");
+      mark.className = "project-mark " + (project.color || "violet");
+      mark.textContent = "◈";
+      const status = document.createElement("span");
+      status.className = "project-status" + (project.is_archived ? " archived" : "");
+      status.textContent = project.is_archived ? "ARCHIVADO" : "ACTIVO";
+      header.append(mark, status);
+
+      const title = document.createElement("h3");
+      title.textContent = project.name;
+      const description = document.createElement("p");
+      description.textContent = project.description || "Espacio privado para tus conversaciones y trabajo.";
+      const date = document.createElement("small");
+      date.className = "project-updated";
+      const stamp = new Date(project.updated_at || project.created_at);
+      date.textContent = Number.isFinite(stamp.getTime())
+        ? "Actualizado " + stamp.toLocaleDateString("es-GT", {day:"2-digit",month:"short",year:"numeric"})
+        : "Proyecto privado";
+
+      const actions = document.createElement("div");
+      actions.className = "project-card-actions";
+      const addAction = (action, label, style) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = style;
+        button.dataset.projectAction = action;
+        button.dataset.projectId = project.id;
+        button.textContent = label;
+        actions.append(button);
+      };
+      if (project.is_archived) addAction("restore", "Reactivar", "secondary-button");
+      else addAction("open", "Usar en Chat", "primary-button");
+      addAction("rename", "Renombrar", "project-text-action");
+      if (!project.is_archived) addAction("archive", "Archivar", "project-text-action");
+      card.append(header, title, description, date, actions);
+      host.append(card);
+    });
+  }
+
+  async function loadProjects() {
+    const host = $("#projects-grid");
+    if (!host) return;
+    if (!state.supabase || !state.user) {
+      state.projects = [];
+      state.selectedProjectId = "";
+      renderProjects();
+      renderProjectPicker();
+      return;
+    }
+    const requestId = ++state.projectsLoadRequestId;
+    const owner = state.user.id;
+    state.projectsBusy = true;
+    const {data, error} = await state.supabase.from("projects")
+      .select("id,user_id,name,description,color,is_archived,created_at,updated_at")
+      .eq("user_id", owner)
+      .order("updated_at", {ascending:false})
+      .limit(100);
+    if (requestId !== state.projectsLoadRequestId || state.user?.id !== owner) return;
+    state.projectsBusy = false;
+    if (error) {
+      renderProjects();
+      toast("No se pudieron cargar los proyectos: " + error.message);
+      return;
+    }
+    state.projects = Array.isArray(data) ? data : [];
+    if (!state.selectedProjectId) {
+      try { state.selectedProjectId = localStorage.getItem(projectStorageKey(owner)) || ""; } catch {}
+    }
+    if (state.selectedProjectId && !state.projects.some(project => project.id === state.selectedProjectId)) {
+      state.selectedProjectId = "";
+    }
+    if (selectedProject()?.is_archived) state.selectedProjectId = "";
+    renderProjects();
+    renderProjectPicker();
+  }
+
+  $("#project-form")?.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (!state.supabase || !state.user) {
+      openAuth();
+      toast("Inicia sesión para crear proyectos privados.");
+      return;
+    }
+    const form = event.currentTarget;
+    const submit = $("#project-create-button");
+    const name = String($("#project-name")?.value || "").trim();
+    const description = String($("#project-description")?.value || "").trim();
+    const color = String($("#project-color")?.value || "violet");
+    if (!name || name.length > 100 || description.length > 500) {
+      toast("Revisa el nombre y la descripción del proyecto.");
+      return;
+    }
+    if (submit) { submit.disabled = true; submit.textContent = "Creando…"; }
+    const owner = state.user.id;
+    try {
+      const {data,error} = await state.supabase.from("projects").insert({
+        user_id: owner,
+        name,
+        description,
+        color,
+        is_archived: false
+      }).select("id,user_id,name,description,color,is_archived,created_at,updated_at").single();
+      if (error) throw error;
+      if (state.user?.id !== owner) return;
+      state.projects = [data, ...state.projects];
+      setSelectedProject(data.id, {silent:true});
+      form.reset();
+      renderProjects();
+      toast("Proyecto creado y seleccionado.");
+    } catch (error) {
+      toast(error?.message || "No se pudo crear el proyecto.");
+    } finally {
+      if (submit) { submit.disabled = false; submit.textContent = "Crear proyecto"; }
+    }
+  });
+
+  $("#projects-search")?.addEventListener("input", renderProjects);
+  $("#projects-grid")?.addEventListener("click", async event => {
+    const button = event.target.closest("button[data-project-action]");
+    if (!button || !state.supabase || !state.user) return;
+    const project = state.projects.find(item => item.id === button.dataset.projectId && item.user_id === state.user.id);
+    if (!project) return;
+    const owner = state.user.id;
+    const action = button.dataset.projectAction;
+    if (action === "open") {
+      setSelectedProject(project.id, {silent:true});
+      window.MindCoreChat?.newConversation?.();
+      navigate("chat");
+      toast("Chat nuevo dentro de «" + project.name + "».");
+      return;
+    }
+    if (action === "rename") {
+      const nextName = window.prompt("Nuevo nombre del proyecto:", project.name);
+      if (nextName === null) return;
+      const name = nextName.trim();
+      if (!name || name.length > 100) { toast("El nombre debe tener entre 1 y 100 caracteres."); return; }
+      button.disabled = true;
+      const {data,error} = await state.supabase.from("projects")
+        .update({name,updated_at:new Date().toISOString()})
+        .eq("id",project.id).eq("user_id",owner)
+        .select("id,user_id,name,description,color,is_archived,created_at,updated_at").maybeSingle();
+      if (state.user?.id !== owner) return;
+      if (error || !data) toast("No se pudo renombrar el proyecto: " + (error?.message || "sin cambios"));
+      else { state.projects = state.projects.map(item => item.id === data.id ? data : item); renderProjects(); renderProjectPicker(); toast("Nombre del proyecto actualizado."); }
+      return;
+    }
+    if (action === "archive" || action === "restore") {
+      button.disabled = true;
+      const archived = action === "archive";
+      const {data,error} = await state.supabase.from("projects")
+        .update({is_archived:archived,updated_at:new Date().toISOString()})
+        .eq("id",project.id).eq("user_id",owner)
+        .select("id,user_id,name,description,color,is_archived,created_at,updated_at").maybeSingle();
+      if (state.user?.id !== owner) return;
+      if (error || !data) toast("No se pudo actualizar el proyecto: " + (error?.message || "sin cambios"));
+      else {
+        state.projects = state.projects.map(item => item.id === data.id ? data : item);
+        if (archived && state.selectedProjectId === data.id) setSelectedProject("", {silent:true});
+        renderProjects(); renderProjectPicker();
+        toast(archived ? "Proyecto archivado. Sus conversaciones se conservaron." : "Proyecto reactivado.");
+      }
+    }
+  });
+
+  $("#chat-project-select")?.addEventListener("change", event => {
+    setSelectedProject(event.target.value, {silent:true});
+    const name = selectedProject()?.name;
+    toast(name ? "Las nuevas conversaciones se guardarán en «" + name + "»." : "Las nuevas conversaciones se guardarán sin proyecto.");
+  });
 
   function sendPromptToMindCore(prompt) {
     const text = String(prompt || "").trim();
@@ -1867,6 +2148,7 @@
       if (error) throw error;
       if (data?.session) {
         await refreshUser();
+        await loadProjects();
         showLanding(false);
         if (state.view === "memory") await loadMemories();
         if (state.view === "files") await loadUserFileLibrary();
@@ -1891,12 +2173,18 @@
         closeLibraryPreview();
         state.memories = [];
         state.libraryFiles = [];
+        state.projects = [];
+        state.selectedProjectId = "";
+        state.projectsLoadRequestId += 1;
+        renderProjects();
+        renderProjectPicker();
         resetMemoryForm();
         renderMemories();
         renderFileList();
       }
       window.setTimeout(async () => {
         await refreshUser().catch(() => {});
+        if (state.user) await loadProjects().catch(() => {});
         if (state.view === "memory") await loadMemories().catch(() => {});
         if (state.view === "files" && state.user) await loadUserFileLibrary().catch(() => {});
         window.MINDCORE_CODE_STUDIO?.reload?.();
