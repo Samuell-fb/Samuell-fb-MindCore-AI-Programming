@@ -8,7 +8,7 @@ El workflow `.github/workflows/quality.yml` valida:
 - Tests Deno de helpers de artefactos.
 - Tipos de las cuatro Supabase Edge Functions.
 
-El commit `e1eb41f` pasó GitHub Actions pull_request #180 (**SUCCESS**). Estas pruebas no sustituyen pruebas de navegador ni E2E.
+Las pruebas CI de cada commit de esta rama deben revisarse; las pruebas estáticas no sustituyen las pruebas de navegador ni E2E.
 
 ## Auth y CAPTCHA
 
@@ -17,7 +17,7 @@ El commit `e1eb41f` pasó GitHub Actions pull_request #180 (**SUCCESS**). Estas 
 - Probar contraseña incorrecta, recuperación y logout.
 - Completar Turnstile en el hostname oficial.
 - Verificar que mensajes de error no permitan enumerar usuarios.
-- Verificar la respuesta HTTP OPTIONS de `login-by-number` v10 desde navegador. El código CORS restringido ya está desplegado; la preflight aún no se declara aprobada.
+- CORS: prueba desde navegador en la URL oficial completada. El fetch con cabeceras de preflight llegó a `login-by-number` y devolvió 401 por credenciales inválidas, sin error CORS. Completar además un login válido.
 
 ## Historial y memoria
 
@@ -80,7 +80,7 @@ Esta matriz todavía no se ha ejecutado.
 ## AI Agents y 3D Studio
 
 - AI Agents: probar plan, tarea persistente, eventos, aprobación, cancelación y artefactos cuando el orquestador esté implementado.
-- 3D: probar autenticación HF, esquema del Space, cola, resultado GLB/GLTF, guardado privado y visor cuando exista el flujo real.
+- 3D: probar autenticación HF, esquema del Space, cola, resultado GLB/GLTF, guardado privado y visor. El flujo está en la rama; la primera ejecución GPU autenticada aún no se ha hecho.
 - AI Agents sigue siendo planificador; no afirmar que ejecuta herramientas.
 - 3D: inspeccionar Hunyuan3D 2.1, confirmar que se habilita solo endpoint de texto, iniciar una tarea autenticada, observar queued/running/succeeded, guardar resultado GLB/GLTF en bucket privado, descargar y abrir visor.
 - 3D: verificar que el propietario A no puede leer el task ID ni el file ID del usuario B; probar RLS de `three_d_tasks`, `user_files` y ruta Storage.
