@@ -109,7 +109,7 @@ test("OpenRouter Free Router is listed and routed through the existing gateway",
   assert.match(gateway, /"openrouter\/free"/);
 });
 
-test("Hugging Face models from the Master Prompt are registered with published providers", () => {
+test("Hugging Face model routes from the Master Prompt are catalog-verified", () => {
   for (const id of [
     "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
     "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
@@ -120,6 +120,13 @@ test("Hugging Face models from the Master Prompt are registered with published p
   ]) {
     assert.ok(models.includes('apiModelId: "' + id + '"'), "catalog must include " + id);
     assert.ok(gateway.includes('"' + id + '": {provider:"huggingface"'), "gateway must register " + id);
+  }
+  for (const id of ["kimi-k3-1-pro-hf","kimi-k3-hf","kimi-k2-6-hf","deepseek-v4-pro-0813-hf","deepseek-v4.1-flash-hf","glm-5-3-flash-hf"]) {
+    const start = models.indexOf('key: "' + id + '"');
+    const end = models.indexOf("\\n  },",start);
+    assert.ok(start >= 0 && end > start);
+    assert.match(models.slice(start,end), /status: "verified"/);
+    assert.match(models.slice(start,end), /modalities: \\[\\"text\\"\\]/);
   }
   assert.match(models, /name: "GLM-5"[\\s\\S]*?status: "unavailable"/);
   assert.match(models, /name: "GLM-5"[\\s\\S]*?apiModelId: ""/);
@@ -133,11 +140,11 @@ test("One server-side HF_TOKEN is shared by the chat gateway and 3D Spaces gatew
   assert.doesNotMatch(threeDStudio, /HF_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
 });
 
-test("Pending Hugging Face models are visible but disabled in the Chat picker", () => {
+test("Hugging Face routes appear in Chat picker with the paid-inference requirement", () => {
   assert.match(chat, /models\\.filter\\(model=>model\\.apiModelId\\)/);
-  assert.match(chat, /const available=model\\.status==="verified"/);
+  assert.match(chat, /model\\.providerKey==="huggingface"/);
+  assert.match(chat, /requiere saldo y permiso de inferencia del servidor/);
   assert.match(chat, /button\\.disabled=Boolean\\(disabled\\)/);
-  assert.match(chat, /model\\.providerKey==="huggingface"\\?/);
 });
 
 
