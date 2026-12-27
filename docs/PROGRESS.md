@@ -39,3 +39,16 @@
 - La protección `HF_INFERENCE_ALLOW_PAID` sigue siendo obligatoria: el gateway devuelve 402 y excluye estos modelos de auto-routing mientras el indicador del servidor no esté en `true`.
 - No se cambió el valor ni el estado de esa variable, no se leyó ni se mostró el token y no se activó consumo de inferencia pagada.
 - El workflow de calidad ahora también corre con pushes a `feature/mindcore-actualizaciones-futuras`.
+
+
+## Despliegue de HF text gateway · 27 de diciembre de 2026
+
+- CI del commit integrador `6a4597596cb7a85cff79c5aa36e19cf2eb1447fb`: JavaScript syntax, regresiones, tipos de Edge Functions, GitGuardian y Workers Build **SUCCESS**.
+- `ai-gateway` se desplegó en Supabase como versión **18**, ACTIVE y con `verify_jwt=true`.
+- Se comprobó que el código de la función activa coincide byte por byte con `supabase/functions/ai-gateway/index.ts` de la rama permanente.
+- La función activa contiene seis rutas Hugging Face de texto más el alias antiguo Kimi K3.1 Pro `:together` para compatibilidad. El enrutamiento automático incluye los seis modelos.
+- El mismo secreto de servidor `HF_TOKEN` se usa por `ai-gateway` y `three-d-gateway`; el valor no se leyó ni se mostró.
+- La condición `HF_INFERENCE_ALLOW_PAID` se conserva en el código y no se modificó el secreto ni se autorizó gasto.
+- No se ha confirmado una respuesta real de inferencia porque requiere una sesión de usuario válida y la autorización de consumo que corresponda. La disponibilidad de una ruta en el catálogo no prueba que el secreto tenga saldo, permisos o cuota suficientes.
+- `login-by-number` v10 y `three-d-gateway` v3 permanecen ACTIVE. El frontend y el Worker de producción no se desplegaron; la URL oficial sigue sin cambios.
+- La rama permanente está sincronizada con `main` (0 commits detrás) y el PR #7 sigue abierto como borrador, sin conflictos de código.
