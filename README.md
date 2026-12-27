@@ -66,7 +66,7 @@ Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asoc
 
 - Supabase `ai-gateway`: versión **16**, activa, JWT requerido.
 - Supabase `login-by-number`: versión **10**, activa; el código desplegado tiene CORS con orígenes permitidos y sin comodín.
-- Supabase `three-d-gateway`: versión **1** activa al inicio de esta fase; la versión 2 está en la rama, pendiente de CI y despliegue.
+- Supabase `three-d-gateway`: versión **2** activa en Supabase, JWT requerido; código verificado idéntico a la rama.
 - Supabase `skills-catalog-sync`: versión **8**, activa.
 - GitHub Actions del commit `e1eb41f`: workflow pull_request **#180 SUCCESS**.
 - Cloudflare Worker oficial: el último deployment consultado seguía siendo el de **23 de diciembre de 2026**; el frontend de la rama no se ha integrado a producción.
