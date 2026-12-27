@@ -22,13 +22,14 @@ Esta es la única URL pública oficial del producto. Los cambios de la rama de d
 - **Cuentas:** registro con correo y contraseña, número de cuenta y login por número o correo; integración de Turnstile/CAPTCHA.
 - **Chat multimodelo:** adaptadores de Google AI Studio, Groq, OpenRouter y Hugging Face en el gateway.
 - **Memoria:** recuerdos manuales con crear, editar, pausar, reactivar, buscar y borrar.
-- **Historial:** conversaciones y mensajes persistentes en Supabase.
+- **Historial:** conversaciones y mensajes persistentes en Supabase, restauración y asociación opcional por proyecto.
+- **Proyectos privados:** espacios de trabajo por usuario para agrupar conversaciones, con RLS y relación de propietario validada en PostgreSQL.
 - **Mis archivos:** biblioteca privada con carga, listado por propietario, vista previa de formatos compatibles, descarga firmada y eliminación.
 - **Code Studio:** editor multiparchivo HTML/CSS/JS, importación, guardado, sincronización privada, preview aislado, descarga individual y ZIP. No incluye terminal ni ejecución de código de servidor.
 - **Skills:** catálogo integrado y biblioteca personal. Una Skill es un paquete reutilizable de instrucciones y recursos para una tarea especializada.
 - **Complementos:** catálogo separado de modelos y Skills; una ficha no equivale a una integración OAuth/API activa.
 - **AI Agents:** planificador asistido desde el chat; todavía no es un orquestador autónomo.
-- **3D Studio:** inspección de esquemas de Hugging Face Spaces para TRELLIS.2 y Hunyuan3D 2.1; todavía no inicia generaciones.
+- **3D Studio:** inspección dinámica de esquemas para TRELLIS.2 y Hunyuan3D 2.1. La ejecución GPU, cola y descarga de GLB/GLTF aún deben pasar pruebas reales antes de declararse listas.
 
 La presencia de una vista o de código no significa que una función haya pasado pruebas E2E. Los módulos privados siguen requiriendo comprobación de sesión y aislamiento con dos cuentas.
 
