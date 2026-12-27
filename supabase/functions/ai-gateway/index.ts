@@ -218,7 +218,7 @@ function candidateOrder(requested:string,messages:ChatMessage[],items:LoadedAtta
   const prompt=messages[messages.length-1]?.content.toLowerCase()||"";
   const complex=/arquitect|refactor|debug|depur|proyecto|multi.?archivo|seguridad|optimiza|analiza.*código|codebase/.test(prompt);
   if(complex)return ["openai/gpt-oss-120b","z-ai/glm-5.3:free","zai-org/GLM-5.3-Flash:fireworks-ai","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.8-flash","openai/gpt-oss-20b","deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra","moonshotai/Kimi-K2.6:digitalocean","moonshotai/Kimi-K3:fireworks-ai","moonshotai/Kimi-K3.1-Pro:fireworks-ai","openrouter/free"];
-  return ["gemini-3.8-flash","openai/gpt-oss-20b","zai-org/GLM-5.3-Flash:fireworks-ai","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.5-flash-lite","z-ai/glm-5.3:free","moonshotai/Kimi-K2.6:digitalocean","deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra","openrouter/free"];
+  return ["gemini-3.8-flash","openai/gpt-oss-20b","zai-org/GLM-5.3-Flash:fireworks-ai","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.5-flash-lite","z-ai/glm-5.3:free","moonshotai/Kimi-K2.6:digitalocean","deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra","moonshotai/Kimi-K3.1-Pro:fireworks-ai","moonshotai/Kimi-K3:fireworks-ai","openrouter/free"];
 }
 function isCompatible(spec:ModelSpec,items:LoadedAttachment[]):boolean {
   if(requiresGemini(items))return spec.provider==="gemini";
