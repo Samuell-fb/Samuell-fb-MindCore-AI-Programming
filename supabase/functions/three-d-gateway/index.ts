@@ -462,17 +462,17 @@ Deno.serve(async (request: Request): Promise<Response> => {
         if (adminForStatus) await safeQuotaRpc(adminForStatus,"release_three_d_quota",task.id);
         return reply(request,{ok:true,taskId,status:"failed",error:update.message});
       }
-      const asset = await persistGeneratedAsset(auth.client,auth.userId,task.id,space.host,token,update.output);
+      const asset = await persistGeneratedAsset(auth.client,auth.userId,task.id,space.host,token,update.output || {});
       await markTask(auth.client,task.id,auth.userId,{
         status:"succeeded",progress:"Modelo guardado en Mis archivos.",result_file_id:asset.fileId,completed_at:new Date().toISOString(),error_message:null,
       });
-      if (adminForStatus) await adminForStatus.rpc("release_three_d_quota",{p_task_id:task.id}).catch(()=>{});
+      if (adminForStatus) await safeQuotaRpc(adminForStatus,"release_three_d_quota",task.id);
       const {data:signed} = await auth.client.storage.from("user-files").createSignedUrl(auth.userId + "/three-d/" + task.id + "-" + asset.fileName,300,{download:asset.fileName});
       return reply(request,{ok:true,taskId,status:"succeeded",progress:"Modelo guardado en Mis archivos.",result:{id:asset.fileId,name:asset.fileName,size:asset.size,downloadUrl:signed?.signedUrl||null}});
     } catch (error) {
       const message = error instanceof Error ? error.message : "No se pudo procesar el resultado del Space.";
       await markTask(auth.client,task.id,auth.userId,{status:"failed",progress:"La tarea falló al recuperar el resultado.",error_message:message.slice(0,1000),completed_at:new Date().toISOString()}).catch(()=>{});
-      if (adminForStatus) await adminForStatus.rpc("release_three_d_quota",{p_task_id:task.id}).catch(()=>{});
+      if (adminForStatus) await safeQuotaRpc(adminForStatus,"release_three_d_quota",task.id);
       return reply(request,{error:"task_status_failed",message},502);
     }
   }
