@@ -37,3 +37,26 @@ La migración `20261227012000_projects_workspace.sql` fue aplicada en Supabase y
 - Al reabrir una conversación, se restaura el proyecto asociado. Los chats anteriores permanecen con `project_id = NULL`.
 
 La prueba E2E con dos cuentas reales aún debe ejecutarse antes de integrar el frontend en `main`.
+
+
+## Robustez del contexto y validación de mensajes · 27 de diciembre de 2026
+
+El gateway no debe rechazar un mensaje nuevo solo porque exista una fila antigua vacía, mal formada o que exceda los límites. Antes de la llamada al proveedor, `message-utils.ts`:
+
+- admite solo roles `user` y `assistant`;
+- normaliza textos y partes de texto;
+- elimina filas vacías o antiguas inválidas;
+- conserva primero los mensajes más recientes;
+- limita a 20 mensajes, 12,000 caracteres por mensaje y 40,000 caracteres en total;
+- une mensajes consecutivos del mismo rol, respetando el límite por mensaje;
+- exige que el último turno sea del usuario.
+
+Una petición nueva que supera 12,000 caracteres recibe un mensaje específico para dividirla. El historial antiguo inválido ya no causa el mismo error genérico.
+
+## Modo Auto, selección manual y razonamiento
+
+- Auto puede continuar con otro proveedor configurado cuando un modelo falla por autenticación/configuración, disponibilidad, parámetros, cuota, límite de solicitudes o errores temporales de red/servidor.
+- El error HTTP 402 no se reintenta ni se evita: la autorización de consumo debe seguir siendo explícita.
+- La selección manual se mantiene fija y no cambia de proveedor sin que el usuario cambie el modelo.
+- El nivel solicitado (Rápido, Equilibrado, Profundo o Máximo) se transmite al gateway. La respuesta indica el nivel aplicado o el valor predeterminado si el proveedor no admite el parámetro.
+- Las pruebas Deno cubren el normalizador y la política de reintentos; la prueba de inferencia autenticada desde el navegador queda como verificación E2E.
