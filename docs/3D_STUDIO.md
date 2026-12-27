@@ -43,7 +43,7 @@ No se envían trabajos GPU mientras no exista una ruta funcional confirmada en e
 - La cuota ZeroGPU es compartida por todos los usuarios de MindCore y no es ilimitada.
 - `three_d_tasks` tiene RLS de lectura por propietario. Los clientes autenticados pueden leer sus tareas, pero no insertar, actualizar ni borrarlas directamente; solo la Edge Function con service_role puede modificarlas.
 - `three_d_quota_lock` y sus RPC están reservados a service_role.
-- Se diseñó un límite global de una tarea activa y tres envíos por 24 horas. La función no inicia trabajos mientras el proveedor indique que no hay generación disponible.
+- El lock global y el límite diario están preparados; la función no inicia trabajos mientras el proveedor indique que no hay generación disponible.
 - Solo se admitirían activos decorativos y no peligrosos; el resultado guardado se limita a GLB/GLTF.
 
 ## Migraciones aplicadas
