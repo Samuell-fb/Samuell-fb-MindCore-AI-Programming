@@ -109,13 +109,35 @@ test("OpenRouter Free Router is listed and routed through the existing gateway",
   assert.match(gateway, /"openrouter\/free"/);
 });
 
-test("New Hugging Face model candidates remain pending until paid inference is explicitly enabled", () => {
-  assert.match(models, /apiModelId:\s*"moonshotai\/Kimi-K3\.1-Pro:together"[\s\S]*?status:\s*"pending"/);
-  assert.match(models, /apiModelId:\s*"zai-org\/GLM-5\.3-Flash:fireworks-ai"[\s\S]*?status:\s*"pending"/);
-  assert.match(gateway, /"moonshotai\/Kimi-K3\.1-Pro:together":\s*\{provider:"huggingface"/);
-  assert.match(gateway, /"zai-org\/GLM-5\.3-Flash:fireworks-ai":\s*\{provider:"huggingface"/);
-  assert.match(gateway, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
+test("Hugging Face models from the Master Prompt are registered with published providers", () => {
+  for (const id of [
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
+    "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
+    "moonshotai/Kimi-K3.1-Pro:fireworks-ai",
+    "moonshotai/Kimi-K3:fireworks-ai",
+    "moonshotai/Kimi-K2.6:digitalocean",
+    "zai-org/GLM-5.3-Flash:fireworks-ai"
+  ]) {
+    assert.ok(models.includes('apiModelId: "' + id + '"'), "catalog must include " + id);
+    assert.ok(gateway.includes('"' + id + '": {provider:"huggingface"'), "gateway must register " + id);
+  }
+  assert.match(models, /name: "GLM-5"[\\s\\S]*?status: "unavailable"/);
+  assert.match(models, /name: "GLM-5"[\\s\\S]*?apiModelId: ""/);
+  assert.match(gateway, /requestedSpec\\?\\.provider==="huggingface"&&!hfPaidEnabled/);
   assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
+});
+
+test("One server-side HF_TOKEN is shared by the chat gateway and 3D Spaces gateway", () => {
+  assert.match(gateway, /providerKey\\(provider:Provider\\)[\\s\\S]*?provider==="huggingface"\\)return "HF_TOKEN"/);
+  assert.match(threeDGateway, /Deno\\.env\\.get\\("HF_TOKEN"\\)/);
+  assert.doesNotMatch(threeDStudio, /HF_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
+});
+
+test("Pending Hugging Face models are visible but disabled in the Chat picker", () => {
+  assert.match(chat, /models\\.filter\\(model=>model\\.apiModelId\\)/);
+  assert.match(chat, /const available=model\\.status==="verified"/);
+  assert.match(chat, /button\\.disabled=Boolean\\(disabled\\)/);
+  assert.match(chat, /model\\.providerKey==="huggingface"\\?/);
 });
 
 
