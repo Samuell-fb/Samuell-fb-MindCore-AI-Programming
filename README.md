@@ -15,7 +15,7 @@ Esta es la única URL pública oficial del producto. Los cambios de la rama de d
 - **Hosting:** Cloudflare Worker `mincoreaistudio`.
 - **Repositorio:** [Samuell-fb/MindCore AI Programming](https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming).
 - **Producción:** rama `main`.
-- **Desarrollo:** rama `feature/mindcore-next-phase`, PR #2 abierto como borrador.
+- **Desarrollo permanente:** rama `feature/mindcore-actualizaciones-futuras`, creada desde `main` para las próximas actualizaciones.
 
 ## Capacidades implementadas en la rama de desarrollo
 
@@ -56,17 +56,17 @@ Los tres modelos de Hugging Face están incluidos en el catálogo y reconocidos 
 
 | Space | Flujo documentado | Estado |
 |---|---|---|
-| Microsoft TRELLIS.2 | Imagen a modelo 3D GLB | Inspección de API; generación pendiente |
-| Tencent Hunyuan3D 2.1 | Texto e imagen a 3D | Inspección de API; generación pendiente |
+| Microsoft TRELLIS.2 | Imagen a modelo 3D GLB | Inspección de esquema; envío de imagen deshabilitado |
+| Tencent Hunyuan3D 2.1 | Texto e imagen a 3D | Flujo de texto conectado; primera ejecución autenticada pendiente |
 | Stability AI Stable Fast 3D | Candidato de imagen a 3D | Deshabilitado hasta verificar su API |
 
-Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asociada. 3D Studio aún no tiene cola persistente, generación GLB/GLTF, almacenamiento de resultados ni visor final.
+Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asociada. MindCore limita el token compartido a una tarea activa y tres envíos por 24 horas para toda la instalación.
 
 ## Estado de infraestructura verificado
 
 - Supabase `ai-gateway`: versión **16**, activa, JWT requerido.
 - Supabase `login-by-number`: versión **10**, activa; el código desplegado tiene CORS con orígenes permitidos y sin comodín.
-- Supabase `three-d-gateway`: versión **1**, activa; inspección de esquemas, no generación.
+- Supabase `three-d-gateway`: versión **1** activa al inicio de esta fase; la versión 2 está en la rama, pendiente de CI y despliegue.
 - Supabase `skills-catalog-sync`: versión **8**, activa.
 - GitHub Actions del commit `e1eb41f`: workflow pull_request **#180 SUCCESS**.
 - Cloudflare Worker oficial: el último deployment consultado seguía siendo el de **23 de diciembre de 2026**; el frontend de la rama no se ha integrado a producción.
