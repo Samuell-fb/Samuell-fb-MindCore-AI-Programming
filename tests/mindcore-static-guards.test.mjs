@@ -110,42 +110,49 @@ test("OpenRouter Free Router is listed and routed through the existing gateway",
 });
 
 test("Hugging Face model routes from the Master Prompt are catalog-verified", () => {
-  for (const id of [
+  const ids = [
     "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
     "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
     "moonshotai/Kimi-K3.1-Pro:fireworks-ai",
     "moonshotai/Kimi-K3:fireworks-ai",
     "moonshotai/Kimi-K2.6:digitalocean",
     "zai-org/GLM-5.3-Flash:fireworks-ai"
-  ]) {
+  ];
+  for (const id of ids) {
     assert.ok(models.includes('apiModelId: "' + id + '"'), "catalog must include " + id);
     assert.ok(gateway.includes('"' + id + '": {provider:"huggingface"'), "gateway must register " + id);
   }
   for (const id of ["kimi-k3-1-pro-hf","kimi-k3-hf","kimi-k2-6-hf","deepseek-v4-pro-0813-hf","deepseek-v4.1-flash-hf","glm-5-3-flash-hf"]) {
     const start = models.indexOf('key: "' + id + '"');
-    const end = models.indexOf("\\n  },",start);
-    assert.ok(start >= 0 && end > start);
-    assert.match(models.slice(start,end), /status: "verified"/);
-    assert.match(models.slice(start,end), /modalities: \\[\\"text\\"\\]/);
+    const objectStart = models.lastIndexOf("  {", start);
+    const end = models.indexOf("\n  }", start);
+    assert.ok(start >= 0 && objectStart >= 0 && end > start);
+    const spec = models.slice(objectStart, end);
+    assert.ok(spec.includes('status: "verified"'));
+    assert.ok(spec.includes('modalities: ["text"]'));
   }
-  assert.match(models, /name: "GLM-5"[\\s\\S]*?status: "unavailable"/);
-  assert.match(models, /name: "GLM-5"[\\s\\S]*?apiModelId: ""/);
-  assert.match(gateway, /requestedSpec\\?\\.provider==="huggingface"&&!hfPaidEnabled/);
-  assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
+  const glm5Start = models.indexOf('key: "glm-5-hf"');
+  const glm5End = models.indexOf("\n  }", glm5Start);
+  const glm5 = models.slice(models.lastIndexOf("  {", glm5Start), glm5End);
+  assert.ok(glm5.includes('status: "unavailable"'));
+  assert.ok(glm5.includes('apiModelId: ""'));
+  assert.ok(gateway.includes('requestedSpec?.provider==="huggingface"&&!hfPaidEnabled'));
+  assert.ok(gateway.includes("HF_INFERENCE_ALLOW_PAID"));
 });
 
 test("One server-side HF_TOKEN is shared by the chat gateway and 3D Spaces gateway", () => {
-  assert.match(gateway, /providerKey\\(provider:Provider\\)[\\s\\S]*?provider==="huggingface"\\)return "HF_TOKEN"/);
-  assert.match(threeDGateway, /Deno\\.env\\.get\\("HF_TOKEN"\\)/);
+  assert.ok(gateway.includes('if(provider==="huggingface")return "HF_TOKEN";'));
+  assert.ok(threeDGateway.includes('Deno.env.get("HF_TOKEN")'));
   assert.doesNotMatch(threeDStudio, /HF_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
 });
 
 test("Hugging Face routes appear in Chat picker with the paid-inference requirement", () => {
-  assert.match(chat, /models\\.filter\\(model=>model\\.apiModelId\\)/);
-  assert.match(chat, /model\\.providerKey==="huggingface"/);
-  assert.match(chat, /requiere saldo y permiso de inferencia del servidor/);
-  assert.match(chat, /button\\.disabled=Boolean\\(disabled\\)/);
+  assert.ok(chat.includes("models.filter(model=>model.apiModelId)"));
+  assert.ok(chat.includes('model.providerKey==="huggingface"'));
+  assert.ok(chat.includes("requiere saldo y permiso de inferencia del servidor"));
+  assert.ok(chat.includes("button.disabled=Boolean(disabled)"));
 });
+
 
 
 test("Hugging Face models are excluded from automatic routing unless paid inference is explicitly allowed", () => {
