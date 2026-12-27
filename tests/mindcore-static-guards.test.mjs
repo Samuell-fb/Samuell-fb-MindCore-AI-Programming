@@ -8,6 +8,8 @@ const chat = await readFile(new URL("../assets/js/chat-experience.js", import.me
 const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
 const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
 const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+const htmlDocument = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const stylesheet = await readFile(new URL("../assets/css/styles.css", import.meta.url), "utf8");
 const messageUtils = await readFile(new URL("../supabase/functions/ai-gateway/message-utils.ts", import.meta.url), "utf8");
 const projectsMigration = await readFile(new URL("../supabase/migrations/20261227012000_projects_workspace.sql", import.meta.url), "utf8");
 const threeDStudio = await readFile(new URL("../assets/js/three-d-studio.js", import.meta.url), "utf8");
@@ -123,7 +125,8 @@ test("Auto mode retries provider alternatives while manual model mode stays fixe
 test("Reasoning level is transmitted and reports requested versus applied state", () => {
   assert.match(chat, /reasoningLevel:reasoningLevel\|\|"medium"/);
   assert.match(chat, /updateReasoningHint\(result\.reasoningApplied\|\|"default"\)/);
-  assert.match(chat, /id="reasoning-hint"/);
+  assert.match(htmlDocument, /id="reasoning-hint"/);
+  assert.match(stylesheet, /\.reasoning-inline-hint/);
 });
 
 test("OpenRouter Free Router is listed and routed through the existing gateway", () => {
