@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - feature/mindcore-next-phase
+      - feature/mindcore-actualizaciones-futuras
 
 permissions:
   contents: read
