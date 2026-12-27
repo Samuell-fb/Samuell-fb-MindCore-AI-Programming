@@ -30,12 +30,9 @@ const MODELS: Record<string, ModelSpec> = {
   "openrouter/free": {provider:"openrouter",model:"openrouter/free",modalities:["text","image"]},
   "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4.1-Flash-1214",inferenceProvider:"deepinfra",modalities:["text"]},
   "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4-Pro-0813",inferenceProvider:"deepinfra",modalities:["text"]},
-  "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4-Pro-0813",inferenceProvider:"deepinfra",modalities:["text","image"]},
   "moonshotai/Kimi-K3.1-Pro:fireworks-ai": {provider:"huggingface",model:"moonshotai/Kimi-K3.1-Pro",inferenceProvider:"fireworks-ai",modalities:["text"]},
   "moonshotai/Kimi-K3:fireworks-ai": {provider:"huggingface",model:"moonshotai/Kimi-K3",inferenceProvider:"fireworks-ai",modalities:["text"]},
   "moonshotai/Kimi-K2.6:digitalocean": {provider:"huggingface",model:"moonshotai/Kimi-K2.6",inferenceProvider:"digitalocean",modalities:["text"]},
-  "moonshotai/Kimi-K3:fireworks-ai": {provider:"huggingface",model:"moonshotai/Kimi-K3",inferenceProvider:"fireworks-ai",modalities:["text","image"]},
-  "moonshotai/Kimi-K2.6:digitalocean": {provider:"huggingface",model:"moonshotai/Kimi-K2.6",inferenceProvider:"digitalocean",modalities:["text","image"]},
   "zai-org/GLM-5.3-Flash:fireworks-ai": {provider:"huggingface",model:"zai-org/GLM-5.3-Flash",inferenceProvider:"fireworks-ai",modalities:["text"]},
 };
 function normalizeReasoningLevel(value:unknown):ReasoningLevel {
