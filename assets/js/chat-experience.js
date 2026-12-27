@@ -532,7 +532,7 @@
     const owner=state.user.id,client=state.supabase;
     const isCurrent=()=>requestId===openConversationRequestId&&state.user?.id===owner;
     const {data:conversation,error:conversationError}=await client.from("conversations")
-      .select("id,title,created_at,updated_at").eq("id",conversationId).eq("user_id",owner).maybeSingle();
+      .select("id,title,project_id,created_at,updated_at").eq("id",conversationId).eq("user_id",owner).maybeSingle();
     if(!isCurrent())return;
     if(conversationError||!conversation){toast("No se pudo abrir esa conversación.");return;}
     await window.MINDCORE_PROJECTS?.load?.().catch(()=>{});
