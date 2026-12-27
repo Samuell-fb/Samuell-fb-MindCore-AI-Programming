@@ -9,6 +9,11 @@ const login = await readFile(new URL("../supabase/functions/login-by-number/inde
 const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
 const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
 const projectsMigration = await readFile(new URL("../supabase/migrations/20261227012000_projects_workspace.sql", import.meta.url), "utf8");
+const threeDStudio = await readFile(new URL("../assets/js/three-d-studio.js", import.meta.url), "utf8");
+const threeDGateway = await readFile(new URL("../supabase/functions/three-d-gateway/index.ts", import.meta.url), "utf8");
+const threeDTasksMigration = await readFile(new URL("../supabase/migrations/20261227013000_three_d_tasks.sql", import.meta.url), "utf8");
+const threeDQuotaMigration = await readFile(new URL("../supabase/migrations/20261227014000_three_d_shared_quota.sql", import.meta.url), "utf8");
+
 
 test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
   assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
@@ -223,4 +228,45 @@ test("Project workspace styling remains responsive and reduced-motion friendly",
   assert.match(styles, /\.project-card/);
   assert.match(styles, /@media\(max-width:760px\)/);
   assert.match(styles, /prefers-reduced-motion:reduce/);
+});
+
+
+test("3D Studio exposes an authenticated text-to-3D workflow and persistent task history", () => {
+  assert.match(index, /id="three-d-inspect-button"/);
+  assert.match(index, /id="three-d-generate-button"/);
+  assert.match(index, /id="three-d-endpoint"/);
+  assert.match(index, /id="three-d-task-history"/);
+  assert.match(index, /id="three-d-result-viewer"/);
+  assert.match(threeDStudio, /functions\.invoke\("three-d-gateway"/);
+  assert.match(threeDStudio, /action:"generate"/);
+  assert.match(threeDStudio, /action:"status"/);
+  assert.match(threeDStudio, /from\("three_d_tasks"\)/);
+  assert.match(threeDStudio, /MINDCORE_PROJECTS/);
+});
+
+test("3D gateway keeps Hugging Face credentials server-side and uses the official Gradio queue", () => {
+  assert.match(threeDGateway, /Deno\.env\.get\("HF_TOKEN"\)/);
+  assert.match(threeDGateway, /X-HF-Authorization/);
+  assert.match(threeDGateway, /gradio_api\/info/);
+  assert.match(threeDGateway, /gradio_api\/queue\/join/);
+  assert.match(threeDGateway, /gradio_api\/queue\/data/);
+  assert.match(threeDGateway, /isUnsafePrompt/);
+  assert.match(threeDGateway, /new Set\(\["glb","gltf"\]\)/);
+  assert.match(threeDGateway, /claim_three_d_quota/);
+  assert.match(threeDGateway, /release_three_d_quota/);
+  assert.doesNotMatch(threeDStudio, /HF_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
+});
+
+test("3D task schema and shared quota lock remain private and globally bounded", () => {
+  assert.match(threeDTasksMigration, /ALTER TABLE public\.three_d_tasks ENABLE ROW LEVEL SECURITY/);
+  assert.match(threeDTasksMigration, /CREATE POLICY three_d_tasks_select_own/);
+  assert.match(threeDTasksMigration, /CREATE POLICY three_d_tasks_insert_own/);
+  assert.match(threeDTasksMigration, /CREATE POLICY three_d_tasks_update_own/);
+  assert.match(threeDTasksMigration, /FOREIGN KEY \(project_id, user_id\)/);
+  assert.match(threeDTasksMigration, /FOREIGN KEY \(result_file_id, user_id\)/);
+  assert.match(threeDQuotaMigration, /three_d_quota_lock/);
+  assert.match(threeDQuotaMigration, /claim_three_d_quota/);
+  assert.match(threeDQuotaMigration, /interval '24 hours'/);
+  assert.match(threeDQuotaMigration, /REVOKE ALL ON FUNCTION public\.claim_three_d_quota\(uuid\) FROM PUBLIC, anon, authenticated/);
+  assert.match(threeDQuotaMigration, /GRANT EXECUTE ON FUNCTION public\.claim_three_d_quota\(uuid\) TO service_role/);
 });
