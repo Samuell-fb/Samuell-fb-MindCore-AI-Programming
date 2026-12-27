@@ -52,3 +52,17 @@
 - No se ha confirmado una respuesta real de inferencia porque requiere una sesión de usuario válida y la autorización de consumo que corresponda. La disponibilidad de una ruta en el catálogo no prueba que el secreto tenga saldo, permisos o cuota suficientes.
 - `login-by-number` v10 y `three-d-gateway` v3 permanecen ACTIVE. El frontend y el Worker de producción no se desplegaron; la URL oficial sigue sin cambios.
 - La rama permanente está sincronizada con `main` (0 commits detrás) y el PR #7 sigue abierto como borrador, sin conflictos de código.
+
+
+## Corrección de Chat y razonamiento · 27 de diciembre de 2026
+
+- Se corrigió el rechazo de una solicitud nueva por una fila vacía, mal formada o demasiado grande en el historial previo.
+- `message-utils.ts` normaliza historial y prioriza los mensajes más recientes: hasta 20 mensajes, 12,000 caracteres por mensaje y 40,000 totales.
+- Se añaden pruebas Deno para mensajes simples (`hola`), historial legado corrupto, entradas antiguas demasiado grandes, límite total y turnos consecutivos del mismo rol.
+- `provider-utils.ts` clasifica errores de proveedor recuperables. En Auto se intenta el siguiente modelo ante errores HTTP 400/401/403/404/408/409/413/415/422/429/500/502/503/504 y errores temporales de red.
+- Se excluye HTTP 402 de los reintentos para no convertir una autorización de pago en consumo automático. El modo manual conserva el modelo seleccionado.
+- La UI explica Auto frente a selección manual y muestra el nivel de razonamiento solicitado y el realmente aplicado por el proveedor.
+- CI de la revisión `672645ee41701915b9bd8ca34683b692a933a198`: JavaScript regression tests, pruebas Deno de normalizador/fallback y tipos de Edge Functions **SUCCESS**.
+- `ai-gateway` desplegado como v19 ACTIVE con `verify_jwt=true`; el código activo coincide byte por byte con la rama.
+- No se modificó `main`, no se desplegó el Worker del frontend y no se cambió la URL oficial.
+- Falta una prueba interactiva con la sesión real del propietario para confirmar la respuesta visible en el navegador; los tests automáticos validan la normalización y el contrato, no una llamada de inferencia del usuario.
