@@ -449,12 +449,13 @@
     return result;
   }
 
-  async function ensureConversation(prompt,owner,conversationId) {
+  async function ensureConversation(prompt,owner,conversationId,projectId) {
     const client=state.supabase;
     if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió antes de guardar la conversación.");
     if(state.conversationSaved)return;
     const title=state.conversationTitle||makeTitle(prompt);
-    const {error}=await client.from("conversations").insert({id:conversationId,user_id:owner,title});
+    const row={id:conversationId,user_id:owner,title,project_id:projectId||null};
+    const {error}=await client.from("conversations").insert(row);
     if(error)throw new Error("No se pudo guardar la conversación: "+error.message);
     if(state.user?.id!==owner||state.conversationId!==conversationId)throw new Error("La sesión cambió durante el guardado de la conversación.");
     state.conversationSaved=true;
@@ -503,7 +504,9 @@
       const copy=document.createElement("span");copy.className="conversation-item-copy";
       const title=document.createElement("strong");title.textContent=row.title||"Nueva conversación";
       const date=document.createElement("small");
-      date.textContent=new Date(row.updated_at||row.created_at).toLocaleDateString([], {day:"2-digit",month:"short"});
+      const dateLabel=new Date(row.updated_at||row.created_at).toLocaleDateString([], {day:"2-digit",month:"short"});
+      const projectName=window.MINDCORE_PROJECTS?.getNameForId?.(row.project_id)||"";
+      date.textContent=projectName?projectName+" · "+dateLabel:dateLabel;
       copy.append(title,date);button.append(icon,copy);
       button.addEventListener("click",()=>openConversation(row.id));
       host.append(button);
@@ -516,7 +519,7 @@
     if(!state.supabase||!state.user){renderConversationList([],"");return;}
     const owner=state.user.id,client=state.supabase;
     const {data,error}=await client.from("conversations")
-      .select("id,title,created_at,updated_at").eq("user_id",owner)
+      .select("id,title,project_id,created_at,updated_at").eq("user_id",owner)
       .order("updated_at",{ascending:false}).limit(40);
     if(requestId!==conversationListRequestId||state.user?.id!==owner)return;
     if(error){renderConversationList([],"");toast("No se pudo cargar el historial: "+error.message);return;}
@@ -532,6 +535,7 @@
       .select("id,title,created_at,updated_at").eq("id",conversationId).eq("user_id",owner).maybeSingle();
     if(!isCurrent())return;
     if(conversationError||!conversation){toast("No se pudo abrir esa conversación.");return;}
+    window.MINDCORE_PROJECTS?.setSelectedId?.(conversation.project_id||"",{silent:true,allowArchived:true});
     const [messageResult,fileResult]=await Promise.all([
       client.from("messages").select("id,role,content,provider,model,created_at")
         .eq("conversation_id",conversationId).eq("user_id",owner).order("created_at",{ascending:true}),
@@ -636,13 +640,14 @@
     }
     if(!state.conversationId)state.conversationId=id();
     const conversationId=state.conversationId;
+    const projectId=window.MINDCORE_PROJECTS?.getSelectedId?.()||null;
     const isCurrent=()=>state.user?.id===owner&&state.conversationId===conversationId;
     const send=$("#composer-form button[type='submit']");if(send)send.disabled=true;
     const waiting=appendMessage("assistant","Preparando adjuntos y contexto…");
     try{
       expandChat(prompt||"Analizar archivos adjuntos");
       const userText=prompt||"Analiza los archivos adjuntos. Describe el contenido que puedas leer y cualquier límite de formato.";
-      await ensureConversation(userText,owner,conversationId);
+      await ensureConversation(userText,owner,conversationId,projectId);
       if(!isCurrent())throw new Error("La sesión cambió al preparar la conversación.");
       const items=state.files.slice();
       const contextItems=selectContextAttachments(items);
@@ -723,5 +728,5 @@
   }
   state.conversationId=id();
   renderPicker();
-  window.MindCoreChat={newConversation:startNewChat};
+  window.MindCoreChat={newConversation:startNewChat,isSaved:()=>state.conversationSaved,getConversationId:()=>state.conversationId};
 })();
