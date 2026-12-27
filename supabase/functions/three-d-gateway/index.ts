@@ -12,7 +12,7 @@ const SPACES = {
     title: "Tencent Hunyuan3D 2.1",
     host: "tencent-hunyuan3d-2-1.hf.space",
     page: "https://huggingface.co/spaces/tencent/Hunyuan3D-2.1",
-    modes: ["text", "image"],
+    modes: ["image"],
   },
 } as const;
 
@@ -142,6 +142,8 @@ async function readSpace(spaceId: SpaceId, token: string) {
   return {
     id:spaceId, title:space.title, page:space.page, host:space.host, modes:space.modes,
     reachable:true, guideAvailable:guideResponse.ok, authHint, quotaHint, endpoints,
+    generationAvailable:false,
+    generationBlockReason:"El código actual del Space oficial no inicializa el componente de texto a imagen; el envío de prompt no se considera operativo hasta que el propietario del Space lo habilite y una prueba real lo confirme.",
   };
 }
 
@@ -350,6 +352,10 @@ Deno.serve(async (request: Request): Promise<Response> => {
   }
 
   if (action === "generate") {
+    return reply(request,{
+      error:"generation_not_enabled_by_space",
+      message:"El Space oficial de Hunyuan3D 2.1 no tiene habilitada actualmente la ruta de texto a 3D en su código desplegado. MindCore conserva la inspección, el historial y el visor, pero no inicia trabajos GPU que puedan fallar o consumir cuota.",
+    },422);
     const prompt = typeof body.prompt === "string" ? body.prompt.trim().slice(0,3000) : "";
     if (!prompt) return reply(request,{error:"prompt_required",message:"Escribe una descripción del modelo 3D."},422);
     if (isUnsafePrompt(prompt)) return reply(request,{error:"prompt_not_supported",message:"3D Studio solo admite modelos decorativos, educativos y creativos no destinados a objetos peligrosos."},422);
