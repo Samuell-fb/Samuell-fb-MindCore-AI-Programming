@@ -109,6 +109,7 @@
         <div class="workspace-label nav-section-label">WORKSPACE</div>
         <button class="nav-link active" type="button" data-view="workspace"><span class="nav-icon">⌂</span><span>Dashboard</span></button>
         <button class="nav-link" type="button" data-view="chat"><span class="nav-icon">✧</span><span>Chat</span></button>
+        <button class="nav-link" type="button" data-view="projects"><span class="nav-icon">▦</span><span>Proyectos</span></button>
         <button class="nav-link" type="button" data-view="code-studio"><span class="nav-icon">⌘</span><span>Code Studio</span></button>
         <button class="nav-link" type="button" data-view="ai-agents"><span class="nav-icon">◈</span><span>AI Agents</span></button>
         <div class="workspace-label nav-section-label">CAPACIDADES</div>
@@ -271,10 +272,61 @@
           </div>
         </section>
 
+        <section class="view-panel projects-page" data-view-panel="projects" hidden>
+          <div class="page-title-row projects-title-row">
+            <div><span class="section-kicker">WORKSPACE / ORGANIZACIÓN</span><h1>Proyectos</h1><p>Agrupa conversaciones por juego, estudio, experimento o desarrollo. Cada proyecto permanece privado en tu cuenta.</p></div>
+            <span class="preview-badge">PRIVADO · SUPABASE RLS</span>
+          </div>
+          <div class="projects-hero glass-card">
+            <div class="projects-hero-orb">▦</div>
+            <div><span class="section-kicker">TU ESPACIO DE TRABAJO</span><h2>Una idea, un espacio propio.</h2><p>Elige un proyecto antes de iniciar un chat. Las conversaciones antiguas siguen disponibles, incluso si archivas el proyecto.</p></div>
+            <button class="secondary-button" type="button" data-view="chat">Abrir Chat ↗</button>
+          </div>
+          <div class="projects-layout">
+            <form id="project-form" class="glass-card project-create-card">
+              <div class="studio-panel-heading"><div><span class="section-kicker">NUEVO ESPACIO</span><h2>Crear proyecto</h2></div><span class="studio-preview-state">TU CUENTA</span></div>
+              <label for="project-name">Nombre del proyecto</label>
+              <input id="project-name" type="text" maxlength="100" required placeholder="Ej. PvZ Combat Adventure">
+              <label for="project-description">Descripción <span>(opcional)</span></label>
+              <textarea id="project-description" rows="4" maxlength="500" placeholder="¿Qué estás construyendo o investigando?"></textarea>
+              <label for="project-color">Color del espacio</label>
+              <select id="project-color" class="model-select">
+                <option value="violet">Violeta</option>
+                <option value="cyan">Cian</option>
+                <option value="blue">Azul</option>
+                <option value="green">Verde</option>
+                <option value="orange">Naranja</option>
+              </select>
+              <button id="project-create-button" class="primary-button full-width" type="submit">Crear proyecto</button>
+              <p class="project-create-note">Los proyectos guardan metadatos y relaciones con tus conversaciones. No copian archivos ni publican contenido.</p>
+            </form>
+            <section class="glass-card projects-library-card">
+              <div class="studio-panel-heading">
+                <div><span class="section-kicker">TU BIBLIOTECA</span><h2>Espacios guardados</h2></div>
+                <span id="projects-count" class="studio-preview-state">0 PROYECTOS</span>
+              </div>
+              <div class="projects-toolbar">
+                <label class="search-box"><span>⌕</span><input id="projects-search" type="search" placeholder="Buscar proyectos…"></label>
+              </div>
+              <div id="projects-grid" class="projects-grid" aria-live="polite">
+                <div class="project-empty"><strong>Tu espacio de proyectos está listo.</strong><p>Crea tu primer proyecto para organizar conversaciones.</p></div>
+              </div>
+            </section>
+          </div>
+          <div class="secondary-note">Los proyectos usan Row Level Security y una relación de propietario compartida con cada conversación. Los chats existentes no se eliminan ni cambian de propietario.</div>
+        </section>
+
         <section class="view-panel chat-page" data-view-panel="chat" hidden>
           <div class="page-title-row chat-page-heading">
             <div><span class="section-kicker">MINDCORE / CONVERSACIONES</span><h1>Chat de programación</h1><p>Consulta modelos, comparte archivos y continúa tus conversaciones guardadas.</p></div>
-            <button class="secondary-button" type="button" id="chat-page-new-button">＋ Nueva conversación</button>
+            <div class="chat-page-tools">
+              <label for="chat-project-select">Proyecto de las nuevas conversaciones</label>
+              <select id="chat-project-select" class="model-select">
+                <option value="">Sin proyecto</option>
+              </select>
+              <small id="chat-project-context-note">Las nuevas conversaciones se guardarán sin proyecto.</small>
+              <button class="secondary-button" type="button" id="chat-page-new-button">＋ Nueva conversación</button>
+            </div>
           </div>
           <div class="workspace-grid">
             <section class="chat-panel glass-card" id="chat-panel">
@@ -538,9 +590,10 @@
     <nav class="mobile-tabbar" aria-label="Navegación móvil">
       <button type="button" class="mobile-tab active" data-view="workspace" aria-label="Inicio"><span>⌂</span><small>Inicio</small></button>
       <button type="button" class="mobile-tab" data-view="chat" aria-label="Chat"><span>✧</span><small>Chat</small></button>
+      <button type="button" class="mobile-tab" data-view="projects" aria-label="Proyectos"><span>▦</span><small>Proyectos</small></button>
       <button type="button" class="mobile-tab" data-view="code-studio" aria-label="Código"><span>⌘</span><small>Código</small></button>
       <button type="button" class="mobile-tab" data-view="files" aria-label="Archivos"><span>▤</span><small>Archivos</small></button>
-      <button type="button" class="mobile-tab" id="mobile-account-tab" aria-label="Perfil"><span>♙</span><small>Perfil</small></button>
+      
     </nav>
   </div>
 
