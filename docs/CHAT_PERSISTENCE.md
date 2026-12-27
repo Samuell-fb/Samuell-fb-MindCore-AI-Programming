@@ -18,7 +18,22 @@ Esta mejora agrega persistencia de conversaciones y mensajes a MindCore, aprovec
 4. Publicar el cambio frontend desde main solo después de revisar y fusionar el PR.
 
 ## Límites conocidos
-- Esta versión restaura mensajes y adjuntos asociados; no implementa todavía carpetas, búsqueda, archivado, exportación ni borrado con limpieza de objetos Storage.
+- Esta versión restaura mensajes y adjuntos asociados y permite agrupar conversaciones en proyectos privados. La búsqueda avanzada, carpetas dentro de proyectos, exportación de conversaciones y borrado con limpieza de objetos Storage siguen pendientes.
 - Las URLs firmadas se generan al abrir la conversación y duran una hora.
 - Si falta la clave de servicio, MindCore muestra la respuesta generada, pero informa que no pudo persistirse el mensaje del asistente.
 - Los archivos generados por la IA todavía requieren una fase independiente de creación de binarios y registro de artefactos.
+
+
+## Proyectos privados · Fase 3
+
+La migración `20261227012000_projects_workspace.sql` fue aplicada en Supabase y añadida al repositorio.
+
+- `public.projects` almacena proyectos con propietario, nombre, descripción, color y estado archivado.
+- RLS limita SELECT, INSERT, UPDATE y DELETE a `auth.uid() = user_id`.
+- `public.conversations.project_id` asocia conversaciones opcionalmente a un proyecto.
+- La clave foránea compuesta `(project_id, user_id) -> projects(id, user_id)` impide asociar un chat al proyecto de otra cuenta.
+- Si se elimina un proyecto, solo se establece `project_id` en NULL; la conversación y sus mensajes se conservan.
+- La interfaz permite crear, buscar, renombrar, archivar/reactivar y seleccionar un proyecto para nuevas conversaciones.
+- Al reabrir una conversación, se restaura el proyecto asociado. Los chats anteriores permanecen con `project_id = NULL`.
+
+La prueba E2E con dos cuentas reales aún debe ejecutarse antes de integrar el frontend en `main`.
