@@ -132,3 +132,15 @@ Esta auditoría no es certificación de seguridad ni prueba de penetración. No 
 4. El propietario puede copiar el texto de `docs/GITHUB_ABOUT_DESCRIPTION.md` a About cuando disponga del acceso de edición del metadato. No se requiere cambiar la visibilidad.
 5. Revocar/rotar la clave OpenRouter incrustada en el HTML de referencia adjunto.
 
+
+
+## Fase 3 · proyectos y 3D Studio · 27 de diciembre de 2026
+
+- `feature/mindcore-actualizaciones-futuras` es la rama permanente de desarrollo de las próximas actualizaciones y parte de `main`.
+- `public.projects` y `conversations.project_id` están aplicados en Supabase; RLS owner-only y FK compuesta verificados.
+- 3D Studio incorpora envío de texto a Hunyuan3D 2.1, tareas persistentes, seguimiento de cola, almacenamiento privado GLB/GLTF e interfaz de visor.
+- TRELLIS.2 queda en inspección de esquema; la entrada visual no se activa en esta fase.
+- `three_d_tasks` tiene RLS y cuatro políticas propias; `three_d_quota_lock` no es accesible a roles cliente; las funciones de cuota se ejecutan solo como service_role.
+- El gateway requiere JWT y usa `HF_TOKEN` solo en el servidor. La cuota del token es compartida; el backend limita una tarea activa y tres envíos globales en 24 horas.
+- El frontend y el backend de esta fase están en la rama. La primera generación autenticada desde la interfaz aún no se ha probado; no se afirma que un trabajo GPU haya terminado en esta sesión.
+- La rama no se ha combinado en `main` y la página oficial no se ha actualizado con el nuevo frontend.
