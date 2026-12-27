@@ -18,6 +18,7 @@ const SPACES = {
 
 type SpaceId = keyof typeof SPACES;
 type JsonObject = Record<string, unknown>;
+type DbClient = ReturnType<typeof createClient<any>>;
 
 const BASE_HEADERS: Record<string,string> = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-supabase-api-version",
@@ -62,7 +63,7 @@ function createAdminClient() {
   const url = Deno.env.get("SUPABASE_URL");
   const key = adminSecretKey();
   if (!url || !key) return null;
-  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  return createClient<any>(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
 }
 async function authenticate(request: Request) {
   const authorization = request.headers.get("Authorization") || "";
@@ -70,7 +71,7 @@ async function authenticate(request: Request) {
   const url = Deno.env.get("SUPABASE_URL");
   const key = publishableKey();
   if (!token || !url || !key) return null;
-  const client = createClient(url, key, {
+  const client = createClient<any>(url, key, {
     global: {headers: {Authorization:"Bearer " + token}},
     auth: {persistSession:false, autoRefreshToken:false},
   });
@@ -265,7 +266,7 @@ function buildInputData(endpoint: JsonObject, prompt: string, imageFile: JsonObj
       continue;
     }
     if (/textbox|textarea/.test(component) || (!choices.length && (/^(string|str|text)$/.test(type) || /prompt|description|text|caption/.test((name + " " + label).toLowerCase())))) {
-      const value = String(supplied[name] ?? (usedPrompt ? defaultValue ?? "" : prompt));
+      const value: string = String(supplied[name] ?? (usedPrompt ? defaultValue ?? "" : prompt));
       if (!value.trim() && !optional) throw new Error("Completa la entrada «" + label + "».");
       data.push(value.slice(0,3000));
       usedPrompt = usedPrompt || Boolean(value.trim());
@@ -279,12 +280,19 @@ function buildInputData(endpoint: JsonObject, prompt: string, imageFile: JsonObj
   if (!usedPrompt) throw new Error("El endpoint no declara una entrada de texto para la descripción.");
   return data;
 }
-async function markTask(client: ReturnType<typeof createClient>, taskId: string, userId: string, update: JsonObject) {
+async function safeQuotaRpc(client: DbClient, functionName: "touch_three_d_quota" | "release_three_d_quota", taskId: string) {
+  try {
+    await client.rpc(functionName,{p_task_id:taskId});
+  } catch {
+    // A quota cleanup failure must not hide the task status response; the lock has a server-side expiry.
+  }
+}
+async function markTask(client: DbClient, taskId: string, userId: string, update: JsonObject) {
   const {error} = await client.from("three_d_tasks").update({...update,updated_at:new Date().toISOString()})
     .eq("id",taskId).eq("user_id",userId);
   if (error) throw new Error("No se pudo actualizar el estado de la tarea: " + error.message);
 }
-async function persistGeneratedAsset(client: ReturnType<typeof createClient>, userId: string, taskId: string, host: string, token: string, output: JsonObject) {
+async function persistGeneratedAsset(client: DbClient, userId: string, taskId: string, host: string, token: string, output: JsonObject) {
   const file = findFileData(output);
   if (!file) throw new Error("El Space terminó, pero no devolvió un archivo de modelo 3D.");
   const filePath = String(file.path || "");
@@ -418,7 +426,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
         }).catch(()=>{});
       }
       if (quotaClaimed && admin && pendingTaskId) {
-        await admin.rpc("release_three_d_quota",{p_task_id:pendingTaskId}).catch(()=>{});
+        await safeQuotaRpc(admin,"release_three_d_quota",pendingTaskId);
       }
       return reply(request,{error:"generation_submit_failed",message:error instanceof Error?error.message:"No se pudo enviar la tarea 3D."},502);
     }
@@ -442,7 +450,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
     if (["failed","cancelled"].includes(task.status)) return reply(request,{ok:true,taskId,status:task.status,progress:task.progress,error:task.error_message});
     if (!task.session_hash) return reply(request,{ok:true,taskId,status:task.status,progress:task.progress});
     const adminForStatus = createAdminClient();
-    if (adminForStatus) await adminForStatus.rpc("touch_three_d_quota",{p_task_id:task.id}).catch(()=>{});
+    if (adminForStatus) await safeQuotaRpc(adminForStatus,"touch_three_d_quota",task.id);
     try {
       const update = await readQueueEvent(space.host,token,task.session_hash);
       if (!update.terminal) {
@@ -451,7 +459,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
       }
       if (update.failed) {
         await markTask(auth.client,task.id,auth.userId,{status:"failed",progress:"La generación no se completó.",error_message:update.message,completed_at:new Date().toISOString()});
-        if (adminForStatus) await adminForStatus.rpc("release_three_d_quota",{p_task_id:task.id}).catch(()=>{});
+        if (adminForStatus) await safeQuotaRpc(adminForStatus,"release_three_d_quota",task.id);
         return reply(request,{ok:true,taskId,status:"failed",error:update.message});
       }
       const asset = await persistGeneratedAsset(auth.client,auth.userId,task.id,space.host,token,update.output);
