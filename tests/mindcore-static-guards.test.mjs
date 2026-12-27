@@ -8,6 +8,7 @@ const chat = await readFile(new URL("../assets/js/chat-experience.js", import.me
 const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
 const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
 const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+const providerUtils = await readFile(new URL("../supabase/functions/ai-gateway/provider-utils.ts", import.meta.url), "utf8");
 const htmlDocument = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const stylesheet = await readFile(new URL("../assets/css/styles.css", import.meta.url), "utf8");
 const messageUtils = await readFile(new URL("../supabase/functions/ai-gateway/message-utils.ts", import.meta.url), "utf8");
@@ -116,7 +117,8 @@ test("Chat history normalization prevents old rows from blocking a new prompt", 
 });
 
 test("Auto mode retries provider alternatives while manual model mode stays fixed", () => {
-  assert.match(gateway, /\[400,401,403,404,408,409,413,415,422,429,500,502,503,504\]/);
+  assert.match(providerUtils, /400,401,403,404,408,409,413,415,422,429,500,502,503,504/);
+  assert.match(gateway, /shouldFallbackForProviderError\(status,message\)/);
   assert.match(gateway, /requested!=="auto"\|\|!shouldFallback\(error\)/);
   assert.match(chat, /Prueba proveedores alternativos y continúa si uno falla\./);
   assert.match(chat, /Modelo fijado; no cambiará de proveedor automáticamente\./);
