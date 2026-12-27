@@ -140,6 +140,21 @@ test("Hugging Face model routes from the Master Prompt are catalog-verified", ()
   assert.ok(gateway.includes("HF_INFERENCE_ALLOW_PAID"));
 });
 
+test("Automatic routing includes all six Hugging Face text model candidates", () => {
+  const start = gateway.indexOf("function candidateOrder");
+  const end = gateway.indexOf("function isCompatible", start);
+  assert.ok(start >= 0 && end > start);
+  const routing = gateway.slice(start, end);
+  for (const id of [
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
+    "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
+    "moonshotai/Kimi-K3.1-Pro:fireworks-ai",
+    "moonshotai/Kimi-K3:fireworks-ai",
+    "moonshotai/Kimi-K2.6:digitalocean",
+    "zai-org/GLM-5.3-Flash:fireworks-ai"
+  ]) assert.ok(routing.includes(id), "auto-routing must include " + id);
+});
+
 test("One server-side HF_TOKEN is shared by the chat gateway and 3D Spaces gateway", () => {
   assert.ok(gateway.includes('if(provider==="huggingface")return "HF_TOKEN";'));
   assert.ok(threeDGateway.includes('Deno.env.get("HF_TOKEN")'));
