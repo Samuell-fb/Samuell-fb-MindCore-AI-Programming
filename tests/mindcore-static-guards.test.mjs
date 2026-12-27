@@ -8,6 +8,7 @@ const chat = await readFile(new URL("../assets/js/chat-experience.js", import.me
 const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
 const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
 const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+const projectsMigration = await readFile(new URL("../supabase/migrations/20261227012000_projects_workspace.sql", import.meta.url), "utf8");
 
 test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
   assert.ok(app.includes('.not("storage_path","like",owner+"/code-studio/%")'));
@@ -190,4 +191,36 @@ test("Static built-in Skill details buttons open a working details dialog", () =
   assert.match(app, /button\.skill-open\[data-skill\]/);
   assert.match(app, /dialog\.showModal\(\)/);
   assert.match(app, /closeButton\.addEventListener\("click", \(\) => dialog\.close\(\)\)/);
+});
+
+
+test("Projects are owner-scoped and existing conversations can be assigned safely", () => {
+  assert.match(index, /data-view="projects"/);
+  assert.match(index, /data-view-panel="projects"/);
+  assert.match(index, /id="project-form"/);
+  assert.match(index, /id="chat-project-select"/);
+  assert.match(app, /from\("projects"\)/);
+  assert.match(app, /eq\("user_id", owner\)/);
+  assert.match(app, /window\.MINDCORE_PROJECTS/);
+  assert.match(chat, /project_id:projectId\|\|null/);
+  assert.match(chat, /select\("id,title,project_id,created_at,updated_at"\)/);
+  assert.match(chat, /setSelectedId\?\.\(conversation\.project_id\|\|""/);
+});
+
+test("Projects migration enforces RLS and same-owner composite conversation links", () => {
+  assert.match(projectsMigration, /ALTER TABLE public\.projects ENABLE ROW LEVEL SECURITY/);
+  assert.match(projectsMigration, /CREATE POLICY projects_select_own/);
+  assert.match(projectsMigration, /CREATE POLICY projects_insert_own/);
+  assert.match(projectsMigration, /CREATE POLICY projects_update_own/);
+  assert.match(projectsMigration, /CREATE POLICY projects_delete_own/);
+  assert.match(projectsMigration, /FOREIGN KEY \(project_id, user_id\)/);
+  assert.match(projectsMigration, /REFERENCES public\.projects \(id, user_id\)/);
+  assert.match(projectsMigration, /ON DELETE SET NULL \(project_id\)/);
+});
+
+test("Project workspace styling remains responsive and reduced-motion friendly", () => {
+  assert.match(styles, /\.projects-layout/);
+  assert.match(styles, /\.project-card/);
+  assert.match(styles, /@media\(max-width:760px\)/);
+  assert.match(styles, /prefers-reduced-motion:reduce/);
 });
