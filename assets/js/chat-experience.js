@@ -535,6 +535,7 @@
       .select("id,title,created_at,updated_at").eq("id",conversationId).eq("user_id",owner).maybeSingle();
     if(!isCurrent())return;
     if(conversationError||!conversation){toast("No se pudo abrir esa conversación.");return;}
+    await window.MINDCORE_PROJECTS?.load?.().catch(()=>{});
     window.MINDCORE_PROJECTS?.setSelectedId?.(conversation.project_id||"",{silent:true,allowArchived:true});
     const [messageResult,fileResult]=await Promise.all([
       client.from("messages").select("id,role,content,provider,model,created_at")
