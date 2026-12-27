@@ -14,7 +14,7 @@
 - La verificación SQL confirmó RLS en tareas, una sola política SELECT owner-only, escrituras exclusivas de service_role, lock privado, permiso RPC para service_role y ausencia de EXECUTE para authenticated.
 - 3D Studio consulta Hunyuan3D 2.1 y TRELLIS.2 de forma dinámica; la generación está bloqueada porque el código activo de Hunyuan no inicializa texto a 3D y TRELLIS.2 requiere imagen. La interfaz y el gateway no envían trabajos ni consumen cuota.
 - TRELLIS.2 permanece en inspección; la entrada por imagen no se habilita en esta fase.
-- El mecanismo de cuota compartida está preparado para una tarea activa y tres envíos por 24 horas, pero la generación no está habilitada mientras el Space no tenga un endpoint real. No se consumen trabajos de GPU.
+- El mecanismo de cuota compartida está preparado para una tarea activa y tres envíos por 24 horas, pero la generación está bloqueada mientras los Spaces actuales no tengan un endpoint real. No se consumen trabajos de GPU.
 - CORS de `login-by-number` v10 se comprobó desde navegador en el origen oficial; el 401 de credenciales inválidas llegó a la función sin error CORS.
 - La versión 3 de `three-d-gateway` está desplegada y ACTIVE en Supabase con JWT obligatorio; se verificó paridad exacta con el archivo de la rama. Devuelve 422 ante generación hasta que el proveedor habilite una ruta funcional.
 - No se ha fusionado esta rama en `main`, desplegado el Worker de producción ni cambiado la URL oficial.
