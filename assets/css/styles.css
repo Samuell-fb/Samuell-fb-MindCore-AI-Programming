@@ -2231,3 +2231,7 @@ body{background:radial-gradient(ellipse at 12% 8%,rgba(106,72,216,.13),transpare
   .three-d-task-row>.three-d-task-status{grid-column:2;grid-row:1}
   .three-d-task-row>.secondary-button{grid-column:1/-1;width:100%}
 }
+
+.reasoning-inline-hint{margin:7px 2px 0;color:#8095b2;font-size:8px;line-height:1.5}
+.reasoning-help p{line-height:1.65}
+@media(max-width:650px){.reasoning-inline-hint{font-size:8px;margin-top:6px}}
