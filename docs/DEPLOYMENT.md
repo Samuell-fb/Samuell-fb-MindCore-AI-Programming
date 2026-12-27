@@ -36,7 +36,7 @@ La inspección del código activo de `login-by-number` v10 confirma que el cambi
 ## Flujo de publicación controlado
 
 1. Mantener el trabajo de código en `feature/mindcore-next-phase`.
-2. Revisar diff, migraciones, secretos y compatibilidad de Edge Functions.
+2. Revisar diff, migraciones, secretos y compatibilidad de Edge Functions. Las migraciones de proyectos y tareas 3D de esta fase ya se aplicaron en Supabase.
 3. Ejecutar GitHub Actions y corregir todos los fallos.
 4. Completar E2E con dos cuentas: Auth/CAPTCHA, chats, memoria, archivos, Storage y Code Studio.
 5. Probar Android y escritorio en la URL oficial después de integrar los cambios.
