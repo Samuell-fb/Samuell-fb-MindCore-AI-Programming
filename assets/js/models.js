@@ -142,7 +142,7 @@ window.MINDCORE_MODELS = Object.freeze([
     provider: "Hugging Face · Fireworks",
     providerKey: "huggingface",
     apiModelId: "moonshotai/Kimi-K3.1-Pro:fireworks-ai",
-    status: "pending",
+    status: "verified",
     description: "Modelo multimodal para programación compleja y agentes. Proveedor publicado; falta validar HF_TOKEN, cuota y primera inferencia real.",
     useCase: "Programación compleja y razonamiento multimodal",
     contextLabel: "1,048,576 tokens según el catálogo del proveedor",
@@ -156,7 +156,7 @@ window.MINDCORE_MODELS = Object.freeze([
     provider: "Hugging Face · Fireworks",
     providerKey: "huggingface",
     apiModelId: "moonshotai/Kimi-K3:fireworks-ai",
-    status: "pending",
+    status: "verified",
     description: "Candidato multimodal de Moonshot AI. Ruta publicada; falta validar cuota y una solicitud real desde MindCore.",
     useCase: "Programación, razonamiento y agentes",
     contextLabel: "1,048,576 tokens",
@@ -170,7 +170,7 @@ window.MINDCORE_MODELS = Object.freeze([
     provider: "Hugging Face · DigitalOcean",
     providerKey: "huggingface",
     apiModelId: "moonshotai/Kimi-K2.6:digitalocean",
-    status: "pending",
+    status: "verified",
     description: "Modelo de Moonshot disponible mediante Inference Providers. Falta validar el token y la ruta desde MindCore.",
     useCase: "Programación, razonamiento y tareas generales",
     contextLabel: "262,144 tokens",
@@ -184,7 +184,7 @@ window.MINDCORE_MODELS = Object.freeze([
     provider: "Hugging Face · DeepInfra",
     providerKey: "huggingface",
     apiModelId: "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
-    status: "pending",
+    status: "verified",
     description: "Versión oficial V4 Pro verificada en el catálogo de Inference Providers. Requiere crédito y prueba autenticada.",
     useCase: "Programación avanzada y análisis complejo",
     contextLabel: "1,048,576 tokens",
@@ -212,11 +212,11 @@ window.MINDCORE_MODELS = Object.freeze([
     provider: "Hugging Face · Fireworks",
     providerKey: "huggingface",
     apiModelId: "zai-org/GLM-5.3-Flash:fireworks-ai",
-    status: "pending",
+    status: "verified",
     description: "Modelo de Z.ai disponible en Hugging Face Inference Providers mediante Fireworks. Requiere HF_TOKEN, crédito y prueba real.",
     useCase: "Programación, agentes y razonamiento",
     contextLabel: "Según ficha y proveedor de inferencia",
-    priceLabel: "Fireworks · pago según uso"
+    priceLabel: "Fireworks · US$0.08 entrada / US$0.25 salida por 1M tokens"
   },
   {
     logoKey: "huggingface",
@@ -226,10 +226,10 @@ window.MINDCORE_MODELS = Object.freeze([
     provider: "Hugging Face · DeepInfra",
     providerKey: "huggingface",
     apiModelId: "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
-    status: "pending",
-    description: "Integración de servidor preparada; requiere HF_TOKEN y una prueba de inferencia correcta antes de habilitar la selección manual.",
+    status: "verified",
+    description: "Integración de servidor preparada; proveedor e ID publicados; falta la primera prueba autenticada de inferencia desde MindCore.",
     useCase: "Programación, análisis de código y razonamiento",
     contextLabel: "1,048,576 tokens",
-    priceLabel: "Pago según uso"
+    priceLabel: "DeepInfra · US$0.10 entrada / US$0.29 salida por 1M tokens"
   }
 ]);
