@@ -48,6 +48,24 @@ function publishableKey(): string | null {
     return typeof parsed.default === "string" && parsed.default ? parsed.default : null;
   } catch { return null; }
 }
+function adminSecretKey(): string | null {
+  const raw = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.default === "string" && parsed.default) return parsed.default;
+      const first = Object.values(parsed).find(value => typeof value === "string" && value);
+      if (typeof first === "string") return first;
+    } catch {}
+  }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")?.trim() || null;
+}
+function createAdminClient() {
+  const url = Deno.env.get("SUPABASE_URL");
+  const key = adminSecretKey();
+  if (!url || !key) return null;
+  return createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+}
 async function authenticate(request: Request) {
   const authorization = request.headers.get("Authorization") || "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
@@ -192,9 +210,11 @@ async function readQueueEvent(host: string, token: string, sessionHash: string, 
           return {terminal:true, failed:true, message:String(event.message || event.error || "El Space no pudo completar la generación.").slice(0,700)};
         }
         if (kind === "process_starts" || kind === "estimation") {
+          await reader.cancel().catch(()=>{});
           return {terminal:false, failed:false, message:"El Space está procesando el modelo."};
         }
         if (kind === "progress") {
+          await reader.cancel().catch(()=>{});
           return {terminal:false, failed:false, message:"Generación en curso."};
         }
       }
@@ -375,7 +395,11 @@ Deno.serve(async (request: Request): Promise<Response> => {
       const {data:project,error:projectError} = await auth.client.from("projects").select("id").eq("id",projectId).eq("user_id",auth.userId).maybeSingle();
       if (projectError || !project) return reply(request,{error:"project_not_found",message:"El proyecto elegido no pertenece a tu cuenta."},403);
     }
+    let pendingTaskId = "";
+    let quotaClaimed = false;
+    let admin = createAdminClient();
     try {
+      if (!admin) return reply(request,{error:"quota_guard_unavailable",message:"El control global de cuota del token HF no está disponible; no se iniciará una generación."},503);
       const schema = await readSpace(model,token);
       const endpoint = schema.endpoints.find((entry: JsonObject) => entry.apiName === apiName);
       if (!endpoint || typeof endpoint.fnIndex !== "number") return reply(request,{error:"endpoint_not_verified",message:"Selecciona un endpoint que aparezca en el esquema actual de Hunyuan3D."},422);
@@ -385,6 +409,19 @@ Deno.serve(async (request: Request): Promise<Response> => {
         progress:"Enviando tarea al Space de Hugging Face.",input_summary:{mode:"text",apiName},
       }).select("id").single();
       if (taskError || !task?.id) throw new Error("No se pudo crear el registro de tarea: " + (taskError?.message || "sin ID"));
+      pendingTaskId = task.id;
+      const quota = await admin.rpc("claim_three_d_quota",{p_task_id:task.id});
+      if (quota.error) throw new Error("No se pudo reservar la cuota compartida de Hugging Face: " + quota.error.message);
+      if (quota.data !== "claimed") {
+        await markTask(auth.client,task.id,auth.userId,{status:"cancelled",progress:"No se inició porque la cuota compartida está ocupada o alcanzó su límite diario."});
+        return reply(request,{
+          error:quota.data === "daily_limit" ? "shared_daily_limit" : "shared_token_busy",
+          message:quota.data === "daily_limit"
+            ? "El token compartido ya alcanzó el máximo global de 3 generaciones en 24 horas."
+            : "Ya hay una generación usando el token compartido. Inténtalo cuando termine.",
+        },429);
+      }
+      quotaClaimed = true;
       const sessionHash = crypto.randomUUID();
       const join = await fetch("https://" + space.host + "/gradio_api/queue/join",{
         method:"POST",
@@ -398,6 +435,16 @@ Deno.serve(async (request: Request): Promise<Response> => {
       });
       return reply(request,{ok:true,taskId:task.id,status:"queued",message:"La tarea 3D fue enviada. Consulta el estado para recuperar el archivo cuando termine."});
     } catch (error) {
+      if (pendingTaskId) {
+        await markTask(auth.client,pendingTaskId,auth.userId,{
+          status:"failed",progress:"No se pudo enviar la tarea al Space.",
+          error_message:(error instanceof Error?error.message:"No se pudo enviar la tarea 3D.").slice(0,1000),
+          completed_at:new Date().toISOString(),
+        }).catch(()=>{});
+      }
+      if (quotaClaimed && admin && pendingTaskId) {
+        await admin.rpc("release_three_d_quota",{p_task_id:pendingTaskId}).catch(()=>{});
+      }
       return reply(request,{error:"generation_submit_failed",message:error instanceof Error?error.message:"No se pudo enviar la tarea 3D."},502);
     }
   }
@@ -419,6 +466,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
     }
     if (["failed","cancelled"].includes(task.status)) return reply(request,{ok:true,taskId,status:task.status,progress:task.progress,error:task.error_message});
     if (!task.session_hash) return reply(request,{ok:true,taskId,status:task.status,progress:task.progress});
+    const adminForStatus = createAdminClient();
+    if (adminForStatus) await adminForStatus.rpc("touch_three_d_quota",{p_task_id:task.id}).catch(()=>{});
     try {
       const update = await readQueueEvent(space.host,token,task.session_hash);
       if (!update.terminal) {
@@ -427,17 +476,20 @@ Deno.serve(async (request: Request): Promise<Response> => {
       }
       if (update.failed) {
         await markTask(auth.client,task.id,auth.userId,{status:"failed",progress:"La generación no se completó.",error_message:update.message,completed_at:new Date().toISOString()});
+        if (adminForStatus) await adminForStatus.rpc("release_three_d_quota",{p_task_id:task.id}).catch(()=>{});
         return reply(request,{ok:true,taskId,status:"failed",error:update.message});
       }
       const asset = await persistGeneratedAsset(auth.client,auth.userId,task.id,space.host,token,update.output);
       await markTask(auth.client,task.id,auth.userId,{
         status:"succeeded",progress:"Modelo guardado en Mis archivos.",result_file_id:asset.fileId,completed_at:new Date().toISOString(),error_message:null,
       });
+      if (adminForStatus) await adminForStatus.rpc("release_three_d_quota",{p_task_id:task.id}).catch(()=>{});
       const {data:signed} = await auth.client.storage.from("user-files").createSignedUrl(auth.userId + "/three-d/" + task.id + "-" + asset.fileName,300,{download:asset.fileName});
       return reply(request,{ok:true,taskId,status:"succeeded",progress:"Modelo guardado en Mis archivos.",result:{id:asset.fileId,name:asset.fileName,size:asset.size,downloadUrl:signed?.signedUrl||null}});
     } catch (error) {
       const message = error instanceof Error ? error.message : "No se pudo procesar el resultado del Space.";
       await markTask(auth.client,task.id,auth.userId,{status:"failed",progress:"La tarea falló al recuperar el resultado.",error_message:message.slice(0,1000),completed_at:new Date().toISOString()}).catch(()=>{});
+      if (adminForStatus) await adminForStatus.rpc("release_three_d_quota",{p_task_id:task.id}).catch(()=>{});
       return reply(request,{error:"task_status_failed",message},502);
     }
   }
