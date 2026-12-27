@@ -83,9 +83,9 @@ Se abrió la URL oficial `https://mincoreaistudio.samugithub.workers.dev/` y se 
 ## 3D Studio y token HF compartido · 27 de diciembre de 2026
 
 - `HF_TOKEN` se lee únicamente desde Supabase Edge Function Secrets y se envía al Space en `X-HF-Authorization`; no aparece en JS, HTML, localStorage ni respuestas del chat.
-- `three_d_tasks` tiene RLS owner-only y FK compuestas para proyecto y archivos de la misma cuenta.
+- `three_d_tasks` tiene RLS owner-only y FK compuestas para proyecto y archivos de la misma cuenta. Los usuarios autenticados solo pueden SELECT sus tareas; INSERT/UPDATE/DELETE se revocaron para clientes y quedan reservados al servicio.
 - El lock global `three_d_quota_lock` y los RPC de cuota están reservados a service_role; authenticated no tiene EXECUTE sobre esos RPC.
-- El servicio limita una generación simultánea y tres envíos por 24 horas para el token compartido. El token y la cuota pertenecen al propietario que lo configuró y se comparten entre usuarios de MindCore.
+- La cuota del token sería compartida entre usuarios de MindCore; el lock y los RPC están preparados, pero la generación está bloqueada mientras los proveedores actuales no declaren un endpoint funcional. Ningún trabajo GPU se envía en este estado.
 - Solo se guardan modelos digitales GLB/GLTF. La entrada visual permanece deshabilitada en esta fase.
 - El gateway limita los trabajos a activos creativos, educativos y decorativos no peligrosos.
 - Falta la prueba E2E con dos cuentas reales. La ejecución GPU está desactivada hasta que el proveedor exponga una ruta operativa y revisada.
