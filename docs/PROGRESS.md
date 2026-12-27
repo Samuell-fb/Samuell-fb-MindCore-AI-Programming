@@ -15,13 +15,13 @@
 - TRELLIS.2 permanece en inspección; la entrada por imagen no se habilita en esta fase.
 - El servicio limita el token compartido a una tarea activa y tres envíos por 24 horas, además de límites por cuenta.
 - CORS de `login-by-number` v10 se comprobó desde navegador en el origen oficial; el 401 de credenciales inválidas llegó a la función sin error CORS.
-- La versión 2 de `three-d-gateway` está en la rama. Debe pasar CI y desplegarse a Supabase antes de la primera aceptación.
+- La versión 2 de `three-d-gateway` está desplegada y ACTIVE en Supabase con JWT obligatorio. Se verificó que el archivo activo coincide byte por byte con el código probado de la rama.
 - No se ha fusionado esta rama en `main`, desplegado el Worker de producción ni cambiado la URL oficial.
 
 ## Pendiente
 
 - CI del último commit y correcciones si fueran necesarias.
-- Desplegar/verificar `three-d-gateway` v2.
+- Primera generación GPU autenticada para comprobar endpoint actual, cola y descarga GLB/GLTF.
 - Ejecutar la primera generación GPU autenticada y validar el archivo final.
 - E2E de aislamiento con dos cuentas reales.
 - Revisión en Android y escritorio tras el merge del propietario.
