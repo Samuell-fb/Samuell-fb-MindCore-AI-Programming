@@ -88,4 +88,4 @@ Se abrió la URL oficial `https://mincoreaistudio.samugithub.workers.dev/` y se 
 - El servicio limita una generación simultánea y tres envíos por 24 horas para el token compartido. El token y la cuota pertenecen al propietario que lo configuró y se comparten entre usuarios de MindCore.
 - Solo se guardan modelos digitales GLB/GLTF. La entrada visual permanece deshabilitada en esta fase.
 - El gateway limita los trabajos a activos creativos, educativos y decorativos no peligrosos.
-- Falta la prueba E2E con dos cuentas reales y la primera ejecución GPU autenticada.
+- Falta la prueba E2E con dos cuentas reales. La ejecución GPU está desactivada hasta que el proveedor exponga una ruta operativa y revisada.
