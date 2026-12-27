@@ -6,11 +6,11 @@ import {
   wantsGeneratedFiles,
   type ParsedArtifact
 } from "./artifact-utils.ts";
+import { normalizeChatMessages, type ChatMessage } from "./message-utils.ts";
 
 type Provider = "gemini" | "groq" | "openrouter" | "huggingface";
 type Role = "user" | "assistant";
 type ReasoningLevel = "low" | "medium" | "high" | "max";
-type ChatMessage = { role: Role; content: string };
 type ModelSpec = { provider: Provider; model: string; modalities: string[]; inferenceProvider?: string };
 type Attachment = {
   path: string; name: string; mimeType: string; size: number; kind: string; extractedText?: string;
@@ -53,9 +53,6 @@ function geminiThinkingLevel(spec:ModelSpec,level:ReasoningLevel):string {
   if(spec.model==="gemini-3.5-flash-lite"&&level==="low")return "minimal";
   return providerEffort(level);
 }
-const MAX_MESSAGES = 20;
-const MAX_MESSAGE_CHARS = 12000;
-const MAX_TOTAL_CHARS = 40000;
 const MAX_ATTACHMENTS = 8;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_TOTAL_MEDIA_BYTES = 24 * 1024 * 1024;
@@ -101,20 +98,7 @@ function keyFor(provider:Provider):string|null {
   const raw=Deno.env.get(providerKey(provider));
   return raw&&raw.trim()?raw.trim():null;
 }
-function validateMessages(value:unknown):ChatMessage[]|null {
-  if(!Array.isArray(value)||value.length<1||value.length>MAX_MESSAGES)return null;
-  const result:ChatMessage[]=[];let total=0;
-  for(const item of value){
-    if(!item||typeof item!=="object")return null;
-    const candidate=item as {role?:unknown;content?:unknown};
-    if((candidate.role!=="user"&&candidate.role!=="assistant")||typeof candidate.content!=="string")return null;
-    const content=candidate.content.trim();
-    if(!content||content.length>MAX_MESSAGE_CHARS)return null;
-    total+=content.length;if(total>MAX_TOTAL_CHARS)return null;
-    result.push({role:candidate.role,content});
-  }
-  return result;
-}
+
 function parsePublishableKey(raw:string|null):string|null {
   if(!raw)return null;
   try{
@@ -467,8 +451,10 @@ async function saveGeneratedArtifacts(
 function shouldFallback(error:unknown):boolean {
   const status=errorStatus(error);
   const message=error instanceof Error?error.message.toLowerCase():String(error).toLowerCase();
-  return [408,429,500,502,503,504].includes(status) ||
-    /rate.?limit|capacity|temporar|overloaded|gateway timeout|connection reset/.test(message);
+  // In automatic mode, a model-specific authorization, availability, parameter,
+  // quota or transient error should not prevent trying another configured provider.
+  return [400,401,403,404,408,409,413,415,422,429,500,502,503,504].includes(status) ||
+    /rate.?limit|capacity|temporar|overloaded|gateway timeout|connection reset|failed to fetch|network error|timed? ?out|econn|dns/.test(message);
 }
 Deno.serve(async(request:Request):Promise<Response>=>{
   const origin=request.headers.get("Origin")||"";
@@ -489,8 +475,14 @@ Deno.serve(async(request:Request):Promise<Response>=>{
   const requested=typeof body.model==="string"?body.model:"auto";
   const reasoningLevel=normalizeReasoningLevel(body.reasoningLevel);
   if(requested!=="auto"&&!MODELS[requested])return respond({error:"model_not_allowed",message:"El modelo seleccionado no está habilitado."},400);
-  const messages=validateMessages(body.messages);
-  if(!messages)return respond({error:"invalid_messages",message:"Envía entre 1 y 20 mensajes de texto; cada uno hasta 12,000 caracteres y 40,000 en total."},400);
+  const normalizedMessages=normalizeChatMessages(body.messages);
+  if(normalizedMessages.error){
+    const validationMessage=normalizedMessages.error==="latest_too_long"
+      ?"El mensaje nuevo supera el límite de 12,000 caracteres. Divídelo en mensajes más pequeños."
+      :"No se encontró un mensaje de usuario válido. Escribe un mensaje nuevo e inténtalo otra vez.";
+    return respond({error:"invalid_messages",message:validationMessage},400);
+  }
+  const messages=normalizedMessages.messages;
   const attachments=validateAttachments(body.attachments,auth.userId);
   if(!attachments)return respond({error:"invalid_attachments",message:"Los adjuntos no son válidos, exceden los límites o no pertenecen a tu cuenta."},400);
   const conversationId=typeof body.conversationId==="string"?body.conversationId:"";
@@ -567,7 +559,10 @@ Deno.serve(async(request:Request):Promise<Response>=>{
     }catch(error){
       const message=error instanceof Error?error.message:"Error desconocido del proveedor";
       failures.push(spec.provider+" ("+spec.model+"): "+message);
-      if(!shouldFallback(error))return respond({error:"provider_error",message,model:spec.model,provider:spec.provider,attempts},502);
+      // A manually selected model stays fixed. Only Auto can move to another provider.
+      if(requested!=="auto"||!shouldFallback(error)){
+        return respond({error:"provider_error",message,model:spec.model,provider:spec.provider,attempts},502);
+      }
     }
   }
   return respond({
