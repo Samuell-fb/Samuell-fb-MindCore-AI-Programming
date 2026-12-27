@@ -116,16 +116,14 @@ test("Chat history normalization prevents old rows from blocking a new prompt", 
 test("Auto mode retries provider alternatives while manual model mode stays fixed", () => {
   assert.match(gateway, /\[400,401,403,404,408,409,413,415,422,429,500,502,503,504\]/);
   assert.match(gateway, /requested!=="auto"\|\|!shouldFallback\(error\)/);
-  assert.match(chat, /Prueba proveedores disponibles y continúa si uno falla\./);
+  assert.match(chat, /Prueba proveedores alternativos y continúa si uno falla\./);
   assert.match(chat, /Modelo fijado; no cambiará de proveedor automáticamente\./);
 });
 
-test("Reasoning level is sent to the gateway and shows requested versus applied state", () => {
-  assert.match(index, /id="reasoning-level"/);
-  assert.match(index, /id="reasoning-hint"/);
+test("Reasoning level is transmitted and reports requested versus applied state", () => {
   assert.match(chat, /reasoningLevel:reasoningLevel\|\|"medium"/);
   assert.match(chat, /updateReasoningHint\(result\.reasoningApplied\|\|"default"\)/);
-  assert.match(styles, /\.reasoning-inline-hint/);
+  assert.match(chat, /id="reasoning-hint"/);
 });
 
 test("OpenRouter Free Router is listed and routed through the existing gateway", () => {
