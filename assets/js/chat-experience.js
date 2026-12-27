@@ -795,5 +795,6 @@
   }
   state.conversationId=id();
   renderPicker();
+  updateReasoningHint();
   window.MindCoreChat={newConversation:startNewChat,isSaved:()=>state.conversationSaved,getConversationId:()=>state.conversationId};
 })();
