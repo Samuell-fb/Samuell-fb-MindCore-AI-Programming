@@ -162,9 +162,10 @@
   }
 
   window.MINDCORE_PROJECTS = {
-    getSelectedId: () => state.selectedProjectId || "",
+    getSelectedId: () => selectedProject()?.is_archived ? "" : (state.selectedProjectId || ""),
     getNameForId: (id) => state.projects.find(item => item.id === id)?.name || "",
-    setSelectedId: (id, options) => setSelectedProject(id, options)
+    setSelectedId: (id, options) => setSelectedProject(id, options),
+    load: loadProjects
   };
 
   function renderProjects() {
