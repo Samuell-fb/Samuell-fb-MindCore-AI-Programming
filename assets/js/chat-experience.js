@@ -372,7 +372,7 @@
       const small=summary.querySelector("small"),strong=summary.querySelector("strong"),note=summary.querySelector("span:last-child");
       if(small)small.textContent=automatic?"AUTO · ROUTING":String(model?.provider||"IA").toUpperCase();
       if(strong)strong.textContent=automatic?(model?"Auto · "+model.name:"Auto · selección inteligente"):(model?.name||"Modelo");
-      if(note)note.textContent=automatic?"Analiza tarea, adjuntos y límites.": "Selección manual con continuidad ante fallos.";
+      if(note)note.textContent=automatic?"Prueba proveedores alternativos y continúa si uno falla.":"Modelo fijado; no cambiará de proveedor automáticamente.";
     }
   }
   function setModel(key) {
