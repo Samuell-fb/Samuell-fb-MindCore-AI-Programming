@@ -23,7 +23,7 @@ El PR #5 de corrección de botones se integró previamente en `main`. La rama pe
 | Code Studio | Editor multiparchivo existente | E2E guardado/recarga, preview, ZIP, Android y PC |
 | Skills y complementos | Catálogo y biblioteca existentes | Validar CRUD; OAuth sigue parcial |
 | AI Agents | Planificador asistido | Orquestador real aún no implementado |
-| 3D Studio | Texto a 3D con Hunyuan en la rama; tareas persistentes y salida privada | Primera generación GPU autenticada y prueba A/B |
+| 3D Studio | Inspección de Spaces; tareas y cuota privadas preparadas; generación bloqueada por el proveedor | Confirmar alternativa de generación fiable y probarla con cuota controlada |
 | TRELLIS.2 | Inspección dinámica de esquema | Entrada visual deshabilitada en esta fase |
 
 ## Supabase verificado
@@ -50,10 +50,10 @@ La cuota del HF_TOKEN es compartida: una tarea activa y tres envíos en 24 horas
 |---|---:|---|
 | `ai-gateway` | 16 | Activa |
 | `login-by-number` | 10 | Activa; CORS allowlist |
-| `three-d-gateway` | 2 | Activa; código idéntico al commit validado y JWT requerido |
+| `three-d-gateway` | 3 | Activa; inspección dinámica; generación devuelve 422 mientras el Space no habilite texto a 3D |
 | `skills-catalog-sync` | 8 | Activa |
 
-La versión 2 de `three-d-gateway` está activa en Supabase y su código coincide byte por byte con el archivo de la rama. La primera generación GPU autenticada aún no se ha ejecutado; por eso no se afirma que el Space haya generado un resultado real.
+La versión 3 de `three-d-gateway` está activa en Supabase. El código bloquea expresamente el envío cuando el Space oficial no publica una ruta operativa. No se afirma que Hunyuan haya generado un resultado.
 
 ## CORS de autenticación
 
@@ -72,7 +72,7 @@ Desde un navegador cargado en la URL oficial se hizo un fetch cruzado con cabece
 ## Pendiente para aceptación
 
 1. CI completo de la rama.
-2. Desplegar `three-d-gateway` v2 y verificar su versión.
+2. Verificar `three-d-gateway` v3, su inspección de esquemas y el rechazo seguro de generación.
 3. Primera generación GPU autenticada, cola y archivo GLB/GLTF.
 4. E2E con dos cuentas para proyectos, chats, tareas 3D, Storage y archivos.
 5. Revisar Android/escritorio en la URL oficial después del merge manual del propietario.
