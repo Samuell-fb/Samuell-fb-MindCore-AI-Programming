@@ -13,12 +13,12 @@ Los siguientes modelos están registrados en `assets/js/models.js` y en el allow
 
 | Modelo | ID de MindCore | Proveedor fijado | Entrada / salida por 1M tokens | Estado |
 |---|---|---|---:|---|
-| DeepSeek V4.1 Flash-1214 | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | DeepInfra | US$0.10 / US$0.29 | Pendiente de prueba |
-| DeepSeek V4 Pro-0813 | `deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra` | DeepInfra | US$1.30 / US$2.60 | Pendiente de prueba |
-| Kimi K3.1 Pro | `moonshotai/Kimi-K3.1-Pro:fireworks-ai` | Fireworks | US$1.00 / US$5.00 | Pendiente de prueba |
-| Kimi K3 | `moonshotai/Kimi-K3:fireworks-ai` | Fireworks | US$1.50 / US$7.50 | Pendiente de prueba |
-| Kimi K2.6 | `moonshotai/Kimi-K2.6:digitalocean` | DigitalOcean | US$0.57 / US$2.40 | Pendiente de prueba |
-| GLM 5.3 Flash | `zai-org/GLM-5.3-Flash:fireworks-ai` | Fireworks | US$0.08 / US$0.25 | Pendiente de prueba |
+| DeepSeek V4.1 Flash-1214 | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | DeepInfra | US$0.10 / US$0.29 | ID/proveedor verificados; prueba de API pendiente |
+| DeepSeek V4 Pro-0813 | `deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra` | DeepInfra | US$1.30 / US$2.60 | ID/proveedor verificados; prueba de API pendiente |
+| Kimi K3.1 Pro | `moonshotai/Kimi-K3.1-Pro:fireworks-ai` | Fireworks | US$1.00 / US$5.00 | ID/proveedor verificados; prueba de API pendiente |
+| Kimi K3 | `moonshotai/Kimi-K3:fireworks-ai` | Fireworks | US$1.50 / US$7.50 | ID/proveedor verificados; prueba de API pendiente |
+| Kimi K2.6 | `moonshotai/Kimi-K2.6:digitalocean` | DigitalOcean | US$0.57 / US$2.40 | ID/proveedor verificados; prueba de API pendiente |
+| GLM 5.3 Flash | `zai-org/GLM-5.3-Flash:fireworks-ai` | Fireworks | US$0.08 / US$0.25 | ID/proveedor verificados; prueba de API pendiente |
 | GLM-5 | Sin ID de proveedor confirmado | Ninguno confirmado | No disponible | Visible, no seleccionable |
 
 Los precios son una instantánea del catálogo consultado el 26 de diciembre de 2026 y pueden cambiar. El costo real depende de tokens, proveedor, caché y parámetros de cada solicitud. No representan consumo gratuito.
