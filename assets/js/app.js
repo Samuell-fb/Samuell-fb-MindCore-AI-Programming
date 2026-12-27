@@ -56,7 +56,6 @@
     plugins: "Complementos",
     "code-studio": "Code Studio",
     "ai-agents": "AI Agents",
-    projects: "Proyectos",
     "3d-studio": "3D Studio"
   };
 
@@ -86,8 +85,6 @@
     const crumb = $("#breadcrumb-current");
     if (crumb) crumb.textContent = viewNames[view];
     $("#sidebar")?.classList.remove("sidebar-open");
-    if (view === "projects") loadProjects();
-    if (view === "chat") renderProjectPicker();
     if (view === "projects") loadProjects();
     if (view === "chat") renderProjectPicker();
     if (view === "skills") loadPersonalSkills();
