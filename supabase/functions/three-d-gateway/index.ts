@@ -227,37 +227,6 @@ async function readQueueEvent(host: string, token: string, sessionHash: string, 
     clearTimeout(timeout);
   }
 }
-async function uploadSourceToSpace(client: ReturnType<typeof createClient>, userId: string, fileId: string, token: string, host: string) {
-  const {data:file,error} = await client.from("user_files")
-    .select("id,user_id,bucket_id,storage_path,original_name,mime_type,size_bytes")
-    .eq("id",fileId).eq("user_id",userId).eq("bucket_id","user-files").maybeSingle();
-  if (error || !file) throw new Error("No se encontró la imagen en tu biblioteca privada.");
-  if (!String(file.storage_path).startsWith(userId + "/")) throw new Error("La ruta de imagen no pertenece a tu cuenta.");
-  if (!String(file.mime_type || "").startsWith("image/")) throw new Error("La entrada debe ser una imagen.");
-  if (Number(file.size_bytes || 0) > 12 * 1024 * 1024) throw new Error("La imagen supera el máximo de 12 MiB para el flujo 3D.");
-  const {data:blob,error:downloadError} = await client.storage.from("user-files").download(file.storage_path);
-  if (downloadError || !blob) throw new Error("No se pudo leer la imagen desde tu biblioteca privada.");
-  const form = new FormData();
-  form.append("files", blob, safeFilename(file.original_name));
-  const upload = await fetch("https://" + host + "/gradio_api/upload", {
-    method:"POST", headers:{"X-HF-Authorization":"Bearer " + token}, body:form,
-  });
-  if (!upload.ok) throw new Error("La carga temporal al Space devolvió HTTP " + upload.status + ".");
-  const response = await upload.json();
-  const returned = Array.isArray(response) ? response[0] : response;
-  const uploadedPath = typeof returned === "string" ? returned : String(asObject(returned).path || "");
-  if (!uploadedPath || uploadedPath.startsWith("/") || uploadedPath.includes("..")) {
-    throw new Error("Hugging Face devolvió una ruta de imagen no válida.");
-  }
-  return {
-    path:uploadedPath,
-    url:null,
-    orig_name:safeFilename(file.original_name),
-    size:Number(file.size_bytes || 0),
-    mime_type:file.mime_type || "image/png",
-    meta:{_type:"gradio.FileData"},
-  };
-}
 function buildInputData(endpoint: JsonObject, prompt: string, imageFile: JsonObject | null, supplied: JsonObject) {
   const parameters = Array.isArray(endpoint.parameters) ? endpoint.parameters as JsonObject[] : [];
   const data: unknown[] = [];
@@ -322,7 +291,7 @@ async function persistGeneratedAsset(client: ReturnType<typeof createClient>, us
   const filePath = String(file.path || "");
   const fileName = safeFilename(String(file.orig_name || file.filename || filePath.split("/").pop() || "mindcore-model.glb"));
   const extension = extensionOf(fileName) || extensionOf(filePath);
-  const allowed = new Set(["glb","gltf","obj","stl","ply","fbx","zip"]);
+  const allowed = new Set(["glb","gltf"]);
   if (!allowed.has(extension)) throw new Error("El Space devolvió un formato que no se permite guardar como modelo 3D.");
   if (!filePath || filePath.startsWith("/") || filePath.includes("..")) throw new Error("El archivo de salida tiene una ruta no válida.");
   const url = "https://" + host + "/gradio_api/file=" + filePath.split("/").map(part=>encodeURIComponent(part)).join("/");
@@ -429,7 +398,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
         body:JSON.stringify({data:inputs,fn_index:endpoint.fnIndex,session_hash:sessionHash}),
       });
       if (!join.ok) throw new Error("Hugging Face rechazó la tarea (HTTP " + join.status + "). Comprueba la disponibilidad y cuota de ZeroGPU.");
-      const joined = asObject(await join.json());
+      await join.json().catch(()=>({}));
       await markTask(auth.client,task.id,auth.userId,{
         session_hash:sessionHash,status:"queued",progress:"Tarea aceptada; esperando disponibilidad de GPU.",
       });
