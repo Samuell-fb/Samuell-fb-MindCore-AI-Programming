@@ -295,3 +295,14 @@ test("3D inspection reports the provider limitation without enabling generation"
   assert.match(index, /Texto a 3D · No habilitado por el Space/);
   assert.match(index, /Inspección solamente · texto no inicializado/);
 });
+
+
+test("3D documentation never claims generation is enabled by the current Hunyuan Space", async () => {
+  const studioDocs = await readFile(new URL("../docs/3D_STUDIO.md", import.meta.url), "utf8");
+  const progressDocs = await readFile(new URL("../docs/PROGRESS.md", import.meta.url), "utf8");
+  assert.match(studioDocs, /La generación está bloqueada intencionalmente/);
+  assert.match(studioDocs, /no inicializa el componente de texto a 3D/);
+  assert.match(progressDocs, /la generación está bloqueada/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+  assert.doesNotMatch(threeDGateway, /gradio_api\/queue\/join/);
+});
