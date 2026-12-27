@@ -65,3 +65,16 @@ Esta documentación describe controles y riesgos conocidos; no es una auditoría
 ## Despliegue de CORS en autenticación · 26 de diciembre de 2026
 
 La Edge Function `login-by-number` está desplegada en Supabase versión 10. La versión anterior respondía con `Access-Control-Allow-Origin: *`; la nueva respuesta permite únicamente el origen oficial de MindCore, el Preview estable, previews únicos generados por Cloudflare y los dos orígenes locales de desarrollo documentados en el código. El CAPTCHA sigue validándose mediante Supabase Auth con el `captchaToken` de la solicitud. El endpoint no queda protegido por CORS frente a clientes no-browser; autenticación, CAPTCHA y rate limits siguen siendo controles obligatorios.
+
+
+## Proyectos privados y aislamiento · 26 de diciembre de 2026
+
+- Se creó `public.projects` con RLS habilitado y cuatro políticas owner-only.
+- `conversations.project_id` se valida con una FK compuesta sobre `(project_id,user_id)`; un usuario no puede asociar una conversación propia a un proyecto de otra cuenta.
+- Al eliminar el proyecto, la FK ejecuta `ON DELETE SET NULL (project_id)`; conserva el propietario y la conversación.
+- La migración es aditiva y no modifica filas existentes salvo añadir `project_id` nullable, por lo que el historial actual permanece sin asignación de proyecto.
+- La prueba con dos usuarios reales sigue pendiente.
+
+## Verificación HTTP de CORS · 26 de diciembre de 2026
+
+Se abrió la URL oficial `https://mincoreaistudio.samugithub.workers.dev/` y se ejecutó un `fetch` de prueba desde el navegador contra `login-by-number` con cabeceras que requieren preflight (Content-Type, apikey, Authorization y x-client-info). El navegador resolvió la petición y recibió HTTP 401 `invalid_credentials` para datos deliberadamente inválidos. Esto confirma que el preflight CORS funcionó desde el origen oficial; no es una prueba de inicio de sesión válido. La versión activa v10 ya coincide con el código del repositorio, por lo que no se desplegó otra versión idéntica.
