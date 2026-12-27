@@ -78,3 +78,14 @@ La Edge Function `login-by-number` está desplegada en Supabase versión 10. La 
 ## Verificación HTTP de CORS · 26 de diciembre de 2026
 
 Se abrió la URL oficial `https://mincoreaistudio.samugithub.workers.dev/` y se ejecutó un `fetch` de prueba desde el navegador contra `login-by-number` con cabeceras que requieren preflight (Content-Type, apikey, Authorization y x-client-info). El navegador resolvió la petición y recibió HTTP 401 `invalid_credentials` para datos deliberadamente inválidos. Esto confirma que el preflight CORS funcionó desde el origen oficial; no es una prueba de inicio de sesión válido. La versión activa v10 ya coincide con el código del repositorio, por lo que no se desplegó otra versión idéntica.
+
+
+## 3D Studio y token HF compartido · 27 de diciembre de 2026
+
+- `HF_TOKEN` se lee únicamente desde Supabase Edge Function Secrets y se envía al Space en `X-HF-Authorization`; no aparece en JS, HTML, localStorage ni respuestas del chat.
+- `three_d_tasks` tiene RLS owner-only y FK compuestas para proyecto y archivos de la misma cuenta.
+- El lock global `three_d_quota_lock` y los RPC de cuota están reservados a service_role; authenticated no tiene EXECUTE sobre esos RPC.
+- El servicio limita una generación simultánea y tres envíos por 24 horas para el token compartido. El token y la cuota pertenecen al propietario que lo configuró y se comparten entre usuarios de MindCore.
+- Solo se guardan modelos digitales GLB/GLTF. La entrada visual permanece deshabilitada en esta fase.
+- El gateway limita los trabajos a activos creativos, educativos y decorativos no peligrosos.
+- Falta la prueba E2E con dos cuentas reales y la primera ejecución GPU autenticada.
