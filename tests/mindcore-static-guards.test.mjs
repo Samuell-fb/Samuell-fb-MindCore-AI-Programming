@@ -245,16 +245,13 @@ test("3D Studio exposes an authenticated text-to-3D workflow and persistent task
   assert.match(threeDStudio, /MINDCORE_PROJECTS/);
 });
 
-test("3D gateway keeps Hugging Face credentials server-side and uses the official Gradio queue", () => {
+test("3D gateway keeps HF credentials server-side and blocks unsupported provider generation", () => {
   assert.match(threeDGateway, /Deno\.env\.get\("HF_TOKEN"\)/);
   assert.match(threeDGateway, /X-HF-Authorization/);
   assert.match(threeDGateway, /gradio_api\/info/);
-  assert.match(threeDGateway, /gradio_api\/queue\/join/);
-  assert.match(threeDGateway, /gradio_api\/queue\/data/);
-  assert.match(threeDGateway, /isUnsafePrompt/);
-  assert.match(threeDGateway, /new Set\(\["glb","gltf"\]\)/);
-  assert.match(threeDGateway, /claim_three_d_quota/);
-  assert.match(threeDGateway, /release_three_d_quota/);
+  assert.match(threeDGateway, /generationAvailable:false/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+  assert.doesNotMatch(threeDGateway, /gradio_api\/queue\/join/);
   assert.doesNotMatch(threeDStudio, /HF_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
 });
 
