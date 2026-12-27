@@ -45,6 +45,16 @@ Con cuenta A:
 - Verificar iframe sandbox/CSP y exportación ZIP.
 - Revisar el uso desde Android y escritorio.
 
+## Proyectos y asociación de conversaciones
+
+- Crear un proyecto desde Proyectos y comprobar nombre/descripción/color.
+- Abrir un Chat desde un proyecto y enviar un mensaje; comprobar que la fila de conversations incluye el project_id correcto.
+- Recargar la página, abrir la conversación desde el historial y confirmar que el proyecto se restaura.
+- Cambiar el proyecto seleccionado y comprobar que solo afecta a nuevas conversaciones.
+- Renombrar, archivar y reactivar un proyecto; comprobar que las conversaciones históricas se conservan.
+- Eliminar un proyecto mediante Supabase y verificar que la conversación permanece con project_id NULL.
+- Intentar asignar un project_id de otro usuario y confirmar que la FK compuesta lo rechaza.
+
 ## Aislamiento A/B (obligatorio antes de fusionar)
 
 Con dos cuentas reales e independientes:
@@ -54,7 +64,7 @@ Con dos cuentas reales e independientes:
 - B no debe poder crear URLs firmadas de rutas de A.
 - Cambiar de cuenta sin recargar y comprobar limpieza de UI/Blob URLs.
 - Repetir logout/login y recarga.
-- Repetir en Code Studio.
+- Repetir en Code Studio y proyectos.
 
 Esta matriz todavía no se ha ejecutado.
 
