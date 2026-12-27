@@ -157,7 +157,7 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "huggingface",
     apiModelId: "moonshotai/Kimi-K3:fireworks-ai",
     status: "verified",
-    description: "Candidato multimodal de Moonshot AI. Ruta publicada; falta validar cuota y una solicitud real desde MindCore.",
+    description: "Candidato de Moonshot AI con proveedor publicado; falta validar cuota y una solicitud real desde MindCore.",
     useCase: "Programación, razonamiento y agentes",
     contextLabel: "1,048,576 tokens",
     priceLabel: "Fireworks · US$1.50 entrada / US$7.50 salida por 1M tokens"
@@ -171,7 +171,7 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "huggingface",
     apiModelId: "moonshotai/Kimi-K2.6:digitalocean",
     status: "verified",
-    description: "Modelo de Moonshot disponible mediante Inference Providers. Falta validar el token y la ruta desde MindCore.",
+    description: "Proveedor publicado en Inference Providers; falta validar el token y la ruta desde MindCore.",
     useCase: "Programación, razonamiento y tareas generales",
     contextLabel: "262,144 tokens",
     priceLabel: "DigitalOcean · US$0.57 entrada / US$2.40 salida por 1M tokens"
@@ -185,7 +185,7 @@ window.MINDCORE_MODELS = Object.freeze([
     providerKey: "huggingface",
     apiModelId: "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
     status: "verified",
-    description: "Versión oficial V4 Pro verificada en el catálogo de Inference Providers. Requiere crédito y prueba autenticada.",
+    description: "Versión oficial V4 Pro publicada en Inference Providers; requiere crédito y prueba autenticada.",
     useCase: "Programación avanzada y análisis complejo",
     contextLabel: "1,048,576 tokens",
     priceLabel: "DeepInfra · US$1.30 entrada / US$2.60 salida por 1M tokens"
