@@ -1088,8 +1088,13 @@
       const status = document.createElement("span");
       status.className = "model-state";
       status.textContent = model.status === "verified"
-        ? "ID verificado · conexión API pendiente"
-        : "No habilitado · credenciales o prueba pendientes";
+        ? "ID y proveedor verificados · conexión API pendiente"
+        : model.status === "unavailable"
+          ? "Sin proveedor de inferencia confirmado"
+          : model.providerKey === "huggingface"
+            ? "En catálogo · requiere cuota, autorización del servidor y prueba real"
+            : "No habilitado · credenciales o prueba pendientes";
+      status.dataset.state = model.status || "pending";
       card.append(brand, copy);
       copy.append(provider, title, description, context, useCase, status);
       if (!model.apiModelId) card.classList.add("model-unavailable");

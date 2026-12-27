@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - feature/mindcore-next-phase
+      - feature/mindcore-actualizaciones-futuras
 
 permissions:
   contents: read
@@ -46,6 +47,8 @@ jobs:
           deno-version: v2.x
       - name: Test artifact validation helpers
         run: deno test supabase/functions/ai-gateway/artifact-utils_test.ts
+      - name: Test chat message and provider fallback utilities
+        run: deno test supabase/functions/ai-gateway/message-utils_test.ts supabase/functions/ai-gateway/provider-utils_test.ts
       - name: Check ai-gateway TypeScript
         run: deno check supabase/functions/ai-gateway/index.ts
       - name: Check three-d-gateway TypeScript

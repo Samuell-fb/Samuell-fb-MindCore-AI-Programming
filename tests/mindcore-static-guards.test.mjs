@@ -8,6 +8,10 @@ const chat = await readFile(new URL("../assets/js/chat-experience.js", import.me
 const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
 const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
 const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+const providerUtils = await readFile(new URL("../supabase/functions/ai-gateway/provider-utils.ts", import.meta.url), "utf8");
+const htmlDocument = await readFile(new URL("../index.html", import.meta.url), "utf8");
+const stylesheet = await readFile(new URL("../assets/css/styles.css", import.meta.url), "utf8");
+const messageUtils = await readFile(new URL("../supabase/functions/ai-gateway/message-utils.ts", import.meta.url), "utf8");
 const projectsMigration = await readFile(new URL("../supabase/migrations/20261227012000_projects_workspace.sql", import.meta.url), "utf8");
 const threeDStudio = await readFile(new URL("../assets/js/three-d-studio.js", import.meta.url), "utf8");
 const threeDGateway = await readFile(new URL("../supabase/functions/three-d-gateway/index.ts", import.meta.url), "utf8");
@@ -102,6 +106,31 @@ test("Login function does not grant wildcard browser CORS", () => {
 });
 
 
+test("Chat history normalization prevents old rows from blocking a new prompt", () => {
+  assert.match(gateway, /normalizeChatMessages\(body\.messages\)/);
+  assert.match(messageUtils, /MAX_CHAT_MESSAGES = 20/);
+  assert.match(messageUtils, /MAX_CHAT_MESSAGE_CHARS = 12000/);
+  assert.match(messageUtils, /MAX_CHAT_TOTAL_CHARS = 40000/);
+  assert.match(messageUtils, /selectedNewestFirst\.reverse\(\)/);
+  assert.match(chat, /prepareGatewayMessages\(messages\)/);
+  assert.match(chat, /const merged=content\+"\\n\\n"\+previous\.content/);
+});
+
+test("Auto mode retries provider alternatives while manual model mode stays fixed", () => {
+  assert.match(providerUtils, /400,401,403,404,408,409,413,415,422,429,500,502,503,504/);
+  assert.match(gateway, /shouldFallbackForProviderError\(status,message\)/);
+  assert.match(gateway, /requested!=="auto"\|\|!shouldFallback\(error\)/);
+  assert.match(chat, /Prueba proveedores alternativos y continúa si uno falla\./);
+  assert.match(chat, /Modelo fijado; no cambiará de proveedor automáticamente\./);
+});
+
+test("Reasoning level is transmitted and reports requested versus applied state", () => {
+  assert.match(chat, /reasoningLevel:reasoningLevel\|\|"medium"/);
+  assert.match(chat, /updateReasoningHint\(result\.reasoningApplied\|\|"default"\)/);
+  assert.match(htmlDocument, /id="reasoning-hint"/);
+  assert.match(stylesheet, /\.reasoning-inline-hint/);
+});
+
 test("OpenRouter Free Router is listed and routed through the existing gateway", () => {
   assert.match(models, /apiModelId:\s*"openrouter\/free"/);
   assert.match(models, /key:\s*"openrouter-free-router"/);
@@ -109,14 +138,65 @@ test("OpenRouter Free Router is listed and routed through the existing gateway",
   assert.match(gateway, /"openrouter\/free"/);
 });
 
-test("New Hugging Face model candidates remain pending until paid inference is explicitly enabled", () => {
-  assert.match(models, /apiModelId:\s*"moonshotai\/Kimi-K3\.1-Pro:together"[\s\S]*?status:\s*"pending"/);
-  assert.match(models, /apiModelId:\s*"zai-org\/GLM-5\.3-Flash:fireworks-ai"[\s\S]*?status:\s*"pending"/);
-  assert.match(gateway, /"moonshotai\/Kimi-K3\.1-Pro:together":\s*\{provider:"huggingface"/);
-  assert.match(gateway, /"zai-org\/GLM-5\.3-Flash:fireworks-ai":\s*\{provider:"huggingface"/);
-  assert.match(gateway, /requestedSpec\?\.provider==="huggingface"&&!hfPaidEnabled/);
-  assert.match(gateway, /HF_INFERENCE_ALLOW_PAID/);
+test("Hugging Face model routes from the Master Prompt are catalog-verified", () => {
+  const ids = [
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
+    "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
+    "moonshotai/Kimi-K3.1-Pro:fireworks-ai",
+    "moonshotai/Kimi-K3:fireworks-ai",
+    "moonshotai/Kimi-K2.6:digitalocean",
+    "zai-org/GLM-5.3-Flash:fireworks-ai"
+  ];
+  for (const id of ids) {
+    assert.ok(models.includes('apiModelId: "' + id + '"'), "catalog must include " + id);
+    assert.ok(gateway.includes('"' + id + '": {provider:"huggingface"'), "gateway must register " + id);
+  }
+  for (const id of ["kimi-k3-1-pro-hf","kimi-k3-hf","kimi-k2-6-hf","deepseek-v4-pro-0813-hf","deepseek-v4.1-flash-hf","glm-5-3-flash-hf"]) {
+    const start = models.indexOf('key: "' + id + '"');
+    const objectStart = models.lastIndexOf("  {", start);
+    const end = models.indexOf("\n  }", start);
+    assert.ok(start >= 0 && objectStart >= 0 && end > start);
+    const spec = models.slice(objectStart, end);
+    assert.ok(spec.includes('status: "verified"'));
+    assert.ok(spec.includes('modalities: ["text"]'));
+  }
+  const glm5Start = models.indexOf('key: "glm-5-hf"');
+  const glm5End = models.indexOf("\n  }", glm5Start);
+  const glm5 = models.slice(models.lastIndexOf("  {", glm5Start), glm5End);
+  assert.ok(glm5.includes('status: "unavailable"'));
+  assert.ok(glm5.includes('apiModelId: ""'));
+  assert.ok(gateway.includes('requestedSpec?.provider==="huggingface"&&!hfPaidEnabled'));
+  assert.ok(gateway.includes("HF_INFERENCE_ALLOW_PAID"));
 });
+
+test("Automatic routing includes all six Hugging Face text model candidates", () => {
+  const start = gateway.indexOf("function candidateOrder");
+  const end = gateway.indexOf("function isCompatible", start);
+  assert.ok(start >= 0 && end > start);
+  const routing = gateway.slice(start, end);
+  for (const id of [
+    "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra",
+    "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra",
+    "moonshotai/Kimi-K3.1-Pro:fireworks-ai",
+    "moonshotai/Kimi-K3:fireworks-ai",
+    "moonshotai/Kimi-K2.6:digitalocean",
+    "zai-org/GLM-5.3-Flash:fireworks-ai"
+  ]) assert.ok(routing.includes(id), "auto-routing must include " + id);
+});
+
+test("One server-side HF_TOKEN is shared by the chat gateway and 3D Spaces gateway", () => {
+  assert.ok(gateway.includes('if(provider==="huggingface")return "HF_TOKEN";'));
+  assert.ok(threeDGateway.includes('Deno.env.get("HF_TOKEN")'));
+  assert.doesNotMatch(threeDStudio, /HF_TOKEN|SUPABASE_SERVICE_ROLE_KEY|SUPABASE_SECRET_KEYS/);
+});
+
+test("Hugging Face routes appear in Chat picker with the paid-inference requirement", () => {
+  assert.ok(chat.includes("models.filter(model=>model.apiModelId)"));
+  assert.ok(chat.includes('model.providerKey==="huggingface"'));
+  assert.ok(chat.includes("requiere saldo y permiso de inferencia del servidor"));
+  assert.ok(chat.includes("button.disabled=Boolean(disabled)"));
+});
+
 
 
 test("Hugging Face models are excluded from automatic routing unless paid inference is explicitly allowed", () => {

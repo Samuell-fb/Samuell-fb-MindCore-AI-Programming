@@ -372,7 +372,7 @@
       const small=summary.querySelector("small"),strong=summary.querySelector("strong"),note=summary.querySelector("span:last-child");
       if(small)small.textContent=automatic?"AUTO · ROUTING":String(model?.provider||"IA").toUpperCase();
       if(strong)strong.textContent=automatic?(model?"Auto · "+model.name:"Auto · selección inteligente"):(model?.name||"Modelo");
-      if(note)note.textContent=automatic?"Analiza tarea, adjuntos y límites.": "Selección manual con continuidad ante fallos.";
+      if(note)note.textContent=automatic?"Prueba proveedores alternativos y continúa si uno falla.":"Modelo fijado; no cambiará de proveedor automáticamente.";
     }
   }
   function setModel(key) {
@@ -380,26 +380,39 @@
     const model=currentModel();updateModelBadge(model,key==="auto");
     const menu=$("#model-picker-menu");if(menu)menu.hidden=true;
     $("#model-picker-trigger")?.setAttribute("aria-expanded","false");
-    toast(key==="auto"?"MindCore elegirá la IA según tu proyecto.":(model?.name||"Modelo")+" seleccionado.");
+    updateReasoningHint();
+    toast(key==="auto"?"MindCore probará proveedores disponibles según tu tarea.":(model?.name||"Modelo")+" seleccionado en modo manual.");
   }
   function renderPicker() {
     const menu=$("#model-picker-menu"),select=$("#model-select");if(!menu||!select)return;
     menu.replaceChildren();
-    const addOption=(key,title,description,logoKey)=>{
+    const addOption=(key,title,description,logoKey,disabled=false)=>{
       const button=document.createElement("button");button.type="button";button.className="model-option";button.setAttribute("role","option");
+      button.disabled=Boolean(disabled);
+      if(disabled)button.setAttribute("aria-disabled","true");
       const mark=document.createElement("span");mark.className="model-option-icon";if(logoKey)mark.append(logo(logoKey,"AI","model-option-logo"));else mark.textContent="✦";
       const copy=document.createElement("span");copy.className="model-option-copy";const strong=document.createElement("strong");strong.textContent=title;
       const small=document.createElement("small");small.textContent=description;copy.append(strong,small);button.append(mark,copy);
-      button.addEventListener("click",()=>setModel(key));menu.append(button);
+      if(!disabled)button.addEventListener("click",()=>setModel(key));
+      menu.append(button);
     };
     addOption("auto","Auto · selección inteligente","Elige modelo, compatibilidad y límites","");
-    models.filter(model=>model.apiModelId&&model.status==="verified").forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
+    models.filter(model=>model.apiModelId).forEach(model=>{
+      const available=model.status==="verified";
+      const detail=available
+        ?model.provider+(model.providerKey==="huggingface"
+          ?" · ruta publicada; requiere saldo y permiso de inferencia del servidor"
+          :" · "+(model.modalities||["text"]).join(", "))
+        :model.provider+" · "+(model.providerKey==="huggingface"?"pendiente de verificar proveedor":"no habilitado");
+      addOption(model.key,model.name,detail,model.logoKey,!available);
+    });
     select.value=state.selectedModel;updateModelBadge(currentModel(),state.selectedModel==="auto");
   }
   $("#reasoning-level")?.addEventListener("change",event=>{
     state.reasoningLevel=event.target.value||"medium";
     const labels={low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"};
-    toast("Razonamiento solicitado: "+(labels[state.reasoningLevel]||"Equilibrado")+". El proveedor aplicará su nivel compatible.");
+    updateReasoningHint();
+    toast("Nivel de razonamiento: "+(labels[state.reasoningLevel]||"Equilibrado")+". Se aplicará el nivel compatible con el proveedor.");
   });
   $("#model-picker-trigger")?.addEventListener("click",()=>{
     const menu=$("#model-picker-menu");if(!menu)return;menu.hidden=!menu.hidden;
@@ -608,13 +621,65 @@
     return selected.reverse();
   }
 
+  function prepareGatewayMessages(source) {
+    const input=Array.isArray(source)?source.slice(-80):[];
+    const newest=[...input].reverse().map(row=>{
+      if(!row||typeof row!=="object")return null;
+      const role=row.role;
+      const content=typeof row.content==="string"?row.content.trim():"";
+      return (role==="user"||role==="assistant")&&content?{role,content}:null;
+    }).find(Boolean);
+    if(!newest||newest.role!=="user")throw new Error("No se encontró un mensaje nuevo válido. Escribe tu mensaje e inténtalo otra vez.");
+    if(newest.content.length>12000)throw new Error("El mensaje nuevo supera el límite de 12,000 caracteres. Divídelo en mensajes más pequeños.");
+    const selected=[];
+    let total=0;
+    for(let index=input.length-1;index>=0;index-=1){
+      const row=input[index];
+      if(!row||typeof row!=="object"||(row.role!=="user"&&row.role!=="assistant")||typeof row.content!=="string")continue;
+      const content=row.content.trim();
+      if(!content||content.length>12000)continue;
+      const previous=selected[selected.length-1];
+      if(previous&&previous.role===row.role){
+        const merged=content+"\n\n"+previous.content;
+        if(merged.length<=12000&&total+content.length<=40000){previous.content=merged;total+=content.length;}
+        continue;
+      }
+      if(selected.length>=20)break;
+      if(total+content.length>40000)continue;
+      selected.push({role:row.role,content});
+      total+=content.length;
+    }
+    const messages=selected.reverse();
+    if(!messages.length||messages[messages.length-1].role!=="user")throw new Error("No se pudo preparar el contexto del chat. Vuelve a enviar tu mensaje.");
+    return messages;
+  }
+
+  function reasoningLevelName(level) {
+    return ({low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"})[level]||"Equilibrado";
+  }
+
+  function updateReasoningHint(applied) {
+    const hint=$("#reasoning-hint");
+    if(!hint)return;
+    const requested=state.reasoningLevel||$("#reasoning-level")?.value||"medium";
+    const mode=state.selectedModel==="auto"
+      ?"Auto probará proveedores alternativos y usará el nivel compatible."
+      :"El modelo seleccionado se mantiene fijo; no se cambiará automáticamente.";
+    if(applied){
+      const appliedLabel=applied==="default"?"predeterminado (no compatible)":({low:"bajo",medium:"medio",high:"alto",minimal:"mínimo"})[applied]||applied;
+      hint.textContent="Solicitado: "+reasoningLevelName(requested)+" · Aplicado: "+appliedLabel+". "+mode;
+    }else{
+      hint.textContent="Razonamiento solicitado: "+reasoningLevelName(requested)+". "+mode;
+    }
+  }
+
   async function callGateway(messages,attachments,conversationId,reasoningLevel,accessToken) {
     const requested=state.selectedModel==="auto"?"auto":(currentModel()?.apiModelId||"");
     if(!requested)throw new Error("No se encontró el identificador API del modelo seleccionado.");
     if(!accessToken)throw new Error("No se pudo fijar la sesión para esta solicitud.");
     const response=await state.supabase.functions.invoke("ai-gateway",{
       headers:{Authorization:"Bearer "+accessToken},
-      body:{model:requested,messages:messages.slice(-20),attachments:attachments,conversationId:conversationId,reasoningLevel:reasoningLevel||"medium"}
+      body:{model:requested,messages:prepareGatewayMessages(messages),attachments:attachments,conversationId:conversationId,reasoningLevel:reasoningLevel||"medium"}
     });
     if(response.error){
       let message="";
@@ -673,6 +738,7 @@
       const used=modelForId(result.model)||currentModel()||{name:result.model||"Modelo",logoKey:result.provider==="Google AI Studio"?"gemini":""};
       const reasoningLabel={low:"Rápido",medium:"Equilibrado",high:"Profundo",max:"Máximo"};
       const appliedLabel={low:"Bajo",medium:"Medio",high:"Alto",minimal:"Mínimo"};
+      updateReasoningHint(result.reasoningApplied||"default");
       const reasoningMeta=result.reasoningApplied==="default"
         ?"Razonamiento predeterminado (no compatible)"
         :(reasoningLabel[result.reasoningRequested]||"Razonamiento")+" · aplicado "+(appliedLabel[result.reasoningApplied]||result.reasoningApplied||"según proveedor");
@@ -729,5 +795,6 @@
   }
   state.conversationId=id();
   renderPicker();
+  updateReasoningHint();
   window.MindCoreChat={newConversation:startNewChat,isSaved:()=>state.conversationSaved,getConversationId:()=>state.conversationId};
 })();

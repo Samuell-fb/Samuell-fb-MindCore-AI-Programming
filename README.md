@@ -46,11 +46,15 @@ La presencia de una vista o de código no significa que una función haya pasado
 | Nemotron 3 Ultra | OpenRouter | `nvidia/nemotron-3-ultra-550b-a55b:free` | Catálogo existente; sujeto a límites |
 | Nemotron 3.5 Super VL | OpenRouter | `nvidia/nemotron-3.5-super-vl:free` | Catálogo existente; sujeto a límites |
 | OpenRouter Free Router | OpenRouter | `openrouter/free` | Seleccionable; falta una llamada real de verificación desde MindCore |
-| DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | Configuración/prueba pendiente |
-| Kimi K3.1 Pro | Hugging Face / Together | `moonshotai/Kimi-K3.1-Pro:together` | Configuración/prueba pendiente |
-| GLM 5.3 Flash | Hugging Face / Fireworks | `zai-org/GLM-5.3-Flash:fireworks-ai` | Configuración/prueba pendiente |
+| DeepSeek V4.1 Flash-1214 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra` | Ruta registrada; primera inferencia MindCore pendiente |
+| DeepSeek V4 Pro-0813 | Hugging Face / DeepInfra | `deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra` | Ruta registrada; primera inferencia MindCore pendiente |
+| Kimi K3.1 Pro | Hugging Face / Fireworks | `moonshotai/Kimi-K3.1-Pro:fireworks-ai` | Ruta registrada; primera inferencia MindCore pendiente |
+| Kimi K3 | Hugging Face / Fireworks | `moonshotai/Kimi-K3:fireworks-ai` | Ruta registrada; primera inferencia MindCore pendiente |
+| Kimi K2.6 | Hugging Face / DigitalOcean | `moonshotai/Kimi-K2.6:digitalocean` | Ruta registrada; primera inferencia MindCore pendiente |
+| GLM 5.3 Flash | Hugging Face / Fireworks | `zai-org/GLM-5.3-Flash:fireworks-ai` | Ruta registrada; primera inferencia MindCore pendiente |
+| GLM-5 | Sin proveedor exacto confirmado | Sin ID de Inference Providers | No disponible en MindCore |
 
-Los tres modelos de Hugging Face están incluidos en el catálogo y reconocidos por `ai-gateway` v16. Para usarlos se requiere `HF_TOKEN`, disponibilidad del proveedor y una prueba de inferencia. El gateway mantiene bloqueada la inferencia que pueda generar cargos mientras no se habilite expresamente `HF_INFERENCE_ALLOW_PAID=true`. No se anuncian como uso gratuito ilimitado.
+Los seis modelos Hugging Face con rutas publicadas están registrados en `models.js` y en `ai-gateway` **v19**. Se reutiliza un único secreto de servidor `HF_TOKEN`, compartido con `three-d-gateway`; no se necesita una segunda API key. El estado del catálogo verifica ID/proveedor, no una inferencia real ya probada desde MindCore. El gateway mantiene la selección manual en HTTP 402 y excluye esos modelos del enrutamiento automático mientras `HF_INFERENCE_ALLOW_PAID` no sea exactamente `true`. No se anuncia uso gratuito ilimitado. GLM-5 exacto permanece no disponible por falta de proveedor confirmado.
 
 ## Modelos de IA 3D
 
@@ -64,7 +68,7 @@ Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asoc
 
 ## Estado de infraestructura verificado
 
-- Supabase `ai-gateway`: versión **16**, activa, JWT requerido.
+- Supabase `ai-gateway`: versión **19**, activa, JWT requerido; registra seis modelos de texto de Hugging Face con el mismo `HF_TOKEN` de 3D Studio y mantiene protección de inferencia pagada.
 - Supabase `login-by-number`: versión **10**, activa; el código desplegado tiene CORS con orígenes permitidos y sin comodín.
 - Supabase `three-d-gateway`: versión **3** activa, JWT requerido; inspecciona los Spaces y bloquea la generación no soportada.
 - Supabase `skills-catalog-sync`: versión **8**, activa.
@@ -100,3 +104,18 @@ La preflight HTTP de CORS se probó desde el navegador en el origen oficial y re
 ## Diseño de interfaz
 
 La portada, el dashboard, el chat y Code Studio siguen una identidad visual futurista basada en las referencias del proyecto: núcleo neural violeta/cian, superficies oscuras, navegación móvil y panel de asistencia contextual. Las capacidades aún no terminadas aparecen marcadas como parciales o en desarrollo.
+
+
+## Robustez del Chat · 27 de diciembre de 2026
+
+El gateway de chat ahora normaliza el historial antes de enviarlo a los proveedores:
+
+- Descarta filas antiguas vacías, mal formadas o demasiado largas sin descartar el mensaje nuevo.
+- Conserva un máximo de 20 turnos, 12,000 caracteres por mensaje y 40,000 caracteres totales.
+- Combina turnos consecutivos del mismo rol y mantiene el último mensaje como una solicitud del usuario.
+- Si el mensaje nuevo es demasiado largo, muestra un error específico; no culpa al historial completo.
+- En modo Auto, los errores de autenticación/configuración, modelo, cuota, límite y disponibilidad permiten probar el siguiente proveedor configurado.
+- En modo manual, se mantiene el modelo elegido y se muestra el error de ese proveedor; no se cambia silenciosamente de modelo.
+- Los niveles de razonamiento se envían al gateway. La interfaz informa el nivel solicitado y el nivel aplicado o el valor predeterminado cuando el modelo no lo admite.
+
+Supabase `ai-gateway` está desplegado como v19 ACTIVE con JWT obligatorio. La URL oficial y el Worker de producción no cambiaron. La primera solicitud autenticada desde la sesión del propietario todavía debe comprobarse en el navegador.

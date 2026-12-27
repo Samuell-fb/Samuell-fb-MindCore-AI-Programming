@@ -95,3 +95,17 @@ Las pruebas públicas del producto se realizan en la única URL oficial:
 **https://mincoreaistudio.samugithub.workers.dev/**
 
 No crear ni comunicar otra URL para mostrar cambios. La prueba visual de producción se realiza después de que los cambios estén integrados y desplegados en el Worker oficial.
+
+
+## Regresión del Chat · historial y modo de proveedor
+
+- Enviar el mensaje mínimo `hola` con una conversación nueva.
+- Enviar `hola` después de una conversación que contenga filas antiguas vacías o mal formadas; la fila antigua no debe bloquear el prompt actual.
+- Incluir mensajes anteriores de más de 12,000 caracteres y comprobar que se descartan del contexto; el mensaje actual debe mantenerse.
+- Verificar límites de 20 mensajes y 40,000 caracteres totales.
+- Verificar que turnos consecutivos del mismo rol se combinan sin cambiar el orden.
+- En Auto, simular 401, 403, 404, 429, 5xx y errores de red; debe intentar otro proveedor configurado.
+- En Auto, confirmar que un 402 de inferencia de pago no se reintenta ni consume saldo.
+- En modo manual, simular un fallo del modelo elegido y confirmar que no cambia a otro proveedor.
+- Probar Rápido, Equilibrado, Profundo y Máximo: comprobar en la respuesta el nivel solicitado y el aplicado; los proveedores sin soporte muestran su modo predeterminado.
+- Repetir la prueba desde navegador móvil y escritorio con una sesión válida.

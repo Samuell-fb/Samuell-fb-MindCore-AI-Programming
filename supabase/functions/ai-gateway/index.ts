@@ -6,11 +6,12 @@ import {
   wantsGeneratedFiles,
   type ParsedArtifact
 } from "./artifact-utils.ts";
+import { normalizeChatMessages, type ChatMessage } from "./message-utils.ts";
+import { shouldFallbackForProviderError } from "./provider-utils.ts";
 
 type Provider = "gemini" | "groq" | "openrouter" | "huggingface";
 type Role = "user" | "assistant";
 type ReasoningLevel = "low" | "medium" | "high" | "max";
-type ChatMessage = { role: Role; content: string };
 type ModelSpec = { provider: Provider; model: string; modalities: string[]; inferenceProvider?: string };
 type Attachment = {
   path: string; name: string; mimeType: string; size: number; kind: string; extractedText?: string;
@@ -28,9 +29,13 @@ const MODELS: Record<string, ModelSpec> = {
   "nvidia/nemotron-3-ultra-550b-a55b:free": {provider:"openrouter",model:"nvidia/nemotron-3-ultra-550b-a55b:free",modalities:["text"]},
   "nvidia/nemotron-3.5-super-vl:free": {provider:"openrouter",model:"nvidia/nemotron-3.5-super-vl:free",modalities:["text","image"]},
   "openrouter/free": {provider:"openrouter",model:"openrouter/free",modalities:["text","image"]},
-  "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4.1-Flash-1214",inferenceProvider:"deepinfra",modalities:["text","image"]},
-  "moonshotai/Kimi-K3.1-Pro:together": {provider:"huggingface",model:"moonshotai/Kimi-K3.1-Pro",inferenceProvider:"together",modalities:["text","image"]},
-  "zai-org/GLM-5.3-Flash:fireworks-ai": {provider:"huggingface",model:"zai-org/GLM-5.3-Flash",inferenceProvider:"fireworks-ai",modalities:["text","image"]},
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4.1-Flash-1214",inferenceProvider:"deepinfra",modalities:["text"]},
+  "deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra": {provider:"huggingface",model:"deepseek-ai/DeepSeek-V4-Pro-0813",inferenceProvider:"deepinfra",modalities:["text"]},
+  "moonshotai/Kimi-K3.1-Pro:fireworks-ai": {provider:"huggingface",model:"moonshotai/Kimi-K3.1-Pro",inferenceProvider:"fireworks-ai",modalities:["text"]},
+  "moonshotai/Kimi-K3.1-Pro:together": {provider:"huggingface",model:"moonshotai/Kimi-K3.1-Pro",inferenceProvider:"together",modalities:["text"]},
+  "moonshotai/Kimi-K3:fireworks-ai": {provider:"huggingface",model:"moonshotai/Kimi-K3",inferenceProvider:"fireworks-ai",modalities:["text"]},
+  "moonshotai/Kimi-K2.6:digitalocean": {provider:"huggingface",model:"moonshotai/Kimi-K2.6",inferenceProvider:"digitalocean",modalities:["text"]},
+  "zai-org/GLM-5.3-Flash:fireworks-ai": {provider:"huggingface",model:"zai-org/GLM-5.3-Flash",inferenceProvider:"fireworks-ai",modalities:["text"]},
 };
 function normalizeReasoningLevel(value:unknown):ReasoningLevel {
   return value==="low"||value==="high"||value==="max"||value==="medium"?value:"medium";
@@ -49,9 +54,6 @@ function geminiThinkingLevel(spec:ModelSpec,level:ReasoningLevel):string {
   if(spec.model==="gemini-3.5-flash-lite"&&level==="low")return "minimal";
   return providerEffort(level);
 }
-const MAX_MESSAGES = 20;
-const MAX_MESSAGE_CHARS = 12000;
-const MAX_TOTAL_CHARS = 40000;
 const MAX_ATTACHMENTS = 8;
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const MAX_TOTAL_MEDIA_BYTES = 24 * 1024 * 1024;
@@ -97,20 +99,7 @@ function keyFor(provider:Provider):string|null {
   const raw=Deno.env.get(providerKey(provider));
   return raw&&raw.trim()?raw.trim():null;
 }
-function validateMessages(value:unknown):ChatMessage[]|null {
-  if(!Array.isArray(value)||value.length<1||value.length>MAX_MESSAGES)return null;
-  const result:ChatMessage[]=[];let total=0;
-  for(const item of value){
-    if(!item||typeof item!=="object")return null;
-    const candidate=item as {role?:unknown;content?:unknown};
-    if((candidate.role!=="user"&&candidate.role!=="assistant")||typeof candidate.content!=="string")return null;
-    const content=candidate.content.trim();
-    if(!content||content.length>MAX_MESSAGE_CHARS)return null;
-    total+=content.length;if(total>MAX_TOTAL_CHARS)return null;
-    result.push({role:candidate.role,content});
-  }
-  return result;
-}
+
 function parsePublishableKey(raw:string|null):string|null {
   if(!raw)return null;
   try{
@@ -213,8 +202,8 @@ function candidateOrder(requested:string,messages:ChatMessage[],items:LoadedAtta
   }
   const prompt=messages[messages.length-1]?.content.toLowerCase()||"";
   const complex=/arquitect|refactor|debug|depur|proyecto|multi.?archivo|seguridad|optimiza|analiza.*código|codebase/.test(prompt);
-  if(complex)return ["openai/gpt-oss-120b","z-ai/glm-5.3:free","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.8-flash","openai/gpt-oss-20b","openrouter/free"];
-  return ["gemini-3.8-flash","openai/gpt-oss-20b","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.5-flash-lite","z-ai/glm-5.3:free","openrouter/free"];
+  if(complex)return ["openai/gpt-oss-120b","z-ai/glm-5.3:free","zai-org/GLM-5.3-Flash:fireworks-ai","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.8-flash","openai/gpt-oss-20b","deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra","moonshotai/Kimi-K2.6:digitalocean","moonshotai/Kimi-K3:fireworks-ai","moonshotai/Kimi-K3.1-Pro:fireworks-ai","openrouter/free"];
+  return ["gemini-3.8-flash","openai/gpt-oss-20b","zai-org/GLM-5.3-Flash:fireworks-ai","deepseek-ai/DeepSeek-V4.1-Flash-1214:deepinfra","gemini-3.5-flash-lite","z-ai/glm-5.3:free","moonshotai/Kimi-K2.6:digitalocean","deepseek-ai/DeepSeek-V4-Pro-0813:deepinfra","moonshotai/Kimi-K3.1-Pro:fireworks-ai","moonshotai/Kimi-K3:fireworks-ai","openrouter/free"];
 }
 function isCompatible(spec:ModelSpec,items:LoadedAttachment[]):boolean {
   if(requiresGemini(items))return spec.provider==="gemini";
@@ -462,9 +451,8 @@ async function saveGeneratedArtifacts(
 
 function shouldFallback(error:unknown):boolean {
   const status=errorStatus(error);
-  const message=error instanceof Error?error.message.toLowerCase():String(error).toLowerCase();
-  return [408,429,500,502,503,504].includes(status) ||
-    /rate.?limit|capacity|temporar|overloaded|gateway timeout|connection reset/.test(message);
+  const message=error instanceof Error?error.message:String(error);
+  return shouldFallbackForProviderError(status,message);
 }
 Deno.serve(async(request:Request):Promise<Response>=>{
   const origin=request.headers.get("Origin")||"";
@@ -485,8 +473,14 @@ Deno.serve(async(request:Request):Promise<Response>=>{
   const requested=typeof body.model==="string"?body.model:"auto";
   const reasoningLevel=normalizeReasoningLevel(body.reasoningLevel);
   if(requested!=="auto"&&!MODELS[requested])return respond({error:"model_not_allowed",message:"El modelo seleccionado no está habilitado."},400);
-  const messages=validateMessages(body.messages);
-  if(!messages)return respond({error:"invalid_messages",message:"Envía entre 1 y 20 mensajes de texto; cada uno hasta 12,000 caracteres y 40,000 en total."},400);
+  const normalizedMessages=normalizeChatMessages(body.messages);
+  if(normalizedMessages.error){
+    const validationMessage=normalizedMessages.error==="latest_too_long"
+      ?"El mensaje nuevo supera el límite de 12,000 caracteres. Divídelo en mensajes más pequeños."
+      :"No se encontró un mensaje de usuario válido. Escribe un mensaje nuevo e inténtalo otra vez.";
+    return respond({error:"invalid_messages",message:validationMessage},400);
+  }
+  const messages=normalizedMessages.messages;
   const attachments=validateAttachments(body.attachments,auth.userId);
   if(!attachments)return respond({error:"invalid_attachments",message:"Los adjuntos no son válidos, exceden los límites o no pertenecen a tu cuenta."},400);
   const conversationId=typeof body.conversationId==="string"?body.conversationId:"";
@@ -563,7 +557,10 @@ Deno.serve(async(request:Request):Promise<Response>=>{
     }catch(error){
       const message=error instanceof Error?error.message:"Error desconocido del proveedor";
       failures.push(spec.provider+" ("+spec.model+"): "+message);
-      if(!shouldFallback(error))return respond({error:"provider_error",message,model:spec.model,provider:spec.provider,attempts},502);
+      // A manually selected model stays fixed. Only Auto can move to another provider.
+      if(requested!=="auto"||!shouldFallback(error)){
+        return respond({error:"provider_error",message,model:spec.model,provider:spec.provider,attempts},502);
+      }
     }
   }
   return respond({
