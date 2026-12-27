@@ -229,34 +229,28 @@ function buildInputData(endpoint: JsonObject, prompt: string, imageFile: JsonObj
   const parameters = Array.isArray(endpoint.parameters) ? endpoint.parameters as JsonObject[] : [];
   const data: unknown[] = [];
   let usedPrompt = false;
-  let usedImage = false;
   for (const parameter of parameters) {
     const name = String(parameter.parameterName || "");
     const label = String(parameter.label || name);
-    const component = String(parameter.componentType || "");
-    const type = (component + " " + String(parameter.type || "")).toLowerCase();
+    const component = String(parameter.componentType || "").toLowerCase();
+    const type = String(parameter.type || "").toLowerCase();
+    const combinedType = component + " " + type;
     const optional = Boolean(parameter.optional);
     const defaultValue = parameter.defaultValue ?? null;
-    if (/image|file|gallery|uploadbutton/.test(type)) {
-      if (imageFile) {
-        data.push(/gallery/.test(type) ? [imageFile] : imageFile);
-        usedImage = true;
-      } else if (optional) data.push(defaultValue);
-      else throw new Error("Este endpoint necesita una imagen. Elige un modelo de texto a 3D.");
+    const choices = Array.isArray(parameter.choices) ? parameter.choices : [];
+
+    if (/image|file|gallery|uploadbutton/.test(combinedType)) {
+      if (imageFile) data.push(/gallery/.test(combinedType) ? [imageFile] : imageFile);
+      else if (optional) data.push(defaultValue);
+      else throw new Error("El endpoint necesita una imagen y ese flujo no está habilitado en esta fase.");
       continue;
     }
-    if (/textbox|text|str|string/.test(type) || /prompt|description|text|caption/.test((name + " " + label).toLowerCase())) {
-      const value = String(supplied[name] ?? (usedPrompt ? defaultValue ?? "" : prompt));
-      if (!value.trim() && !optional) throw new Error("Completa la entrada «" + label + "».");
-      data.push(value.slice(0,3000));
-      usedPrompt = usedPrompt || Boolean(value.trim());
+    if (/checkbox|bool|boolean/.test(combinedType)) {
+      const value = supplied[name] ?? defaultValue;
+      data.push(typeof value === "boolean" ? value : false);
       continue;
     }
-    if (/checkbox|bool|boolean/.test(type)) {
-      data.push(typeof supplied[name] === "boolean" ? supplied[name] : (typeof defaultValue === "boolean" ? defaultValue : false));
-      continue;
-    }
-    if (/slider|number|float|int/.test(type)) {
+    if (/slider|number|float|int/.test(combinedType)) {
       const numeric = Number(supplied[name] ?? defaultValue ?? parameter.minimum ?? 0);
       if (!Number.isFinite(numeric)) throw new Error("El valor de «" + label + "» no es válido.");
       const min = typeof parameter.minimum === "number" ? parameter.minimum : -1e9;
@@ -264,18 +258,25 @@ function buildInputData(endpoint: JsonObject, prompt: string, imageFile: JsonObj
       data.push(Math.max(min, Math.min(max, numeric)));
       continue;
     }
-    const choices = Array.isArray(parameter.choices) ? parameter.choices : [];
     if (choices.length) {
       const value = supplied[name] ?? defaultValue ?? choices[0];
       if (!choices.some(choice => choice === value)) throw new Error("La opción de «" + label + "» no está permitida.");
       data.push(value);
       continue;
     }
+    if (/textbox|textarea/.test(component) || (!choices.length && (/^(string|str|text)$/.test(type) || /prompt|description|text|caption/.test((name + " " + label).toLowerCase())))) {
+      const value = String(supplied[name] ?? (usedPrompt ? defaultValue ?? "" : prompt));
+      if (!value.trim() && !optional) throw new Error("Completa la entrada «" + label + "».");
+      data.push(value.slice(0,3000));
+      usedPrompt = usedPrompt || Boolean(value.trim());
+      continue;
+    }
     if (defaultValue !== null) { data.push(defaultValue); continue; }
     if (optional) { data.push(null); continue; }
-    throw new Error("El endpoint requiere una entrada no compatible («" + label + "").");
+    throw new Error("El endpoint requiere una entrada no compatible («" + label + "»).");
   }
   if (!parameters.length) throw new Error("El endpoint seleccionado no publica entradas utilizables.");
+  if (!usedPrompt) throw new Error("El endpoint no declara una entrada de texto para la descripción.");
   return data;
 }
 async function markTask(client: ReturnType<typeof createClient>, taskId: string, userId: string, update: JsonObject) {
@@ -397,7 +398,13 @@ Deno.serve(async (request: Request): Promise<Response> => {
         body:JSON.stringify({data:inputs,fn_index:endpoint.fnIndex,session_hash:sessionHash}),
       });
       if (!join.ok) throw new Error("Hugging Face rechazó la tarea (HTTP " + join.status + "). Comprueba la disponibilidad y cuota de ZeroGPU.");
-      await join.json().catch(()=>({}));
+      const joinResult = asObject(await join.json().catch(()=>({})));
+      const joinError = joinResult.error || joinResult.message || joinResult.msg === "queue_full"
+        ? String(joinResult.error || joinResult.message || joinResult.msg)
+        : "";
+      if (joinResult.success === false || joinResult.accepted === false || joinError) {
+        throw new Error("El Space no aceptó la tarea: " + (joinError || "respuesta de cola no satisfactoria"));
+      }
       await markTask(auth.client,task.id,auth.userId,{
         session_hash:sessionHash,status:"queued",progress:"Tarea aceptada; esperando disponibilidad de GPU.",
       });
