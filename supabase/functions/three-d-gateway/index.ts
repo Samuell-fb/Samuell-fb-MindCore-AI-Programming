@@ -355,7 +355,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
     if ((activeTasks || []).length >= 1) return reply(request,{error:"task_already_running",message:"Ya tienes una tarea 3D en curso. Espera a que termine antes de iniciar otra."},429);
     const since = new Date(Date.now()-24*60*60*1000).toISOString();
     const {count:dailyCount,error:dailyError} = await auth.client.from("three_d_tasks")
-      .select("id",{count:"exact",head:true}).eq("user_id",auth.userId).gte("created_at",since);
+      .select("id",{count:"exact",head:true}).eq("user_id",auth.userId).gte("created_at",since).neq("status","cancelled");
     if (dailyError) return reply(request,{error:"daily_limit_check_failed",message:dailyError.message},500);
     if ((dailyCount || 0) >= 3) return reply(request,{error:"daily_limit_reached",message:"Has alcanzado el máximo de 3 generaciones 3D en 24 horas para esta cuenta."},429);
     if (projectId) {
@@ -405,7 +405,7 @@ Deno.serve(async (request: Request): Promise<Response> => {
     } catch (error) {
       if (pendingTaskId) {
         await markTask(auth.client,pendingTaskId,auth.userId,{
-          status:"failed",progress:"No se pudo enviar la tarea al Space.",
+          status:quotaClaimed ? "failed" : "cancelled",progress:"No se pudo enviar la tarea al Space.",
           error_message:(error instanceof Error?error.message:"No se pudo enviar la tarea 3D.").slice(0,1000),
           completed_at:new Date().toISOString(),
         }).catch(()=>{});
