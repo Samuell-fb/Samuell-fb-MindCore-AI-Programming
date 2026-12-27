@@ -81,7 +81,12 @@ Esta matriz todavía no se ha ejecutado.
 
 - AI Agents: probar plan, tarea persistente, eventos, aprobación, cancelación y artefactos cuando el orquestador esté implementado.
 - 3D: probar autenticación HF, esquema del Space, cola, resultado GLB/GLTF, guardado privado y visor cuando exista el flujo real.
-- Actualmente AI Agents es planificador y 3D Studio solo inspecciona esquemas; no marcar generación como terminada.
+- AI Agents sigue siendo planificador; no afirmar que ejecuta herramientas.
+- 3D: inspeccionar Hunyuan3D 2.1, confirmar que se habilita solo endpoint de texto, iniciar una tarea autenticada, observar queued/running/succeeded, guardar resultado GLB/GLTF en bucket privado, descargar y abrir visor.
+- 3D: verificar que el propietario A no puede leer el task ID ni el file ID del usuario B; probar RLS de `three_d_tasks`, `user_files` y ruta Storage.
+- 3D: comprobar límite global de 1 tarea concurrente y 3 envíos por 24 horas, límite por cuenta, y liberación de lock en éxito/error.
+- 3D: confirmar que las entradas no admitidas reciben un rechazo y que el envío de imágenes permanece deshabilitado.
+- La primera prueba GPU real desde una cuenta autenticada aún debe ejecutarse manualmente. CI valida sintaxis/contratos, no la cuota del Space ni la respuesta real del modelo.
 
 ## URL de prueba
 
