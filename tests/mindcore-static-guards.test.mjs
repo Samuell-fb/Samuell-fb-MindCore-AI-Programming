@@ -8,6 +8,7 @@ const chat = await readFile(new URL("../assets/js/chat-experience.js", import.me
 const login = await readFile(new URL("../supabase/functions/login-by-number/index.ts", import.meta.url), "utf8");
 const models = await readFile(new URL("../assets/js/models.js", import.meta.url), "utf8");
 const gateway = await readFile(new URL("../supabase/functions/ai-gateway/index.ts", import.meta.url), "utf8");
+const messageUtils = await readFile(new URL("../supabase/functions/ai-gateway/message-utils.ts", import.meta.url), "utf8");
 const projectsMigration = await readFile(new URL("../supabase/migrations/20261227012000_projects_workspace.sql", import.meta.url), "utf8");
 const threeDStudio = await readFile(new URL("../assets/js/three-d-studio.js", import.meta.url), "utf8");
 const threeDGateway = await readFile(new URL("../supabase/functions/three-d-gateway/index.ts", import.meta.url), "utf8");
@@ -101,6 +102,31 @@ test("Login function does not grant wildcard browser CORS", () => {
   assert.match(login,/mincoreaistudio\.samugithub\.workers\.dev/);
 });
 
+
+test("Chat history normalization prevents old rows from blocking a new prompt", () => {
+  assert.match(gateway, /normalizeChatMessages\(body\.messages\)/);
+  assert.match(messageUtils, /MAX_CHAT_MESSAGES = 20/);
+  assert.match(messageUtils, /MAX_CHAT_MESSAGE_CHARS = 12000/);
+  assert.match(messageUtils, /MAX_CHAT_TOTAL_CHARS = 40000/);
+  assert.match(messageUtils, /selectedNewestFirst\.reverse\(\)/);
+  assert.match(chat, /prepareGatewayMessages\(messages\)/);
+  assert.match(chat, /const merged=content\+"\\n\\n"\+previous\.content/);
+});
+
+test("Auto mode retries provider alternatives while manual model mode stays fixed", () => {
+  assert.match(gateway, /\[400,401,403,404,408,409,413,415,422,429,500,502,503,504\]/);
+  assert.match(gateway, /requested!=="auto"\|\|!shouldFallback\(error\)/);
+  assert.match(chat, /Prueba proveedores disponibles y continúa si uno falla\./);
+  assert.match(chat, /Modelo fijado; no cambiará de proveedor automáticamente\./);
+});
+
+test("Reasoning level is sent to the gateway and shows requested versus applied state", () => {
+  assert.match(index, /id="reasoning-level"/);
+  assert.match(index, /id="reasoning-hint"/);
+  assert.match(chat, /reasoningLevel:reasoningLevel\|\|"medium"/);
+  assert.match(chat, /updateReasoningHint\(result\.reasoningApplied\|\|"default"\)/);
+  assert.match(styles, /\.reasoning-inline-hint/);
+});
 
 test("OpenRouter Free Router is listed and routed through the existing gateway", () => {
   assert.match(models, /apiModelId:\s*"openrouter\/free"/);
