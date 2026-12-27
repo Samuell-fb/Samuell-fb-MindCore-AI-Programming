@@ -50,10 +50,10 @@ La cuota del HF_TOKEN es compartida: una tarea activa y tres envíos en 24 horas
 |---|---:|---|
 | `ai-gateway` | 16 | Activa |
 | `login-by-number` | 10 | Activa; CORS allowlist |
-| `three-d-gateway` | 1 | Inspección de esquemas, antes de desplegar Fase 3 |
+| `three-d-gateway` | 2 | Activa; código idéntico al commit validado y JWT requerido |
 | `skills-catalog-sync` | 8 | Activa |
 
-La versión 2 de `three-d-gateway` está preparada en esta rama y debe desplegarse después de CI. No se afirma que una generación GPU se haya completado hasta hacer una prueba autenticada con el Space actual.
+La versión 2 de `three-d-gateway` está activa en Supabase y su código coincide byte por byte con el archivo de la rama. La primera generación GPU autenticada aún no se ha ejecutado; por eso no se afirma que el Space haya generado un resultado real.
 
 ## CORS de autenticación
 
