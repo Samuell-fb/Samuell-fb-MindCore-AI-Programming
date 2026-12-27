@@ -42,7 +42,7 @@ Verificaciones SQL:
 - `public.three_d_quota_lock`: RLS activo; solo service_role puede ejecutar los RPC de cuota.
 - `service_role` puede ejecutar `claim_three_d_quota`; `authenticated` no tiene EXECUTE.
 
-La cuota del HF_TOKEN es compartida: una tarea activa y tres envíos en 24 horas para toda la instalación. También hay límite por cuenta.
+El mecanismo de cuota está preparado para un HF_TOKEN compartido, pero la generación está bloqueada en el gateway hasta que un Space publique código con una ruta realmente operativa. No se inician trabajos ni se consume cuota.
 
 ## Edge Functions
 
@@ -50,10 +50,10 @@ La cuota del HF_TOKEN es compartida: una tarea activa y tres envíos en 24 horas
 |---|---:|---|
 | `ai-gateway` | 16 | Activa |
 | `login-by-number` | 10 | Activa; CORS allowlist |
-| `three-d-gateway` | 3 | Activa; inspección dinámica; generación devuelve 422 mientras el Space no habilite texto a 3D |
+| `three-d-gateway` | 3 | Activa; inspección dinámica; generación bloqueada con 422 hasta que un Space tenga una ruta compatible |
 | `skills-catalog-sync` | 8 | Activa |
 
-La versión 3 de `three-d-gateway` está activa en Supabase. El código bloquea expresamente el envío cuando el Space oficial no publica una ruta operativa. No se afirma que Hunyuan haya generado un resultado.
+La versión 3 de `three-d-gateway` está activa en Supabase y su código coincide con el archivo de la rama. El gateway inspecciona los Spaces y devuelve 422 antes de generar si el código del proveedor no declara una ruta funcional.
 
 ## CORS de autenticación
 
@@ -66,14 +66,14 @@ Desde un navegador cargado en la URL oficial se hizo un fetch cruzado con cabece
 - Worker oficial: `mincoreaistudio`.
 - URL oficial: https://mincoreaistudio.samugithub.workers.dev/
 - La rama de Fase 3 no está integrada en `main`.
-- El Worker oficial no ha recibido el nuevo frontend.
+- El Worker oficial no ha recibido el nuevo frontend de esta fase. El último deployment visible del Worker es anterior a esta rama.
 - No se creó una URL alternativa de producto.
 
 ## Pendiente para aceptación
 
 1. CI completo de la rama.
-2. Verificar `three-d-gateway` v3, su inspección de esquemas y el rechazo seguro de generación.
-3. Primera generación GPU autenticada, cola y archivo GLB/GLTF.
+2. Identificar un Space de confianza cuyo código activo permita la generación 3D solicitada.
+3. Solo después, implementar y probar una llamada GPU autenticada con cuota controlada.
 4. E2E con dos cuentas para proyectos, chats, tareas 3D, Storage y archivos.
 5. Revisar Android/escritorio en la URL oficial después del merge manual del propietario.
 
