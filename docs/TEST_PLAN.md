@@ -81,10 +81,10 @@ Esta matriz todavía no se ha ejecutado.
 
 - AI Agents: probar plan, tarea persistente, eventos, aprobación, cancelación y artefactos cuando el orquestador esté implementado.
 - 3D: verificar que la inspección de Hunyuan informa que texto a 3D está deshabilitado y que `action=generate` devuelve 422 antes de reclamar cuota. Verificar también que TRELLIS.2 queda en inspección, sin subir imágenes.
-- AI Agents sigue siendo planificador; no afirmar que ejecuta herramientas.\n- 3D: no hacer una prueba GPU mientras el Space oficial no inicialice el modo texto; la primera prueba real requiere otro Space fiable o un cambio oficial.
-- 3D: inspeccionar Hunyuan3D 2.1, confirmar que se habilita solo endpoint de texto, iniciar una tarea autenticada, observar queued/running/succeeded, guardar resultado GLB/GLTF en bucket privado, descargar y abrir visor.
+- AI Agents sigue siendo planificador; no afirmar que ejecuta herramientas.
+- 3D: no hacer una prueba GPU mientras los Spaces actuales no inicialicen una ruta compatible; primero debe revisarse otro Space oficial o de confianza.
 - 3D: verificar que el propietario A no puede leer el task ID ni el file ID del usuario B; probar RLS de `three_d_tasks`, `user_files` y ruta Storage.
-- 3D: comprobar límite global de 1 tarea concurrente y 3 envíos por 24 horas, límite por cuenta, y liberación de lock en éxito/error.
+- 3D: comprobar que el gateway rechaza la generación no habilitada antes de reclamar cuota y que no crea ninguna tarea. Cuando se habilite un proveedor compatible, volver a activar las pruebas de cola y cuota.
 - 3D: confirmar que las entradas no admitidas reciben un rechazo y que el envío de imágenes permanece deshabilitado.
 - La primera prueba GPU real está bloqueada por el proveedor actual. CI valida sintaxis/contratos, no la cuota del Space ni la respuesta del modelo.
 
