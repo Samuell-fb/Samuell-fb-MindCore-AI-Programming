@@ -270,3 +270,13 @@ test("3D task schema and shared quota lock remain private and globally bounded",
   assert.match(threeDQuotaMigration, /REVOKE ALL ON FUNCTION public\.claim_three_d_quota\(uuid\) FROM PUBLIC, anon, authenticated/);
   assert.match(threeDQuotaMigration, /GRANT EXECUTE ON FUNCTION public\.claim_three_d_quota\(uuid\) TO service_role/);
 });
+
+
+test("3D Studio cannot spend quota until the live Space explicitly enables generation", () => {
+  assert.match(threeDGateway, /generationAvailable:false/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+  assert.match(threeDStudio, /generationAvailable !== true/);
+  assert.match(threeDStudio, /Generación no habilitada/);
+  assert.match(index, /Texto a 3D · No habilitado por el Space/);
+  assert.match(index, /Inspección solamente · texto no inicializado/);
+});
