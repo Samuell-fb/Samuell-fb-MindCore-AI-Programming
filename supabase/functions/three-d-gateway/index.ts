@@ -296,7 +296,7 @@ async function persistGeneratedAsset(client: ReturnType<typeof createClient>, us
   const response = await fetch(url,{headers:{"X-HF-Authorization":"Bearer " + token}});
   if (!response.ok) throw new Error("No se pudo descargar el resultado 3D (HTTP " + response.status + ").");
   const bytes = await response.arrayBuffer();
-  if (bytes.byteLength < 32 || bytes.byteLength > 50 * 1024 * 1024) throw new Error("El resultado 3D está vacío o supera el límite de 50 MiB.");
+  if (bytes.byteLength < 32 || bytes.byteLength > 20 * 1024 * 1024) throw new Error("El resultado 3D está vacío o supera el límite de 20 MiB de Mis archivos.");
   const mime = extension==="glb" ? "model/gltf-binary" : extension==="gltf" ? "model/gltf+json" : extension==="obj" ? "text/plain" : "application/octet-stream";
   const storagePath = userId + "/three-d/" + taskId + "-" + fileName;
   const {error:uploadError} = await client.storage.from("user-files").upload(storagePath,new Blob([bytes],{type:mime}),{
@@ -370,7 +370,8 @@ Deno.serve(async (request: Request): Promise<Response> => {
       const schema = await readSpace(model,token);
       const endpoint = schema.endpoints.find((entry: JsonObject) => entry.apiName === apiName);
       if (!endpoint || typeof endpoint.fnIndex !== "number") return reply(request,{error:"endpoint_not_verified",message:"Selecciona un endpoint que aparezca en el esquema actual de Hunyuan3D."},422);
-      const inputs = buildInputData(endpoint,prompt,null,asObject(body.inputValues));
+      const safeGenerationPrompt = "Create a stylized, non-functional digital game asset for a creative project. Keep the design decorative and non-harmful. User concept: " + prompt;
+      const inputs = buildInputData(endpoint,safeGenerationPrompt,null,asObject(body.inputValues));
       const {data:task,error:taskError} = await auth.client.from("three_d_tasks").insert({
         user_id:auth.userId,project_id:projectId,model_id:model,api_name:apiName,prompt,status:"submitting",
         progress:"Enviando tarea al Space de Hugging Face.",input_summary:{mode:"text",apiName},
