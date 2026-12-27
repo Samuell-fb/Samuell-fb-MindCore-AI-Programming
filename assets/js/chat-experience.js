@@ -640,7 +640,7 @@
       if(!content||content.length>12000)continue;
       const previous=selected[selected.length-1];
       if(previous&&previous.role===row.role){
-        const merged=content+"\\n\\n"+previous.content;
+        const merged=content+"\n\n"+previous.content;
         if(merged.length<=12000&&total+content.length<=40000){previous.content=merged;total+=content.length;}
         continue;
       }
