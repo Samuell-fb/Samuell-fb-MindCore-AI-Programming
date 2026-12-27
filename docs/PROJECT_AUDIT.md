@@ -38,7 +38,7 @@ Migraciones aplicadas:
 Verificaciones SQL:
 - `public.projects`: RLS activo, cuatro políticas owner-only.
 - `conversations.project_id`: FK compuesta `(project_id,user_id)`, limitada al propietario.
-- `public.three_d_tasks`: RLS activo, cuatro políticas owner-only y FK compuestas para proyecto y archivos.
+- `public.three_d_tasks`: RLS activo, una política SELECT owner-only y escrituras reservadas a service_role; FK compuestas para proyecto y archivos.
 - `public.three_d_quota_lock`: RLS activo; solo service_role puede ejecutar los RPC de cuota.
 - `service_role` puede ejecutar `claim_three_d_quota`; `authenticated` no tiene EXECUTE.
 
