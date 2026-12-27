@@ -57,7 +57,7 @@ El flujo conectado es texto a 3D con Hunyuan3D 2.1, sujeto al endpoint de genera
 
 ## Estado de pruebas
 
-Implementado en la rama de Fase 3:
+Implementado en la rama de Fase 3; `three-d-gateway` v2 está desplegada y ACTIVE en Supabase:
 - Inspección dinámica de los dos Spaces.
 - Envío de texto a Hunyuan3D mediante endpoint/índice descubiertos en tiempo real.
 - Tareas persistentes, seguimiento de estado, límite global y por cuenta.
