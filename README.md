@@ -60,7 +60,7 @@ Los tres modelos de Hugging Face están incluidos en el catálogo y reconocidos 
 | Tencent Hunyuan3D 2.1 | Texto e imagen según su guía | Inspección solamente; el código activo tiene texto a 3D deshabilitado |
 | Stability AI Stable Fast 3D | Candidato de imagen a 3D | Deshabilitado hasta verificar su API |
 
-Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asociada. MindCore limita el token compartido a una tarea activa y tres envíos por 24 horas para toda la instalación.
+Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asociada. El mecanismo de cuota compartida está preparado, pero no se inician trabajos mientras los Spaces verificados no dispongan de una ruta operativa.
 
 ## Estado de infraestructura verificado
 
