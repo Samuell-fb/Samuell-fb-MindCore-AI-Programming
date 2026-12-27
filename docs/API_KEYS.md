@@ -12,7 +12,7 @@ https://supabase.com/dashboard/project/bgbbabwgmkkzpepymihe/functions/secrets
 | `GEMINI_API_KEY` | Google AI Studio | Modelos Gemini listados en `assets/js/models.js`. |
 | `GROQ_API_KEY` | Groq | GPT OSS y Qwen cuando los IDs estén activos en Groq. |
 | `OPENROUTER_API_KEY` | OpenRouter | GLM y Nemotron del catálogo OpenRouter. DeepSeek ya no se enruta por OpenRouter. |
-| `HF_TOKEN` | Hugging Face Inference Providers | DeepSeek V4.1 Flash-1214 servido por DeepInfra a través del router de Hugging Face. |
+| `HF_TOKEN` | Hugging Face Inference Providers y Hugging Face Spaces | Todos los modelos de texto registrados en `ai-gateway` y las consultas a Spaces de `three-d-gateway`. Es el mismo secreto en ambas funciones. |
 | `MINDCORE_SKILLS_SYNC_SECRET` | Sincronización Skills | Secreto compartido entre Supabase y GitHub Actions. |
 
 Crea credenciales únicamente en sus portales oficiales:
@@ -21,7 +21,7 @@ Crea credenciales únicamente en sus portales oficiales:
 - OpenRouter: https://openrouter.ai/settings/keys
 - Hugging Face: https://huggingface.co/settings/tokens
 
-Configura el secreto `HF_TOKEN` con permiso de inferencia. El valor nunca debe enviarse al frontend ni guardarse en la rama de GitHub.
+Configura el secreto `HF_TOKEN` con permiso de inferencia. El valor nunca debe enviarse al frontend ni guardarse en la rama de GitHub. La misma variable se lee desde ambos gateways, por lo que no se necesita una segunda clave de Hugging Face.
 
 ## DeepSeek con Hugging Face
 
