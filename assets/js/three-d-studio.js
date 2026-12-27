@@ -401,7 +401,7 @@
     schemaResults?.replaceChildren();
     clearResult();
     setSchemaStatus("Selecciona «Verificar API del modelo» para consultar su esquema real.","idle");
-    setGenerationStatus("Elige Hunyuan3D 2.1 para el flujo de texto a 3D.","idle");
+    setGenerationStatus("La generación está bloqueada hasta que el Space oficial habilite una ruta compatible.","warning");
   });
   modeSelect?.addEventListener("change",() => {
     if (modeSelect.value !== "text") {
@@ -411,5 +411,5 @@
   resetEndpointPicker("Verifica el Space para cargar endpoints");
   bindAuth();
   setSchemaStatus("Verificación dinámica disponible. El token HF nunca sale de Supabase.","idle");
-  setGenerationStatus("Una tarea simultánea y hasta 3 envíos cada 24 horas para todo MindCore.","idle");
+  setGenerationStatus("La generación GPU está bloqueada: el Space oficial no ha inicializado texto a 3D. No se consumirá cuota.","warning");
 })();
