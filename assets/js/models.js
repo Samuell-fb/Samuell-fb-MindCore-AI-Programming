@@ -136,7 +136,7 @@ window.MINDCORE_MODELS = Object.freeze([
   },
   {
     logoKey: "huggingface",
-    modalities: ["text", "image"],
+    modalities: ["text"],
     key: "kimi-k3-1-pro-hf",
     name: "Kimi K3.1 Pro",
     provider: "Hugging Face · Fireworks",
@@ -150,7 +150,7 @@ window.MINDCORE_MODELS = Object.freeze([
   },
   {
     logoKey: "huggingface",
-    modalities: ["text", "image"],
+    modalities: ["text"],
     key: "kimi-k3-hf",
     name: "Kimi K3",
     provider: "Hugging Face · Fireworks",
@@ -164,7 +164,7 @@ window.MINDCORE_MODELS = Object.freeze([
   },
   {
     logoKey: "huggingface",
-    modalities: ["text", "image"],
+    modalities: ["text"],
     key: "kimi-k2-6-hf",
     name: "Kimi K2.6",
     provider: "Hugging Face · DigitalOcean",
@@ -178,7 +178,7 @@ window.MINDCORE_MODELS = Object.freeze([
   },
   {
     logoKey: "huggingface",
-    modalities: ["text", "image"],
+    modalities: ["text"],
     key: "deepseek-v4-pro-0813-hf",
     name: "DeepSeek V4 Pro-0813",
     provider: "Hugging Face · DeepInfra",
@@ -206,7 +206,7 @@ window.MINDCORE_MODELS = Object.freeze([
   },
   {
     logoKey: "huggingface",
-    modalities: ["text", "image"],
+    modalities: ["text"],
     key: "glm-5-3-flash-hf",
     name: "GLM 5.3 Flash",
     provider: "Hugging Face · Fireworks",
@@ -220,7 +220,7 @@ window.MINDCORE_MODELS = Object.freeze([
   },
   {
     logoKey: "huggingface",
-    modalities: ["text", "image"],
+    modalities: ["text"],
     key: "deepseek-v4.1-flash-hf",
     name: "DeepSeek V4.1 Flash",
     provider: "Hugging Face · DeepInfra",
