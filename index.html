@@ -546,44 +546,57 @@
 
         <section class="view-panel" data-view-panel="3d-studio" hidden>
           <div class="page-title-row">
-            <div><span class="section-kicker">GENERACIÓN DE ACTIVOS</span><h1>3D Studio</h1><p>Un taller para preparar modelos 3D desde texto o imágenes, con una cola de tareas y visor como siguiente integración.</p></div>
-            <span class="preview-badge">INTEGRACIÓN EN PREPARACIÓN</span>
+            <div><span class="section-kicker">GENERACIÓN DE ACTIVOS</span><h1>3D Studio</h1><p>Genera modelos decorativos y creativos desde texto, guarda resultados en tu biblioteca y vuelve a abrirlos cuando quieras.</p></div>
+            <span class="preview-badge">HUGGING FACE · GRADIO QUEUE</span>
           </div>
           <div class="three-d-hero glass-card">
             <div class="three-d-orb">◈</div>
-            <div><span class="section-kicker">MINDCORE / 3D WORKSHOP</span><h2>De una descripción a un activo tridimensional.</h2><p>La interfaz prepara los flujos. Antes de activar la generación se deben validar los endpoints, parámetros, licencias y cuotas de cada Space.</p></div>
+            <div><span class="section-kicker">MINDCORE / 3D WORKSHOP</span><h2>De una idea a un modelo tridimensional.</h2><p>MindCore consulta el esquema real del Space antes de enviar una tarea. El token permanece en Supabase y el resultado se guarda en Mis archivos.</p></div>
           </div>
           <div class="three-d-workflow glass-card">
-            <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA GENERACIÓN</span><h2>Configura tu modelo</h2></div><span class="studio-preview-state">SIN EJECUTAR</span></div>
+            <div class="studio-panel-heading"><div><span class="section-kicker">NUEVA GENERACIÓN</span><h2>Crear modelo 3D</h2></div><span class="studio-preview-state">TEXTO A 3D</span></div>
             <label for="three-d-mode">Tipo de creación</label>
             <select id="three-d-mode" class="model-select">
-              <option value="text">Texto a 3D</option>
-              <option value="image">Imagen a 3D</option>
-              <option value="multi-image">Varias imágenes a 3D</option>
+              <option value="text">Texto a 3D · Disponible</option>
+              <option value="image" disabled>Imagen a 3D · Pendiente de revisión</option>
+              <option value="multi-image" disabled>Varias imágenes a 3D · Pendiente</option>
             </select>
-            <label for="three-d-model">Modelo candidato</label>
+            <label for="three-d-model">Modelo</label>
             <select id="three-d-model" class="model-select">
-              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2 · Imagen a 3D</option>
-              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1 · Texto/imagen a 3D</option>
-              <option value="stabilityai/stable-fast-3d" disabled>Stable Fast 3D · Esquema por verificar</option>
+              <option value="tencent/Hunyuan3D-2.1">Tencent Hunyuan3D 2.1 · Texto a 3D</option>
+              <option value="microsoft/TRELLIS.2">Microsoft TRELLIS.2 · Inspección de API</option>
             </select>
             <label for="three-d-prompt">Describe el objeto o personaje</label>
-            <textarea id="three-d-prompt" class="three-d-prompt" maxlength="3000" placeholder="Ej. Un robot explorador de estilo low-poly, con paneles de energía azules..."></textarea>
+            <textarea id="three-d-prompt" class="three-d-prompt" maxlength="3000" placeholder="Ej. Una criatura fantástica amistosa de estilo low-poly, con formas redondeadas, colores turquesa y detalles luminosos..."></textarea>
             <div class="three-d-actions">
-              <span>Primero se consulta el esquema real del Space. Esta verificación no inicia una generación ni consume una ejecución GPU.</span>
+              <span>Primero se consulta el esquema real. Generar usa cuota del token HF configurado por el propietario.</span>
               <button class="secondary-button" id="three-d-inspect-button" type="button">Verificar API del modelo</button>
+              <button class="primary-button" id="three-d-generate-button" type="button" disabled>Generar modelo 3D</button>
               <button class="secondary-button" id="three-d-send-chat" type="button">Pedir ayuda al chat ↗</button>
             </div>
-            <p id="three-d-schema-status" class="three-d-schema-status" role="status" aria-live="polite">Verificación de API disponible. Requiere iniciar sesión.</p>
+            <label for="three-d-endpoint">Endpoint de generación verificado</label>
+            <select id="three-d-endpoint" class="model-select" disabled>
+              <option value="">Verifica el Space para cargar endpoints</option>
+            </select>
+            <p id="three-d-schema-status" class="three-d-schema-status" role="status" aria-live="polite">Inicia sesión para consultar los esquemas de los Spaces.</p>
+            <p id="three-d-generation-status" class="three-d-schema-status" role="status" aria-live="polite">La generación se inicia únicamente al pulsar «Generar modelo 3D».</p>
             <div id="three-d-schema-results" class="three-d-schema-results"></div>
           </div>
-          <div class="three-d-model-grid">
-            <article class="glass-card three-d-model-card"><span class="three-d-provider">MICROSOFT</span><h3>TRELLIS.2</h3><p>Conversión de imagen a 3D; consultar esquema y licencia del Space.</p><a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
-            <article class="glass-card three-d-model-card"><span class="three-d-provider">TENCENT</span><h3>Hunyuan3D 2.1</h3><p>Flujo de imagen o texto a 3D sujeto a los endpoints reales del Space.</p><a href="https://huggingface.co/spaces/tencent/Hunyuan3D-2.1" target="_blank" rel="noopener noreferrer">Documentación del Space ↗</a><span class="three-d-model-state">Pendiente de adapter</span></article>
-            <article class="glass-card three-d-model-card"><span class="three-d-provider">STABILITY AI</span><h3>Stable Fast 3D</h3><p>Candidato para reconstrucción rápida desde una imagen.</p><a href="https://huggingface.co/spaces/stabilityai/stable-fast-3d" target="_blank" rel="noopener noreferrer">Revisar Space ↗</a><span class="three-d-model-state">Pendiente de verificación</span></article>
+          <div class="glass-card three-d-result-card" id="three-d-result" hidden>
+            <div class="studio-panel-heading"><div><span class="section-kicker">RESULTADO</span><h2>Tu modelo 3D</h2></div><span class="studio-preview-state" id="three-d-result-state">LISTO</span></div>
+            <div id="three-d-result-viewer" class="three-d-result-viewer"></div>
+            <div id="three-d-result-actions" class="three-d-result-actions"></div>
           </div>
-          <div class="info-strip"><span class="info-symbol">i</span><div><strong>La cuota de GPU depende del token utilizado.</strong><p>Hugging Face ZeroGPU aplica límites diarios por cuenta. No se anuncia una generación gratuita ilimitada ni se comparte un token de propietario sin límites por usuario.</p></div></div>
-        </section>
+          <section class="glass-card three-d-task-card">
+            <div class="studio-panel-heading"><div><span class="section-kicker">TAREAS PERSISTENTES</span><h2>Historial de generaciones</h2></div><button class="secondary-button" id="three-d-refresh-tasks" type="button">↻ Actualizar</button></div>
+            <div id="three-d-task-history" class="three-d-task-history" aria-live="polite"><p>Inicia sesión para consultar tus generaciones guardadas.</p></div>
+          </section>
+          <div class="three-d-model-grid">
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">TENCENT</span><h3>Hunyuan3D 2.1</h3><p>Endpoint de texto a 3D disponible cuando el esquema actual lo declara. Resultados guardados en tu biblioteca privada.</p><a href="https://huggingface.co/spaces/tencent/Hunyuan3D-2.1" target="_blank" rel="noopener noreferrer">Ficha oficial del Space ↗</a><span class="three-d-model-state">Texto a 3D · habilitable por esquema</span></article>
+            <article class="glass-card three-d-model-card"><span class="three-d-provider">MICROSOFT</span><h3>TRELLIS.2</h3><p>Space de imagen a GLB. En esta fase se consulta su API, pero la entrada visual no se habilita hasta incorporar una revisión segura de imágenes.</p><a href="https://huggingface.co/spaces/microsoft/TRELLIS.2" target="_blank" rel="noopener noreferrer">Ficha oficial del Space ↗</a><span class="three-d-model-state">Inspección de API</span></article>
+          </div>
+          <div class="info-strip"><span class="info-symbol">i</span><div><strong>Cuota compartida y límites globales.</strong><p>El HF_TOKEN configurado en Supabase pertenece a la cuenta del propietario y su cuota se comparte entre usuarios de MindCore. El backend permite una tarea simultánea y un máximo de 3 envíos por 24 horas para todo el servicio. No es uso ilimitado. Solo se admiten descripciones para activos creativos y no peligrosos.</p></div></div>
+        </section>/section>
       </div>
       <footer class="app-footer"><span>© 2026 MindCore AI Programming</span><span><i class="footer-pulse"></i> HTML5 · SUPABASE · CLOUDFLARE</span></footer>
     </main>
@@ -764,5 +777,6 @@
   <script defer src="assets/js/chat-experience.js"></script>
   <script defer src="assets/js/code-studio.js"></script>
   <script defer src="assets/js/three-d-studio.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </body>
 </html>
