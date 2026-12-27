@@ -385,15 +385,24 @@
   function renderPicker() {
     const menu=$("#model-picker-menu"),select=$("#model-select");if(!menu||!select)return;
     menu.replaceChildren();
-    const addOption=(key,title,description,logoKey)=>{
+    const addOption=(key,title,description,logoKey,disabled=false)=>{
       const button=document.createElement("button");button.type="button";button.className="model-option";button.setAttribute("role","option");
+      button.disabled=Boolean(disabled);
+      if(disabled)button.setAttribute("aria-disabled","true");
       const mark=document.createElement("span");mark.className="model-option-icon";if(logoKey)mark.append(logo(logoKey,"AI","model-option-logo"));else mark.textContent="✦";
       const copy=document.createElement("span");copy.className="model-option-copy";const strong=document.createElement("strong");strong.textContent=title;
       const small=document.createElement("small");small.textContent=description;copy.append(strong,small);button.append(mark,copy);
-      button.addEventListener("click",()=>setModel(key));menu.append(button);
+      if(!disabled)button.addEventListener("click",()=>setModel(key));
+      menu.append(button);
     };
     addOption("auto","Auto · selección inteligente","Elige modelo, compatibilidad y límites","");
-    models.filter(model=>model.apiModelId&&model.status==="verified").forEach(model=>addOption(model.key,model.name,model.provider+" · "+(model.modalities||["text"]).join(", "),model.logoKey));
+    models.filter(model=>model.apiModelId).forEach(model=>{
+      const available=model.status==="verified";
+      const detail=available
+        ?model.provider+" · "+(model.modalities||["text"]).join(", ")
+        :model.provider+" · "+(model.providerKey==="huggingface"?"pendiente de cuota, autorización y prueba real":"no habilitado");
+      addOption(model.key,model.name,detail,model.logoKey,!available);
+    });
     select.value=state.selectedModel;updateModelBadge(currentModel(),state.selectedModel==="auto");
   }
   $("#reasoning-level")?.addEventListener("change",event=>{
