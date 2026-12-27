@@ -13,6 +13,7 @@ const threeDStudio = await readFile(new URL("../assets/js/three-d-studio.js", im
 const threeDGateway = await readFile(new URL("../supabase/functions/three-d-gateway/index.ts", import.meta.url), "utf8");
 const threeDTasksMigration = await readFile(new URL("../supabase/migrations/20261227013000_three_d_tasks.sql", import.meta.url), "utf8");
 const threeDQuotaMigration = await readFile(new URL("../supabase/migrations/20261227014000_three_d_shared_quota.sql", import.meta.url), "utf8");
+const threeDTaskPermissionsMigration = await readFile(new URL("../supabase/migrations/20261227015000_three_d_tasks_server_only_writes.sql", import.meta.url), "utf8");
 
 
 test("Mis archivos excludes internal Code Studio objects at query and render time", () => {
@@ -260,8 +261,6 @@ test("3D gateway keeps Hugging Face credentials server-side and uses the officia
 test("3D task schema and shared quota lock remain private and globally bounded", () => {
   assert.match(threeDTasksMigration, /ALTER TABLE public\.three_d_tasks ENABLE ROW LEVEL SECURITY/);
   assert.match(threeDTasksMigration, /CREATE POLICY three_d_tasks_select_own/);
-  assert.match(threeDTasksMigration, /CREATE POLICY three_d_tasks_insert_own/);
-  assert.match(threeDTasksMigration, /CREATE POLICY three_d_tasks_update_own/);
   assert.match(threeDTasksMigration, /FOREIGN KEY \(project_id, user_id\)/);
   assert.match(threeDTasksMigration, /FOREIGN KEY \(result_file_id, user_id\)/);
   assert.match(threeDQuotaMigration, /three_d_quota_lock/);
@@ -275,6 +274,25 @@ test("3D task schema and shared quota lock remain private and globally bounded",
 test("3D Studio cannot spend quota until the live Space explicitly enables generation", () => {
   assert.match(threeDGateway, /generationAvailable:false/);
   assert.match(threeDGateway, /generation_not_enabled_by_space/);
+  assert.match(threeDStudio, /generationAvailable !== true/);
+  assert.match(threeDStudio, /Generación no habilitada/);
+  assert.match(index, /Texto a 3D · No habilitado por el Space/);
+  assert.match(index, /Inspección solamente · texto no inicializado/);
+});
+
+
+test("3D task mutations are reserved for the trusted Edge Function", () => {
+  assert.match(threeDTaskPermissionsMigration, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.three_d_tasks FROM authenticated/);
+  assert.match(threeDTaskPermissionsMigration, /GRANT SELECT ON TABLE public\.three_d_tasks TO authenticated/);
+  assert.match(threeDTaskPermissionsMigration, /DROP POLICY IF EXISTS three_d_tasks_insert_own/);
+  assert.match(threeDTaskPermissionsMigration, /DROP POLICY IF EXISTS three_d_tasks_update_own/);
+  assert.match(threeDTaskPermissionsMigration, /DROP POLICY IF EXISTS three_d_tasks_delete_own/);
+  assert.match(threeDGateway, /generation_not_enabled_by_space/);
+});
+
+test("3D inspection reports the provider limitation without enabling generation", () => {
+  assert.match(threeDGateway, /generationAvailable:false/);
+  assert.match(threeDGateway, /generationBlockReason/);
   assert.match(threeDStudio, /generationAvailable !== true/);
   assert.match(threeDStudio, /Generación no habilitada/);
   assert.match(index, /Texto a 3D · No habilitado por el Space/);
