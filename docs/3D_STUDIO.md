@@ -1,74 +1,69 @@
 # 3D Studio
 
-## Alcance de esta fase
+## Estado real de esta fase
 
-3D Studio usa Spaces de Hugging Face mediante APIs Gradio. El token permanece en Supabase Edge Function Secrets y no se envía al navegador.
+3D Studio conserva la inspección dinámica de Hugging Face Spaces, el esquema de tareas privadas y la interfaz preparada para visor GLB/GLTF. **La generación está bloqueada intencionalmente** porque el código oficial publicado de Tencent Hunyuan3D 2.1 no inicializa el componente de texto a 3D. La guía `agents.md` puede describir capacidades que el despliegue actual del Space no tiene habilitadas.
 
-El flujo conectado es texto a 3D con Hunyuan3D 2.1, sujeto al endpoint de generación que publique el esquema actual del Space. El flujo de imagen a 3D no se habilita desde esta interfaz en esta fase; TRELLIS.2 puede inspeccionarse, pero no iniciar trabajos visuales desde MindCore.
+No se envían trabajos GPU mientras no exista una ruta funcional confirmada en el código activo del Space. Tampoco se consume cuota por pulsar o intentar abrir la vista.
 
-## Arquitectura
-
-1. La interfaz autenticada llama a `three-d-gateway` con `action=inspect`.
-2. El gateway consulta `agents.md`, `/gradio_api/info` y `/config` del Space seleccionado.
-3. La interfaz muestra solo endpoints de texto compatibles; no se fija un `fn_index` ni se asume un orden de parámetros.
-4. Al pulsar Generar, el gateway verifica propietario, proyecto, esquema, descripción y cuota.
-5. El gateway reclama el cupo global del token, envía la solicitud a `/gradio_api/queue/join` con el `HF_TOKEN` del servidor y crea una tarea persistente.
-6. La interfaz consulta `action=status`; el gateway lee eventos en `/gradio_api/queue/data`.
-7. Al recibir el resultado, el gateway acepta únicamente GLB/GLTF, lo descarga desde el Space, lo guarda en el bucket privado `user-files` y crea metadata en `public.user_files`.
-8. La interfaz recupera una URL firmada temporal y muestra el modelo con `model-viewer`. El archivo permanece en Mis archivos después de que caduque la URL.
-
-## Spaces verificados
+## Spaces revisados
 
 ### Tencent Hunyuan3D 2.1
 - Space: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1
 - Agents guide: https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/agents.md
 - Dominio API: `tencent-hunyuan3d-2-1.hf.space`
-- La guía actual describe flujos de texto e imagen a 3D.
-- MindCore habilita solo endpoints de texto cuya entrada se identifica dinámicamente en el esquema.
+- La guía del Space describe modos de texto e imagen.
+- **El código actual de `gradio_app.py` incluye una excepción que informa que texto a 3D está deshabilitado** y la inicialización de su componente de texto a imagen está comentada. MindCore refleja el bloqueo en `generationAvailable:false` y devuelve 422 para cualquier acción `generate`.
+- El gateway no envía la solicitud ni reclama el cupo compartido.
 
 ### Microsoft TRELLIS.2
 - Space: https://huggingface.co/spaces/microsoft/TRELLIS.2
 - Agents guide: https://huggingface.co/spaces/microsoft/TRELLIS.2/agents.md
 - Dominio API: `microsoft-trellis-2.hf.space`
-- La guía actual describe generación de GLB desde una imagen.
-- MindCore consulta el esquema, pero el envío de imágenes permanece desactivado en esta fase.
+- El Space declara generación de GLB desde una imagen.
+- MindCore consulta el esquema, pero la entrada de imagen permanece desactivada en esta fase. No se envían imágenes a Spaces desde esta interfaz.
 
 ### Stability AI Stable Fast 3D
 - Space candidato: https://huggingface.co/spaces/stabilityai/stable-fast-3d
-- No se ha verificado una guía/esquema actual desde esta fase.
-- Permanece fuera del selector operativo.
+- No se verificó una ruta autenticada y compatible durante esta fase.
+- No aparece como opción operativa.
 
-## Cuotas y protección
+## Arquitectura preparada
 
-- El `HF_TOKEN` es un secreto del propietario y nunca se entrega al cliente.
-- Las llamadas ZeroGPU consumen la cuota de la cuenta asociada al token; no son ilimitadas. Fuentes: [Hugging Face Spaces as Agent Tools](https://huggingface.co/docs/hub/spaces-agents) y las guías `agents.md` de cada Space.
-- La cuota se comparte por todos los usuarios de la instancia de MindCore.
-- La tabla global `three_d_quota_lock` permite una generación activa para el token compartido.
-- El control global limita el servicio a 3 envíos en 24 horas. También hay un límite por cuenta de 1 tarea activa y 3 envíos en 24 horas.
-- El sistema no inicia una generación al abrir la vista; cada tarea requiere pulsar el botón.
-- Las descripciones se limitan a activos creativos, educativos y decorativos no peligrosos.
-- Los resultados guardados en Mis archivos se limitan a GLB/GLTF.
+1. El navegador autenticado llama a `three-d-gateway` con `action=inspect`.
+2. El gateway verifica JWT y obtiene el `HF_TOKEN` solo desde Supabase Edge Function Secrets.
+3. Consulta `agents.md`, `/gradio_api/info` y `/config`; devuelve esquemas y el motivo por el que la generación no está disponible.
+4. La sección 3D muestra el esquema en modo de solo lectura. El botón de generación está deshabilitado y el backend devuelve 422 si se intenta llamar directamente.
+5. Cuando un Space publique código que habilite un endpoint compatible, el flujo de tareas previsto usa `three_d_tasks`, el lock global y la cola Gradio.
+6. El visor está preparado para una URL firmada de corta duración. Los archivos que finalmente se acepten se guardarían en el bucket privado `user-files` bajo el UUID del propietario.
 
-## Migraciones
+## Cuota y seguridad
 
-- `20261227012000_projects_workspace.sql`: proyectos privados y asociación de chats con relación compuesta de propietario.
-- `20261227013000_three_d_tasks.sql`: tareas persistentes, RLS owner-only, claves foráneas compuestas para proyecto/resultado e índices.
-- `20261227014000_three_d_shared_quota.sql`: lock global del token y RPCs protegidas para reclamar, renovar y liberar cuota.
+- El `HF_TOKEN` pertenece al propietario de la cuenta y nunca se entrega al navegador.
+- La cuota ZeroGPU es compartida por todos los usuarios de MindCore y no es ilimitada.
+- `three_d_tasks` tiene RLS de lectura por propietario. Los clientes autenticados pueden leer sus tareas, pero no insertar, actualizar ni borrarlas directamente; solo la Edge Function con service_role puede modificarlas.
+- `three_d_quota_lock` y sus RPC están reservados a service_role.
+- Se diseñó un límite global de una tarea activa y tres envíos por 24 horas. La función no inicia trabajos mientras el proveedor indique que no hay generación disponible.
+- Solo se admitirían activos decorativos y no peligrosos; el resultado guardado se limita a GLB/GLTF.
 
-## Estado de pruebas
+## Migraciones aplicadas
 
-Implementado en la rama de Fase 3; `three-d-gateway` v2 está desplegada y ACTIVE en Supabase:
-- Inspección dinámica de los dos Spaces.
-- Envío de texto a Hunyuan3D mediante endpoint/índice descubiertos en tiempo real.
-- Tareas persistentes, seguimiento de estado, límite global y por cuenta.
-- Persistencia privada de resultados GLB/GLTF y metadata.
-- Historial, descarga temporal y visor GLB/GLTF.
+- `20261227012000_projects_workspace.sql`: proyectos privados y asociación de conversaciones por propietario.
+- `20261227013000_three_d_tasks.sql`: tareas privadas y referencias al mismo propietario.
+- `20261227014000_three_d_shared_quota.sql`: lock global del token y RPC protegidas.
+- `20261227015000_three_d_tasks_server_only_writes.sql`: lectura de tareas para el dueño; escrituras exclusivas del servidor.
 
-Aún requiere una prueba real autenticada desde la interfaz para confirmar el endpoint concreto que expone la versión actual del Space y descargar el primer resultado. CI y el despliegue de la Edge Function no sustituyen esa prueba GPU.
+## Qué falta para activar generación
 
-## Fuentes oficiales
-- https://huggingface.co/docs/hub/spaces-agents
-- https://huggingface.co/docs/hub/spaces-api-endpoints
+1. Un Space oficial/fiable con código realmente habilitado para un endpoint de texto a 3D, o una alternativa que supere revisión de seguridad y confianza.
+2. Consultar el esquema publicado actual, confirmar que sus entradas producen un modelo 3D y no una imagen, y realizar una prueba autenticada con cuota controlada.
+3. Verificar almacenamiento del archivo final y su visor con una cuenta real.
+
+No se considera generación real la mera presencia de un botón, de un endpoint en `agents.md` o de un nombre en el catálogo.
+
+## Fuentes
 - https://huggingface.co/spaces/tencent/Hunyuan3D-2.1/agents.md
+- https://huggingface.co/spaces/tencent/Hunyuan3D-2.1
 - https://huggingface.co/spaces/microsoft/TRELLIS.2/agents.md
+- https://huggingface.co/docs/hub/spaces-agents
 - https://gradio.app/main/guides/querying-gradio-apps-with-curl
