@@ -1,17 +1,15 @@
 # Auditoría de estado de MindCore AI Programming
 
-**Última reconciliación:** 25 de diciembre de 2026  
+**Última reconciliación:** 26 de diciembre de 2026  
 **Repositorio:** https://github.com/Samuell-fb/Samuell-fb-MindCore-AI-Programming  
 **Producción:** `main`  
-**Desarrollo:** `feature/mindcore-next-phase`  
-**PR:** #2, abierto como borrador  
+**Desarrollo vigente:** `feature/mindcore-actualizaciones-futuras`  
+**PR:** pendiente de abrir después de CI  
 **Única URL oficial:** https://mincoreaistudio.samugithub.workers.dev/
 
 ## Resumen
 
-MindCore tiene una base de producto HTML5/CSS/JavaScript con Supabase como backend y Cloudflare Workers como hosting. La rama de desarrollo contiene trabajo adicional de Code Studio, Mis archivos, memoria/historial, gateway multimodelo, inspección de Spaces 3D y documentación.
-
-El PR #2 no está fusionado. El frontend oficial sigue dependiendo de `main`; por tanto, no se debe presentar el código de la rama feature como versión publicada.
+MindCore mantiene HTML5/CSS/JavaScript, Supabase y Cloudflare Workers. El PR #5 de corrección de botones se integró en `main`; la rama de la Fase 3 parte de ese estado actualizado. Esta nueva rama contiene la organización de conversaciones por proyectos y el rediseño incremental, pero su frontend no está publicado aún.
 
 ## Estado funcional por módulo
 
@@ -21,7 +19,7 @@ El PR #2 no está fusionado. El frontend oficial sigue dependiendo de `main`; po
 | Auth y número de cuenta | Implementación presente; E2E pendiente | `assets/js/app.js`, `login-by-number`, Supabase Auth | Registro, confirmación, CAPTCHA, login número/correo, recuperación, logout y no enumeración. |
 | CAPTCHA/Turnstile | Integración presente; flujo real no verificado en navegador | Configuración pública de site key y CAPTCHA Supabase | Ejecutar registro/login desde el hostname oficial. |
 | Chat multimodelo | Parcial | `assets/js/chat-experience.js`, `assets/js/models.js`, `ai-gateway` v16 | Smoke tests por proveedor, streaming, errores, cuota, fallback y modalidad real. |
-| Historial | Persistencia implementada; E2E pendiente | `public.conversations`, `public.messages`, frontend/gateway | Crear, recargar, restaurar, continuar y aislar A/B. |
+| Historial | Persistencia implementada; E2E pendiente | `public.conversations`, `public.messages`, frontend/gateway | Crear, recargar, restaurar, continuar y aislar A/B. |\n| Proyectos | Esquema aplicado; UI en rama de Fase 3 | `public.projects`, FK compuesta y RLS | Verificar CRUD y asociación con dos cuentas. |
 | Memoria manual | CRUD implementado; E2E pendiente | `public.memories`, `app.js`, `ai-gateway` | Crear/editar/pausar/reactivar/borrar y comprobar contexto solo del owner. |
 | Adjuntos de chat | Flujo Storage/metadata implementado; E2E pendiente | `public.user_files`, bucket privado, `chat-experience.js` | Probar carga, asociación, preview, restauración y formatos admitidos. |
 | Mis archivos | CRUD implementado en la rama; E2E pendiente | `app.js`, `public.user_files`, bucket `user-files` | Probar carga, preview, descarga firmada, expiración y eliminación. |
@@ -56,14 +54,14 @@ RLS habilitado en las tablas examinadas. Políticas de conversaciones, mensajes,
 | `three-d-gateway` | 1 | Sí | Inspección de esquemas TRELLIS.2/Hunyuan3D; no genera. |
 | `skills-catalog-sync` | 8 | Verificación interna/compartida | Sincronización de catálogo. |
 
-### CORS de login-by-number: aclaración
+### CORS de login-by-number: verificación
 
-La afirmación histórica de que el cambio de CORS seguía solo en la rama ya no es correcta. La Edge Function activa `login-by-number` v10 se leyó directamente desde Supabase y contiene:
+La Edge Function activa `login-by-number` v10 se leyó directamente desde Supabase, coincide exactamente con la versión del repositorio y contiene:
 - `ALLOWED_ORIGINS`, incluida la URL oficial.
 - Respuesta de preflight OPTIONS.
 - Ningún origen comodín `*`.
 
-**Lo pendiente** es comprobar la respuesta HTTP OPTIONS desde un navegador real en la URL oficial. El código está desplegado; la prueba de red no está certificada.
+Se realizó una prueba desde el navegador cargado en el origen oficial. El `fetch` cruzado resolvió y devolvió el 401 esperado para datos inválidos; no hubo error CORS. No se redeployó una versión idéntica.
 
 ### Cloudflare
 - Worker de producción: `mincoreaistudio`.
