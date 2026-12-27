@@ -71,21 +71,18 @@
     return textInput && !fileInput;
   }
   function renderEndpointPicker(space) {
-    resetEndpointPicker("Selecciona el endpoint de texto a 3D");
+    resetEndpointPicker("Solo inspección en esta fase");
     const endpoints = Array.isArray(space.endpoints) ? space.endpoints : [];
-    const supported = space.id === "tencent/Hunyuan3D-2.1" ? endpoints.filter(endpointSupportsText) : [];
-    if (!supported.length) {
-      resetEndpointPicker("No se detectó un endpoint compatible de texto a 3D");
-      return;
-    }
-    endpointSelect.replaceChildren();
-    for (const endpoint of supported) {
-      const option = node("option", "", endpoint.apiName);
-      option.value = endpoint.apiName;
+    for (const endpoint of endpoints) {
+      const option = node("option", "", endpoint.apiName || "Endpoint");
+      option.value = endpoint.apiName || "";
       endpointSelect.append(option);
     }
-    endpointSelect.disabled = false;
-    if (generateButton) generateButton.disabled = !user;
+    endpointSelect.disabled = true;
+    if (generateButton) {
+      generateButton.disabled = true;
+      generateButton.textContent = "Generación no habilitada";
+    }
   }
   function renderInspection(space) {
     if (!schemaResults) return;
@@ -125,9 +122,10 @@
       else card.append(node("p", "three-d-schema-empty", "Sin parámetros publicados."));
       schemaResults.append(card);
     }
-    schemaResults.append(node("p", "three-d-schema-note", space.id === "tencent/Hunyuan3D-2.1"
-      ? "Los endpoints se han leído del Space actual. Solo se habilitan los que declaran entrada de texto y no requieren imágenes."
-      : "TRELLIS.2 declara entrada visual. Se muestra su esquema, pero la generación con imágenes permanece deshabilitada hasta integrar una revisión segura de imágenes."));
+    schemaResults.append(node("p", "three-d-schema-note", space.generationBlockReason
+      || (space.id === "tencent/Hunyuan3D-2.1"
+        ? "El Space responde, pero la generación de texto permanece deshabilitada hasta que su código oficial inicialice el componente de texto a imagen."
+        : "TRELLIS.2 requiere una imagen; en esta fase solo se consulta el esquema y no se envían entradas visuales.")));
     renderEndpointPicker(space);
   }
   async function invoke(body) {
@@ -165,10 +163,13 @@
       lastInspection = data.space;
       currentModel = model;
       renderInspection(data.space);
-      const textReady = model === "tencent/Hunyuan3D-2.1" && !endpointSelect?.disabled;
-      setSchemaStatus(textReady
-        ? "Hunyuan3D responde. Puedes iniciar una tarea de texto a 3D."
-        : "Esquema consultado. Este Space no está habilitado para generación de texto en MindCore.", textReady ? "success" : "warning");
+      const generationReady = data.space.generationAvailable === true;
+      setSchemaStatus(generationReady
+        ? "El proveedor confirma una ruta de generación habilitada. La tarea sigue sujeta a cuota."
+        : (data.space.generationBlockReason || "Esquema consultado; el proveedor aún no habilita generación en MindCore."), generationReady ? "success" : "warning");
+      setGenerationStatus(generationReady
+        ? "El proveedor habilitó una ruta de generación; revisa el cupo antes de enviar."
+        : "Generación bloqueada de forma segura: no se consumirá cuota mientras el Space no habilite esta función.", "warning");
     } catch (error) {
       lastInspection = null;
       resetEndpointPicker("Endpoint no disponible");
@@ -305,8 +306,8 @@
     const model = modelSelect?.value || "";
     const prompt = String($("#three-d-prompt")?.value || "").trim();
     const apiName = String(endpointSelect?.value || "");
-    if (model !== "tencent/Hunyuan3D-2.1") {
-      setGenerationStatus("El flujo de texto a 3D está habilitado para Hunyuan3D 2.1.","warning");
+    if (!lastInspection || lastInspection.id !== model || lastInspection.generationAvailable !== true) {
+      setGenerationStatus(lastInspection?.generationBlockReason || "El Space no declara una ruta de generación operativa. La inspección está disponible, pero no se iniciará un trabajo GPU.", "warning");
       return;
     }
     if (!lastInspection || lastInspection.id !== model || !apiName) {
@@ -346,8 +347,8 @@
       notify(error?.message || "Error al iniciar la generación 3D.");
     } finally {
       if (generateButton) {
-        generateButton.disabled = !(lastInspection && endpointSelect?.value && user);
-        generateButton.textContent = "Generar modelo 3D";
+        generateButton.disabled = !(lastInspection?.generationAvailable === true && endpointSelect?.value && user);
+        generateButton.textContent = lastInspection?.generationAvailable === true ? "Generar modelo 3D" : "Generación no habilitada";
       }
     }
   }
