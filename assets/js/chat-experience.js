@@ -399,8 +399,10 @@
     models.filter(model=>model.apiModelId).forEach(model=>{
       const available=model.status==="verified";
       const detail=available
-        ?model.provider+" · "+(model.modalities||["text"]).join(", ")
-        :model.provider+" · "+(model.providerKey==="huggingface"?"pendiente de cuota, autorización y prueba real":"no habilitado");
+        ?model.provider+(model.providerKey==="huggingface"
+          ?" · ruta publicada; requiere saldo y permiso de inferencia del servidor"
+          :" · "+(model.modalities||["text"]).join(", "))
+        :model.provider+" · "+(model.providerKey==="huggingface"?"pendiente de verificar proveedor":"no habilitado");
       addOption(model.key,model.name,detail,model.logoKey,!available);
     });
     select.value=state.selectedModel;updateModelBadge(currentModel(),state.selectedModel==="auto");
