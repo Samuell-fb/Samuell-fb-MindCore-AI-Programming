@@ -7,6 +7,7 @@ import {
   type ParsedArtifact
 } from "./artifact-utils.ts";
 import { normalizeChatMessages, type ChatMessage } from "./message-utils.ts";
+import { shouldFallbackForProviderError } from "./provider-utils.ts";
 
 type Provider = "gemini" | "groq" | "openrouter" | "huggingface";
 type Role = "user" | "assistant";
@@ -450,11 +451,8 @@ async function saveGeneratedArtifacts(
 
 function shouldFallback(error:unknown):boolean {
   const status=errorStatus(error);
-  const message=error instanceof Error?error.message.toLowerCase():String(error).toLowerCase();
-  // In automatic mode, a model-specific authorization, availability, parameter,
-  // quota or transient error should not prevent trying another configured provider.
-  return [400,401,403,404,408,409,413,415,422,429,500,502,503,504].includes(status) ||
-    /rate.?limit|capacity|temporar|overloaded|gateway timeout|connection reset|failed to fetch|network error|timed? ?out|econn|dns/.test(message);
+  const message=error instanceof Error?error.message:String(error);
+  return shouldFallbackForProviderError(status,message);
 }
 Deno.serve(async(request:Request):Promise<Response>=>{
   const origin=request.headers.get("Origin")||"";
