@@ -26,3 +26,16 @@
 - Solo entonces añadir un adaptador operativo y realizar el primer smoke test GPU autenticado.
 - E2E de aislamiento con dos cuentas reales.
 - Revisión en Android y escritorio tras el merge del propietario.
+
+
+## Catálogo Hugging Face · 26 de diciembre de 2026
+
+- Se amplió el registro de modelos de texto del Prompt Maestro: DeepSeek V4.1 Flash-1214, DeepSeek V4 Pro-0813, Kimi K3.1 Pro, Kimi K3, Kimi K2.6 y GLM 5.3 Flash.
+- Los seis modelos usan el mismo secreto de servidor `HF_TOKEN`, mediante el adaptador común del `ai-gateway`. El mismo nombre de secreto ya lo consume `three-d-gateway`; no se crea ni se expone una segunda API key.
+- Los proveedores fijados se contrastaron con el catálogo oficial de Hugging Face: DeepInfra para DeepSeek; Fireworks para Kimi K3.1 Pro y K3; DigitalOcean para Kimi K2.6; Fireworks para GLM 5.3 Flash.
+- Se mantuvo el antiguo ID Kimi K3.1 Pro `:together` en el gateway como alias de compatibilidad con el frontend de producción anterior.
+- GLM-5 exacto permanece visible como candidato no disponible porque no se encontró una ruta exacta publicada en Inference Providers durante esta revisión.
+- Los seis IDs/provider están marcados como verificados en catálogo, no como inferencia probada desde MindCore. En la interfaz se indica que falta una prueba API real.
+- La protección `HF_INFERENCE_ALLOW_PAID` sigue siendo obligatoria: el gateway devuelve 402 y excluye estos modelos de auto-routing mientras el indicador del servidor no esté en `true`.
+- No se cambió el valor ni el estado de esa variable, no se leyó ni se mostró el token y no se activó consumo de inferencia pagada.
+- El workflow de calidad ahora también corre con pushes a `feature/mindcore-actualizaciones-futuras`.
