@@ -29,7 +29,7 @@ Esta es la única URL pública oficial del producto. Los cambios de la rama de d
 - **Skills:** catálogo integrado y biblioteca personal. Una Skill es un paquete reutilizable de instrucciones y recursos para una tarea especializada.
 - **Complementos:** catálogo separado de modelos y Skills; una ficha no equivale a una integración OAuth/API activa.
 - **AI Agents:** planificador asistido desde el chat; todavía no es un orquestador autónomo.
-- **3D Studio:** inspección dinámica de esquemas para TRELLIS.2 y Hunyuan3D 2.1. La ejecución GPU, cola y descarga de GLB/GLTF aún deben pasar pruebas reales antes de declararse listas.
+- **3D Studio:** flujo de texto a 3D con Hunyuan3D 2.1, cola persistente, cuota global del token, salida GLB/GLTF en Storage privado y visor. La primera generación real autenticada aún debe validarse; TRELLIS.2 está en modo inspección.
 
 La presencia de una vista o de código no significa que una función haya pasado pruebas E2E. Los módulos privados siguen requiriendo comprobación de sesión y aislamiento con dos cuentas.
 
@@ -64,14 +64,14 @@ Los Spaces requieren un token en el servidor y consumen cuotas de la cuenta asoc
 
 ## Estado de infraestructura verificado
 
-- Supabase `ai-gateway`: versión **15**, activa, JWT requerido.
+- Supabase `ai-gateway`: versión **16**, activa, JWT requerido.
 - Supabase `login-by-number`: versión **10**, activa; el código desplegado tiene CORS con orígenes permitidos y sin comodín.
 - Supabase `three-d-gateway`: versión **1**, activa; inspección de esquemas, no generación.
 - Supabase `skills-catalog-sync`: versión **8**, activa.
 - GitHub Actions del commit `e1eb41f`: workflow pull_request **#180 SUCCESS**.
 - Cloudflare Worker oficial: el último deployment consultado seguía siendo el de **23 de diciembre de 2026**; el frontend de la rama no se ha integrado a producción.
 
-La preflight HTTP de CORS, los flujos autenticados desde navegador y el aislamiento entre dos cuentas reales aún necesitan pruebas manuales.
+La preflight HTTP de CORS se probó desde el navegador en el origen oficial y respondió 401 por credenciales deliberadamente inválidas, sin error CORS. Los flujos válidos de autenticación y el aislamiento entre dos cuentas reales aún necesitan pruebas manuales.
 
 ## Publicación y seguridad
 
